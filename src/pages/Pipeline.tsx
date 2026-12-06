@@ -120,8 +120,8 @@ export function Pipeline() {
   }, [toast, run.closeToast])
 
   const list = byAct[sel]
-  const rr = Math.min(r, list.length - 1)
-  const cur: Rec = list[rr]
+  const rr = Math.max(0, Math.min(r, list.length - 1))
+  const cur: Rec | undefined = list[rr]
   const act = ACTIVITIES[sel]
 
   const debug = () => {
@@ -202,8 +202,8 @@ export function Pipeline() {
     }
   }
 
-  const doc = cur.docId ? docById(cur.docId) : undefined
-  const parentDoc = cur.parentId ? docById(cur.parentId) : undefined
+  const doc = cur?.docId ? docById(cur.docId) : undefined
+  const parentDoc = cur?.parentId ? docById(cur.parentId) : undefined
 
   return (
     <div className="pl">
@@ -418,6 +418,8 @@ export function Pipeline() {
                   </div>
 
                   <section className="prec-view">
+                    {cur ? (
+                      <>
                     <div className="view-bar">
                       <span>문서 미리보기</span>
                       <span className="view-btns">
@@ -487,6 +489,13 @@ export function Pipeline() {
                             </div>
                           </>
                         )}
+                      </div>
+                    )}
+                      </>
+                    ) : (
+                      <div className="empty">
+                        <b>아직 학습 기록이 없습니다</b>
+                        <p>{act.name} 시기의 기록은 준비 중입니다.</p>
                       </div>
                     )}
                   </section>
