@@ -25,11 +25,6 @@ export function Shell() {
           <span className="top-page">{title}</span>
         </div>
         <SearchBox />
-        <div className="top-r">
-          <span className="avatar" aria-hidden="true">
-            M
-          </span>
-        </div>
       </header>
       <nav className="rail" aria-label="허브">
         {HUBS.map((h) => (

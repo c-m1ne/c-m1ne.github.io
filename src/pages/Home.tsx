@@ -8,7 +8,7 @@ import { docs } from '../lib/content'
 type Tile = { title: string; desc: string; to?: string; contact?: boolean; bg: string; d: string }
 const TILES: Tile[] = [
   { title: '파이프라인', desc: '시기별 학습 기록', to: '/pipeline', bg: '#0078D4', d: P.play },
-  { title: '포트폴리오', desc: '준비 중', bg: '#005A9E', d: P.chart },
+  { title: '포트폴리오', desc: '프로젝트 발표 자료', to: '/pipeline?rec=portfolio-solar', bg: '#005A9E', d: P.chart },
   { title: '이력서', desc: '준비 중', bg: '#107C10', d: P.download },
   { title: '연락처', desc: 'GitHub, 이메일, 전화', contact: true, bg: '#8F6F00', d: P.mail },
 ]

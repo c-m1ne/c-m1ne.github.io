@@ -81,7 +81,7 @@ export function Pipeline() {
   const [bp, setBp] = useState(-1)
   const [paneH, setPaneH] = useState(() => defaultPane())
   const [recW, setRecW] = useState(() => (window.innerWidth < 1100 ? 260 : 320))
-  const [acc, setAcc] = useState({ study: true })
+  const [acc, setAcc] = useState({ study: true, project: true })
   const [q, setQ] = useState('')
 
   const run = useRun(ACTIVITIES.length)
@@ -151,8 +151,12 @@ export function Pipeline() {
         : [],
     )
   const studyItems = side_items('study')
+  const projectItems = side_items('project')
 
-  const sections: { key: 'study'; title: string; n: number }[] = [{ key: 'study', title: '학습', n: studyItems.length }]
+  const sections: { key: 'study' | 'project'; title: string; n: number }[] = [
+    { key: 'study', title: '학습', n: studyItems.length },
+    { key: 'project', title: '프로젝트', n: projectItems.length },
+  ].filter((x) => x.n > 0) as { key: 'study' | 'project'; title: string; n: number }[]
 
   const renderItem = (x: { rec: Rec; i: number; j: number }) => {
     const on = x.i === sel && x.j === rr && tab === 'rec'
@@ -244,7 +248,7 @@ export function Pipeline() {
                   </button>
                   {open && (
                     <div className="acc-b">
-                      {studyItems.map(renderItem)}
+                      {(s.key === 'study' ? studyItems : projectItems).map(renderItem)}
                     </div>
                   )}
                 </div>
@@ -348,7 +352,7 @@ export function Pipeline() {
                             <button type="button" className={`rec${i === sel && !running ? ' on' : ''}`} onClick={() => pick(i, 0)} aria-label={`${a.name} 학습 문서 보기`}>
                               <span className={`rd${isRun && litN > 0 ? ' litin' : ''}`} style={{ background: '#fff', borderColor: litN > 0 ? OR : GREY }} />
                               <span className="rt ell" style={{ color: dim ? GREY : litN > 0 ? (i === sel && !running ? BLUE : '#323130') : '#A19F9D', fontWeight: i === sel && !running ? 600 : 400 }}>
-                                학습 {items.length}개
+                                {[items.some((x) => x.kind === 'study') && `학습 ${items.filter((x) => x.kind === 'study').length}개`, items.some((x) => x.kind === 'project') && `프로젝트 ${items.filter((x) => x.kind === 'project').length}개`].filter(Boolean).join(', ')}
                               </span>
                             </button>
                           </>
@@ -406,7 +410,7 @@ export function Pipeline() {
                         {list.map((rec, j) => (
                           <button key={rec.key} type="button" className={`mini-r${j === rr ? ' on' : ''}${rec.draft ? ' draft' : ''}`} onClick={() => setR(j)}>
                             <span className="ell link">{rec.title}</span>
-                            <span style={{ color: '#8E562E' }}>학습</span>
+                            <span style={{ color: rec.kind === 'project' ? '#0078D4' : '#8E562E' }}>{rec.kind === 'project' ? '프로젝트' : '학습'}</span>
                           </button>
                         ))}
                       </div>
@@ -425,6 +429,11 @@ export function Pipeline() {
                       <span className="view-btns">
                         {doc && (
                           <Link to={`/doc/${doc.id}${cur.anchor ? `?s=${cur.anchor}` : ''}`}>전체 문서 열기 ↗</Link>
+                        )}
+                        {cur.href && (
+                          <a href={`${import.meta.env.BASE_URL}${cur.href}`} target="_blank" rel="noreferrer">
+                            새 탭에서 열기 ↗
+                          </a>
                         )}
                       </span>
                     </div>
@@ -471,7 +480,9 @@ export function Pipeline() {
                       </>
                     ) : (
                       <div className="empty">
-                        {cur.draft ? (
+                        {cur.href ? (
+                          <iframe className="docframe" title={cur.title} src={`${import.meta.env.BASE_URL}${cur.href}`} />
+                        ) : cur.draft ? (
                           <>
                             <b>작성 전</b>
                             <p>이 칸에 해당하는 문서가 아직 없습니다. 데이터 저장소에 문서를 추가하면 이 자리에 연결됩니다.</p>

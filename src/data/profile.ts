@@ -15,5 +15,24 @@ export const PROFILE = {
 }
 
 /** 아직 문서가 없는 공부 칸. 지금은 학습 문서만 보여 주므로 비워 둔다 */
-export const PLACEHOLDER_RECS: Rec[] = []
+export const PLACEHOLDER_RECS: Rec[] = [
+  {
+    key: 'paper-smart-closet',
+    title: '라즈베리파이와 아두이노를 활용한 스마트옷장 구현',
+    kind: 'study',
+    activity: 'act_01',
+    summary: '한국컴퓨터정보학회 하계학술대회 논문집 (2023.7), 4쪽, 공동 저자',
+    tech: ['Raspberry Pi', 'Arduino', 'IoT'],
+    href: 'extra/smart-closet.pdf',
+  },
+  {
+    key: 'portfolio-solar',
+    title: 'Solar Term 포트폴리오',
+    kind: 'project',
+    activity: 'act_03',
+    summary: 'Microsoft Data School 2차 프로젝트 발표 자료, 29장, 시연 영상 5개',
+    tech: ['Azure Databricks', '.NET MAUI', 'Dataverse'],
+    href: 'portfolio/index.html',
+  },
+]
 
