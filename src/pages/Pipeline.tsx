@@ -478,11 +478,11 @@ export function Pipeline() {
                           }}
                         />
                       </>
+                    ) : cur.href ? (
+                      <iframe className="docframe" title={cur.title} src={`${import.meta.env.BASE_URL}${cur.href}`} />
                     ) : (
                       <div className="empty">
-                        {cur.href ? (
-                          <iframe className="docframe" title={cur.title} src={`${import.meta.env.BASE_URL}${cur.href}`} />
-                        ) : cur.draft ? (
+                        {cur.draft ? (
                           <>
                             <b>작성 전</b>
                             <p>이 칸에 해당하는 문서가 아직 없습니다. 데이터 저장소에 문서를 추가하면 이 자리에 연결됩니다.</p>
