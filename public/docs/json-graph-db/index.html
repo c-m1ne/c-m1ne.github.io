@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON과 그래프 DB</title>
+<style>
+/* 나무위키 문서 레이아웃: 상단 틀 → 목차 + 우측 인포박스 → 번호 매긴 문단 → 둘러보기 틀 */
+:root{
+  --bg:#ffffff; --side:#f3f3f3; --fg:#212529; --muted:#6c757d; --line:#cccccc; --line-soft:#e5e5e5;
+  --link:#0078d4; --frame:#0078d4; --frame-fg:#ffffff; --frame-soft:#eff6fc;
+  --brick:#b5452e; --mortar:#e4dcd4; --quote-bar:#0078d4; --code-bg:#f5f5f5;
+  --todo-bg:#fff4c2; --danger:#b3261e; --todo-fg:#6b5300; --ok:#2e7d32;
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1f2023; --side:#17181a; --fg:#dddddd; --muted:#9aa0a6; --line:#44474c; --line-soft:#35373b;
+  --link:#2899f5; --frame:#005a9e; --frame-fg:#ffffff; --frame-soft:#10273d;
+  --brick:#c25a42; --mortar:#3a3532; --quote-bar:#2899f5; --code-bg:#2a2b2e;
+  --todo-bg:#4a3f12; --todo-fg:#ffe48a; --ok:#7cc47f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1f2023; --side:#17181a; --fg:#dddddd; --muted:#9aa0a6; --line:#44474c; --line-soft:#35373b;
+  --link:#2899f5; --frame:#005a9e; --frame-fg:#ffffff; --frame-soft:#10273d;
+  --brick:#c25a42; --mortar:#3a3532; --quote-bar:#2899f5; --code-bg:#2a2b2e;
+  --todo-bg:#4a3f12; --todo-fg:#ffe48a; --ok:#7cc47f; color-scheme:dark}
+
+body{background:var(--side);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.75}
+.wrap{max-width:1040px;margin:0 auto;background:var(--bg);border-inline:1px solid var(--line);padding-block:20px 48px;padding-inline:24px;min-height:100vh}
+@media (max-width:640px){.wrap{padding-inline:16px;border-inline:0}}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:3px}
+
+/* 문서 제목줄 */
+.doc-head{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px}
+.doc-head h1{margin:0;font-size:1.9rem;font-weight:700;letter-spacing:-.01em}
+.doc-head .meta{color:var(--muted);font-size:.8rem}
+
+/* 상단 틀 */
+.top-frame{max-width:700px;margin:0 auto 24px;background:var(--frame);color:var(--frame-fg);border-radius:6px;padding:14px 20px 12px;text-align:center}
+.top-frame .row{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
+.top-frame .mark{width:64px;height:40px;flex:none}
+.top-frame .names{border-left:1px solid rgba(255,255,255,.7);padding-left:16px;text-align:left}
+.top-frame .names b{display:block;font-size:1.1rem}
+.top-frame .names small{font-weight:700;font-size:.85rem}
+.top-frame hr{border:0;border-top:1px solid rgba(255,255,255,.7);margin:12px 16px 8px}
+.top-frame nav{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;font-size:.85rem;font-weight:700}
+.top-frame nav a{color:var(--frame-fg)}
+
+/* 목차 + 인포박스 */
+.lead{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap-reverse;margin-bottom:8px}
+.toc{border:1px solid var(--line);padding:10px 16px 12px;min-width:220px;font-size:.92rem;flex:0 1 260px}
+.toc summary{font-size:1.05rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.toc summary::-webkit-details-marker{display:none}
+.toc summary::after{content:"⌄";color:var(--muted)}
+.toc ol{list-style:none;margin:8px 0 0;padding:0}
+.toc ol ol{padding-left:22px;margin:0}
+.toc li{line-height:1.7}
+.toc .n{color:var(--link);margin-right:4px}
+.toc a{color:var(--fg)}
+
+.infobox{flex:0 1 460px;min-width:0;border:2px solid var(--frame);font-size:.88rem;width:100%;max-width:460px;margin-left:auto}
+.infobox .ib-title{background:var(--frame);color:var(--frame-fg);text-align:center;padding:8px 6px}
+.infobox .ib-title b{font-size:1.15rem;display:block}
+.infobox .ib-title small{font-weight:700}
+.infobox .pic{border-bottom:1px solid var(--line);background:var(--mortar)}
+.infobox .pic svg{display:block;width:100%;height:auto}
+.infobox .cap{font-size:.75rem;color:var(--muted);text-align:center;padding:4px;background:var(--bg);border-bottom:1px solid var(--line)}
+.infobox table{width:100%;border-collapse:collapse}
+.infobox th{background:var(--frame);color:var(--frame-fg);width:96px;font-weight:700;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.6);text-align:center}
+.infobox td{padding:7px 10px;border-bottom:1px solid var(--line-soft);word-break:keep-all}
+.infobox tr:last-child th,.infobox tr:last-child td{border-bottom:0}
+
+/* 문단 */
+h2{font-size:1.6rem;font-weight:700;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+h3{font-size:1.25rem;font-weight:700;margin:24px 0 8px;display:flex;gap:8px;align-items:baseline}
+h2 .n,h3 .n{color:var(--link)}
+h2 .edit,h3 .edit{margin-left:auto;font-size:.75rem;font-weight:700;color:var(--link)}
+p{margin:0 0 12px;max-width:72ch}
+ul{margin:0 0 12px;padding-left:22px} li{margin:2px 0}
+
+.quote{display:inline-block;max-width:520px;border:2px solid var(--quote-bar);border-left:20px solid var(--quote-bar);padding:14px 18px 8px;font-size:.88rem;margin:4px 0 16px}
+.quote p{margin-bottom:10px}
+.quote .by{border-top:1px solid var(--line);padding-top:6px;font-style:italic;font-size:.8rem;color:var(--muted)}
+
+.tbl{overflow-x:auto;margin:6px 0 16px}
+table.wiki{border-collapse:collapse;font-size:.88rem;min-width:520px}
+table.wiki th{background:var(--frame);color:var(--frame-fg);padding:6px 10px;border:1px solid var(--line);font-weight:700;white-space:nowrap}
+table.wiki td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+table.wiki td:first-child{font-weight:500;white-space:nowrap}
+
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px;font-size:.85rem}
+.flow span{border:1px solid var(--line);padding:3px 10px;border-radius:3px;background:var(--frame-soft)}
+.flow i{color:var(--muted);font-style:normal}
+
+.todo{background:var(--todo-bg);color:var(--todo-fg);padding:0 5px;border-radius:2px;font-size:.88em;font-weight:500}
+sup a{font-size:.75em}
+.fold{border:1px solid var(--line);margin:8px 0 14px}
+.fold summary{background:var(--frame-soft);padding:6px 12px;cursor:pointer;font-weight:500;font-size:.9rem}
+.fold > div{padding:10px 14px}
+pre{font-family:var(--mono);font-size:.8rem;background:var(--code-bg);padding:10px 12px;overflow-x:auto;margin:6px 0 10px;line-height:1.55}
+
+.footnotes{border-top:1px solid var(--line);margin-top:30px;padding-top:10px;font-size:.8rem;color:var(--muted)}
+.footnotes ol{padding-left:22px}
+.navbox{margin-top:24px;border:2px solid var(--frame);font-size:.86rem}
+.navbox .t{background:var(--frame);color:var(--frame-fg);text-align:center;font-weight:700;padding:6px}
+.navbox .r{display:grid;grid-template-columns:110px 1fr;border-top:1px solid var(--line-soft)}
+.navbox .r b{background:var(--frame-soft);padding:6px 10px;text-align:center}
+.navbox .r div{padding:6px 10px;min-width:0}
+.navbox .cur{font-weight:700;color:var(--fg)}
+@media (max-width:520px){.navbox .r{grid-template-columns:1fr}.lead{flex-direction:column-reverse;align-items:stretch}.toc{flex-basis:auto}}
+
+figure.wfig{margin:8px 0 18px;border:1px solid var(--line);display:inline-block;max-width:100%;background:var(--bg)}
+figure.wfig img{display:block;max-width:100%;height:auto;background:#fff}
+figure.wfig figcaption{font-size:.78rem;color:var(--muted);padding:5px 10px;border-top:1px solid var(--line-soft);text-align:center}
+.src{font-size:.75rem;color:var(--muted)}
+.note{border-left:4px solid var(--frame);background:var(--frame-soft);padding:8px 12px;margin:6px 0 14px;font-size:.88rem;max-width:72ch}
+.infobox .pic img{display:block;width:100%;height:auto}
+.infobox .pic{position:relative}
+.infobox .pic .layers{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;font-weight:500}
+.infobox .pic .layers span{background:rgba(0,0,0,.55);color:#fff;padding:2px 8px}
+
+.shots{border:1px dashed var(--frame);background:var(--frame-soft);margin:6px 0 20px;padding:10px 12px 12px;max-width:100%}
+.shots-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+.shots-head b{font-size:.85rem;color:var(--fg)}
+.shots-head .hint{font-size:.78rem;color:var(--muted);flex:1 1 220px;min-width:0}
+.shots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.shot{margin:0;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;cursor:zoom-in;background:var(--code-bg)}
+.shot .cap-in{border:0;border-top:1px solid var(--line-soft);background:var(--bg);color:var(--fg);font:inherit;font-size:.8rem;padding:6px 8px;width:100%}
+.shot .cap-in:focus{outline:2px solid var(--link);outline-offset:-2px}
+.shot figcaption{font-size:.8rem;color:var(--muted);padding:6px 8px;border-top:1px solid var(--line-soft);text-align:center}
+.shot .row{display:flex;justify-content:flex-end;padding:0 6px 6px}
+.btn{font:inherit;font-size:.8rem;border:1px solid var(--frame);background:var(--bg);color:var(--fg);padding:4px 10px;border-radius:3px;cursor:pointer}
+.btn:hover{background:var(--frame);color:var(--frame-fg)}
+.btn.primary{background:var(--frame);color:var(--frame-fg)}
+.btn.danger{border-color:#c0392b;color:#c0392b}
+.btn.ghost{border-color:transparent;color:var(--muted);padding:2px 6px}
+.shots-empty{font-size:.82rem;color:var(--muted);text-align:center;padding:18px 8px;border:1px dashed var(--line)}
+.shots.drag{outline:2px solid var(--link);outline-offset:2px}
+.shots-status{font-size:.78rem;color:var(--muted);margin-top:6px}
+.shots-status.err{color:#c0392b}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:24px 16px;z-index:50}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+.lb-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:16px;font:inherit;background:#fff;color:#111;border:0;padding:6px 12px;border-radius:3px;cursor:pointer}
+.lightbox[hidden]{display:none}
+figure.wfig img{max-height:540px;width:auto}
+.figrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.figrow figure.wfig{margin:8px 0 18px}
+
+.wrap h4{font-size:1rem;margin:18px 0 6px;font-weight:700}
+figure.wfig img{max-height:540px;width:auto}
+.figrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.figrow figure.wfig{margin:8px 0 18px}
+.banner{border:1px solid var(--line);border-left:4px solid var(--todo-fg);background:var(--todo-bg);color:var(--fg);padding:8px 12px;margin:0 0 16px;font-size:.9rem}
+.privtag{color:var(--danger)}
+figure.dgfig{display:block;max-width:680px;padding:10px}
+figure.dgfig svg{display:block;width:100%;height:auto}
+.dgpic{padding:10px;background:var(--bg)!important}
+.lead{align-items:flex-end}
+@media (max-width:820px){.lead{align-items:stretch}}
+svg.dg text.l{text-anchor:start}
+svg.dg text.r{text-anchor:end}
+.dgpic svg{width:100%;height:auto;display:block}
+svg.dg text{font-family:var(--sans);font-size:12.5px;fill:var(--fg);text-anchor:middle}
+svg.dg text.s{font-size:11px;fill:var(--muted)}
+svg.dg text.h{font-size:13px;font-weight:700}
+svg.dg .b0{fill:var(--frame-soft);stroke:var(--frame);stroke-width:1.5}
+svg.dg .b1{fill:var(--bg);stroke:var(--frame);stroke-width:1.5}
+svg.dg .b2{fill:var(--bg);stroke:var(--muted);stroke-width:1.2}
+svg.dg .bx{fill:var(--bg);stroke:var(--danger);stroke-width:1.5}
+svg.dg .ar{fill:none;stroke:var(--muted);stroke-width:1.5}
+svg.dg .ar2{fill:none;stroke:var(--frame);stroke-width:1.5;stroke-dasharray:5 4}
+.key{border-left:4px solid var(--frame);background:var(--frame-soft);padding:8px 12px;margin:4px 0 14px;font-size:.93rem}
+.key b{color:var(--frame);margin-right:8px}
+.summary{border:2px solid var(--frame);margin:14px 0 20px}
+.summary-t{background:var(--frame);color:var(--frame-fg);font-weight:700;padding:6px 12px}
+.summary .tbl{margin:0;padding:8px}
+details.qa{margin:6px 0}
+details.qa summary{cursor:pointer;font-weight:500}
+details.qa > div{border-left:3px solid var(--frame);padding:6px 12px;margin:6px 0 10px}
+svg.dg .tick{stroke-width:1;opacity:.6}
+figure.dgfig.wide{max-width:760px}
+table.r8 td{font-size:.82rem;vertical-align:top;white-space:pre-line}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="doc-head">
+  <h1>JSON과 그래프 DB</h1>
+  <div class="meta">최근 수정 시각: 2026-11-10 | 분류: 데이터베이스 / JSON, 그래프, 파이프라인 / 학습 기록</div>
+</div>
+
+<div class="top-frame">
+  <div class="row">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><path d="M8 10h32a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H22l-8 7v-7H8a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2z"/><path d="M14 18h20M14 25h12"/></g></svg>
+    <div class="names"><b>JSON과 그래프 DB</b><small>JSON 데이터와 관계 중심의 그래프 데이터베이스</small></div>
+  </div>
+  <hr>
+  <nav><a href="#at-a-glance">[ 한눈에 보기 ]</a><a href="#s10-2">[ 복습 문제 ]</a><a href="#s11">[ 용어 ]</a><a href="#nav">[ 관련 문서 ]</a></nav>
+</div>
+
+
+<div class="lead">
+  <details class="toc" open>
+    <summary>목차</summary>
+    <ol>
+      <li><a href="#s1"><span class="n">1.</span>개요</a>
+        <ol>
+          <li><a href="#s1-1"><span class="n">1.1.</span>학습 범위</a></li>
+          <li><a href="#s1-2"><span class="n">1.2.</span>무엇으로 풀지 고르는 기준</a></li>
+        </ol></li>
+      <li><a href="#s2"><span class="n">2.</span>JSON 데이터</a>
+        <ol>
+          <li><a href="#s2-1"><span class="n">2.1.</span>경로식과 저장</a></li>
+          <li><a href="#s2-2"><span class="n">2.2.</span>읽기</a></li>
+          <li><a href="#s2-3"><span class="n">2.3.</span>펼치기</a></li>
+          <li><a href="#s2-4"><span class="n">2.4.</span>만들기</a></li>
+          <li><a href="#s2-5"><span class="n">2.5.</span>고치기</a></li>
+          <li><a href="#s2-6"><span class="n">2.6.</span>인덱스</a></li>
+          <li><a href="#s2-7"><span class="n">2.7.</span>설계 원칙</a></li>
+          <li><a href="#s2-8"><span class="n">2.8.</span>실습 흐름</a></li>
+        </ol></li>
+      <li><a href="#s3"><span class="n">3.</span>SQL Graph</a>
+        <ol>
+          <li><a href="#s3-1"><span class="n">3.1.</span>노드와 엣지</a></li>
+          <li><a href="#s3-2"><span class="n">3.2.</span>데이터 넣기</a></li>
+          <li><a href="#s3-3"><span class="n">3.3.</span>MATCH</a></li>
+          <li><a href="#s3-4"><span class="n">3.4.</span>여러 단계와 복합 패턴</a></li>
+          <li><a href="#s3-5"><span class="n">3.5.</span>집계와 추천</a></li>
+          <li><a href="#s3-6"><span class="n">3.6.</span>엣지 제약</a></li>
+          <li><a href="#s3-7"><span class="n">3.7.</span>SHORTEST_PATH</a></li>
+          <li><a href="#s3-8"><span class="n">3.8.</span>인덱스와 성능</a></li>
+          <li><a href="#s3-9"><span class="n">3.9.</span>관계형과 함께 쓰기</a></li>
+        </ol></li>
+      <li><a href="#s4"><span class="n">4.</span>Neo4j와 사기 탐지</a>
+        <ol>
+          <li><a href="#s4-1"><span class="n">4.1.</span>구성과 모델</a></li>
+          <li><a href="#s4-2"><span class="n">4.2.</span>설치와 적재</a></li>
+          <li><a href="#s4-3"><span class="n">4.3.</span>Cypher 기초</a></li>
+          <li><a href="#s4-4"><span class="n">4.4.</span>사기 패턴 다섯 가지</a></li>
+          <li><a href="#s4-5"><span class="n">4.5.</span>Graph Data Science</a></li>
+          <li><a href="#s4-6"><span class="n">4.6.</span>SQL 쪽과의 연결</a></li>
+        </ol></li>
+      <li><a href="#s5"><span class="n">5.</span>데이터 파이프라인</a>
+        <ol>
+          <li><a href="#s5-1"><span class="n">5.1.</span>구성</a></li>
+          <li><a href="#s5-2"><span class="n">5.2.</span>데이터가 속이는 다섯 가지</a></li>
+          <li><a href="#s5-3"><span class="n">5.3.</span>메달리온 구조</a></li>
+          <li><a href="#s5-4"><span class="n">5.4.</span>Kafka</a></li>
+          <li><a href="#s5-5"><span class="n">5.5.</span>Bronze</a></li>
+          <li><a href="#s5-6"><span class="n">5.6.</span>Silver</a></li>
+          <li><a href="#s5-7"><span class="n">5.7.</span>시간대</a></li>
+          <li><a href="#s5-8"><span class="n">5.8.</span>Gold</a></li>
+          <li><a href="#s5-9"><span class="n">5.9.</span>대사와 분석</a></li>
+          <li><a href="#s5-10"><span class="n">5.10.</span>새 데이터가 들어오면</a></li>
+          <li><a href="#s5-11"><span class="n">5.11.</span>멱등성과 운영</a></li>
+        </ol></li>
+      <li><a href="#s6"><span class="n">6.</span>Spark 셸로 들여다보기</a>
+        <ol>
+          <li><a href="#s6-1"><span class="n">6.1.</span>셸과 Spark UI</a></li>
+          <li><a href="#s6-2"><span class="n">6.2.</span>지연 실행</a></li>
+          <li><a href="#s6-3"><span class="n">6.3.</span>실행 계획 읽기</a></li>
+          <li><a href="#s6-4"><span class="n">6.4.</span>캐시</a></li>
+          <li><a href="#s6-5"><span class="n">6.5.</span>Spark SQL과 Parquet</a></li>
+        </ol></li>
+      <li><a href="#s7"><span class="n">7.</span>클라우드 데이터 아키텍처</a>
+        <ol>
+          <li><a href="#s7-1"><span class="n">7.1.</span>CAF와 WAF</a></li>
+          <li><a href="#s7-2"><span class="n">7.2.</span>신뢰성과 RPO, RTO</a></li>
+          <li><a href="#s7-3"><span class="n">7.3.</span>결정 기록</a></li>
+          <li><a href="#s7-4"><span class="n">7.4.</span>사례로 보기</a></li>
+          <li><a href="#s7-5"><span class="n">7.5.</span>비교와 습관</a></li>
+        </ol></li>
+      <li><a href="#s8"><span class="n">8.</span>C#에서 쓰기</a>
+        <ol>
+          <li><a href="#s8-1"><span class="n">8.1.</span>JSON 읽고 쓰기</a></li>
+          <li><a href="#s8-2"><span class="n">8.2.</span>그래프와 파이프라인 결과</a></li>
+        </ol></li>
+      <li><a href="#s9"><span class="n">9.</span>공식 문서로 다시 확인한 것</a></li>
+      <li><a href="#s10"><span class="n">10.</span>복습</a>
+        <ol>
+          <li><a href="#s10-1"><span class="n">10.1.</span>기억할 것</a></li>
+          <li><a href="#s10-2"><span class="n">10.2.</span>복습 문제</a></li>
+        </ol></li>
+      <li><a href="#s11"><span class="n">11.</span>용어 정리</a></li>
+    </ol>
+  </details>
+
+  <aside class="infobox" aria-label="문서 정보">
+    <div class="ib-title"><b>JSON과 그래프 DB</b><small>관계형 DB 너머의 데이터 모델과 설계</small></div>
+    <div class="pic dgpic">
+      <svg viewBox="0 0 300 130" class="dg" role="img" aria-label="JSON 열과 그래프와 메달리온 파이프라인의 관계"><rect x="8" y="10" width="130" height="34" rx="4" class="b0"/><text x="73.0" y="31.0" class="t">JSON 열</text><rect x="162" y="10" width="130" height="34" rx="4" class="b1"/><text x="227.0" y="31.0" class="t">그래프</text><path d="M138 27 L162 27" class="ar"/><path d="M155.0 31.5 L162 27 L155.0 22.5" class="ar"/><rect x="8" y="62" width="284" height="30" rx="4" class="b2"/><text x="150.0" y="81.0" class="t">메달리온 파이프라인</text><path d="M73 44 L73 62" class="ar2"/><path d="M68.5 55.0 L73 62 L77.5 55.0" class="ar2"/><path d="M227 44 L227 62" class="ar2"/><path d="M222.5 55.0 L227 62 L231.5 55.0" class="ar2"/><text x="150" y="116" class="s">문서, 관계, 흐름을 한 설계로 묶는다</text></svg>
+    </div>
+    <div class="cap">문서와 관계와 흐름으로 넓히는 데이터 모델</div>
+    <table>
+      <tr><th>분류</th><td>JSON, 그래프 데이터베이스, 데이터 파이프라인, 클라우드 데이터 아키텍처</td></tr>
+      <tr><th>도구</th><td>Azure SQL Database, SSMS, Neo4j 5.26 + GDS, Kafka, Spark, PostgreSQL 16, Azure VM</td></tr>
+      <tr><th>핵심 개념</th><td>JSON 함수와 인덱스, 노드와 엣지, MATCH, Cypher, 메달리온, 멱등성, 대사, WAF, RPO와 RTO</td></tr>
+      <tr><th>실습</th><td>JSON 질의, SQL Graph 소셜 모델, Neo4j 사기 탐지, Kafka와 Spark 파이프라인, Spark 셸</td></tr>
+      <tr><th>학습 기간</th><td>2026년 10월 27일 ~ 10월 28일</td></tr>
+      <tr><th>출처</th><td>Microsoft Data School (2026.10)</td></tr>
+    </table>
+  </aside>
+</div>
+
+<h2 id="s1"><span class="n">1.</span>개요<a class="edit" href="#s1">[편집]</a></h2>
+<p>관계형 DB 하나로 어디까지 갈 수 있는지를 네 방향으로 확인한 학습 노트다. 문서(JSON)를 열 옆에 두는 방법, 관계를 노드와 엣지로 따라가는 SQL Graph, 전용 그래프 엔진(Neo4j)으로 사기 패턴을 찾는 방법, 그리고 VM 한 대에 Kafka, Spark, PostgreSQL, Azure SQL Database를 이어 메달리온 파이프라인을 만든 과정을 다룬다. 끝에는 이 선택들을 어떤 기준으로 정하는지 보는 클라우드 데이터 아키텍처가 붙는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 116" class="dg" role="img" aria-label="관계형 DB에서 JSON, SQL Graph, Neo4j로 넓히고 파이프라인과 아키텍처로 묶는 구성"><rect x="8" y="8" width="150" height="34" rx="4" class="bx"/><text x="83.0" y="21.5" class="t">관계형 DB</text><text x="83.0" y="36.5" class="s">열과 행</text><rect x="200" y="8" width="120" height="34" rx="4" class="b0"/><text x="260.0" y="21.5" class="t">JSON</text><text x="260.0" y="36.5" class="s">문서를 열에</text><rect x="342" y="8" width="120" height="34" rx="4" class="b1"/><text x="402.0" y="21.5" class="t">SQL Graph</text><text x="402.0" y="36.5" class="s">노드와 엣지</text><rect x="484" y="8" width="148" height="34" rx="4" class="b2"/><text x="558.0" y="21.5" class="t">Neo4j</text><text x="558.0" y="36.5" class="s">전용 그래프 엔진</text><path d="M158 25 L200 25" class="ar"/><path d="M193.0 29.5 L200 25 L193.0 20.5" class="ar"/><path d="M158 25 L342 25" class="ar2"/><path d="M335.0 29.5 L342 25 L335.0 20.5" class="ar2"/><path d="M158 25 L484 25" class="ar2"/><path d="M477.0 29.5 L484 25 L477.0 20.5" class="ar2"/><rect x="8" y="70" width="300" height="34" rx="4" class="bx"/><text x="158.0" y="83.5" class="t">데이터 파이프라인</text><text x="158.0" y="98.5" class="s">Kafka, Spark, PostgreSQL, Azure SQL</text><rect x="332" y="70" width="300" height="34" rx="4" class="bx"/><text x="482.0" y="83.5" class="t">클라우드 데이터 아키텍처</text><text x="482.0" y="98.5" class="s">다섯 기둥과 결정 기록</text></svg>
+  <figcaption>이 학습의 네 줄기</figcaption>
+</figure>
+<h3 id="s1-1"><span class="n">1.1.</span>학습 범위<a class="edit" href="#s1-1">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>주제</th><th>실습</th></tr>
+  <tr><td>JSON</td><td>경로식, JSON_VALUE와 JSON_QUERY, OPENJSON, FOR JSON, JSON_MODIFY, 인덱스, 설계 원칙</td><td>Azure SQL Database에서 주문 데이터 담기부터 인덱스까지</td></tr>
+  <tr><td>SQL Graph</td><td>AS NODE와 AS EDGE, MATCH, 엣지 제약, SHORTEST_PATH, 인덱스와 진단</td><td>소셜 네트워크 모델 세 가지</td></tr>
+  <tr><td>Neo4j</td><td>Cypher, 사기 패턴 다섯 가지, Graph Data Science(PageRank, WCC)</td><td>Ubuntu VM에 Neo4j와 GDS 설치</td></tr>
+  <tr><td>파이프라인</td><td>Kafka, Bronze, Silver, Gold, 멱등성, 대사, 시간대</td><td>Ubuntu VM 한 대와 Azure SQL Database</td></tr>
+  <tr><td>Spark 셸</td><td>DataFrame, 지연 실행, explain, 캐시, Spark SQL, Parquet</td><td>pyspark 셸과 Spark UI</td></tr>
+  <tr><td>아키텍처</td><td>CAF와 WAF, RPO와 RTO, 결정 기록, 사례 세 가지</td><td>세미나 90분</td></tr>
+</table></div>
+<div class="summary" id="at-a-glance">
+  <div class="summary-t">한눈에 보기</div>
+  <div class="tbl"><table class="wiki">
+    <tr><th>주제</th><th>기억할 것</th><th>자세히</th></tr>
+    <tr><td>개요</td><td>네 줄기, 도구 고르는 기준</td><td><a href="#s1">1</a></td></tr>
+    <tr><td>JSON 데이터</td><td>열과 JSON의 경계, VALUE와 QUERY, OPENJSON, FOR JSON, 인덱스</td><td><a href="#s2">2</a></td></tr>
+    <tr><td>SQL Graph</td><td>AS NODE와 AS EDGE, MATCH, 엣지 제약, SHORTEST_PATH</td><td><a href="#s3">3</a></td></tr>
+    <tr><td>Neo4j와 사기 탐지</td><td>Cypher, 사기 패턴 다섯 가지, PageRank와 WCC</td><td><a href="#s4">4</a></td></tr>
+    <tr><td>데이터 파이프라인</td><td>메달리온, 멱등성, 대사, 시간대, 재계산 MERGE</td><td><a href="#s5">5</a></td></tr>
+    <tr><td>Spark 셸</td><td>지연 실행, explain, 캐시, 파티션 프루닝</td><td><a href="#s6">6</a></td></tr>
+    <tr><td>클라우드 데이터 아키텍처</td><td>다섯 기둥, RPO와 RTO, 결정 기록</td><td><a href="#s7">7</a></td></tr>
+    <tr><td>C#</td><td>JSON 저장과 FOR JSON 읽기, MATCH 질의, 프로시저 호출</td><td><a href="#s8">8</a></td></tr>
+  </table></div>
+</div>
+<h3 id="s1-2"><span class="n">1.2.</span>무엇으로 풀지 고르는 기준<a class="edit" href="#s1-2">[편집]</a></h3>
+<p>같은 질문도 데이터 모양에 따라 맞는 도구가 다르다. 값이 정해진 열이면 관계형, 모양이 제각각인 속성이면 JSON, 행 사이 관계를 여러 단계 따라가야 하면 그래프, 흐르는 데이터를 단계마다 정제해 쌓아야 하면 파이프라인이다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 178" class="dg" role="img" aria-label="데이터 모양에 따라 관계형 열, JSON 열, 그래프, 파이프라인을 고르는 흐름"><rect x="220" y="6" width="200" height="32" rx="4" class="b1"/><text x="320.0" y="26.0" class="t">데이터의 모양은?</text><rect x="8" y="70" width="140" height="44" rx="4" class="b0"/><text x="78.0" y="88.5" class="t">핵심 값이 정해짐</text><text x="78.0" y="103.5" class="s">조인, 무결성, 집계</text><rect x="170" y="70" width="140" height="44" rx="4" class="b0"/><text x="240.0" y="88.5" class="t">속성이 제각각</text><text x="240.0" y="103.5" class="s">상품별 옵션, 로그</text><rect x="332" y="70" width="140" height="44" rx="4" class="b0"/><text x="402.0" y="88.5" class="t">관계를 따라감</text><text x="402.0" y="103.5" class="s">친구의 친구, 경로</text><rect x="494" y="70" width="138" height="44" rx="4" class="b0"/><text x="563.0" y="88.5" class="t">계속 흘러 들어옴</text><text x="563.0" y="103.5" class="s">중복, 지연, 오염</text><path d="M260 38 L78 70" class="ar"/><path d="M84.1 64.4 L78 70 L85.7 73.2" class="ar"/><path d="M300 38 L240 70" class="ar"/><path d="M244.1 62.7 L240 70 L248.3 70.7" class="ar"/><path d="M340 38 L402 70" class="ar"/><path d="M393.7 70.8 L402 70 L397.8 62.8" class="ar"/><path d="M380 38 L563 70" class="ar"/><path d="M555.3 73.2 L563 70 L556.9 64.4" class="ar"/><rect x="8" y="138" width="140" height="30" rx="4" class="b2"/><text x="78.0" y="157.0" class="t">관계형 열</text><rect x="170" y="138" width="140" height="30" rx="4" class="b2"/><text x="240.0" y="157.0" class="t">JSON 열</text><rect x="332" y="138" width="140" height="30" rx="4" class="b2"/><text x="402.0" y="157.0" class="t">그래프</text><rect x="494" y="138" width="138" height="30" rx="4" class="b2"/><text x="563.0" y="157.0" class="t">파이프라인</text><path d="M78 114 L78 138" class="ar"/><path d="M73.5 131.0 L78 138 L82.5 131.0" class="ar"/><path d="M240 114 L240 138" class="ar"/><path d="M235.5 131.0 L240 138 L244.5 131.0" class="ar"/><path d="M402 114 L402 138" class="ar"/><path d="M397.5 131.0 L402 138 L406.5 131.0" class="ar"/><path d="M563 114 L563 138" class="ar"/><path d="M558.5 131.0 L563 138 L567.5 131.0" class="ar"/></svg>
+  <figcaption>도구 고르기</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>질문</th><th>맞는 선택</th><th>이유</th></tr>
+  <tr><td>주문 금액을 합산한다</td><td>관계형 열</td><td>집계와 무결성이 핵심이라 타입이 고정된 열이 좋다</td></tr>
+  <tr><td>상품마다 옵션이 다르다</td><td>JSON 열</td><td>열을 계속 늘리지 않고 한 칸에 문서로 둔다</td></tr>
+  <tr><td>친구의 친구의 친구를 찾는다</td><td>SQL Graph</td><td>조인을 겹치지 않고 화살표 패턴으로 쓴다</td></tr>
+  <tr><td>가중치 최단 경로나 PageRank가 필요하다</td><td>전용 그래프 엔진</td><td>SQL Graph의 최단 경로는 가중치가 없다</td></tr>
+  <tr><td>매일 들어오는 이벤트를 정제해 쌓는다</td><td>메달리온 파이프라인</td><td>원문 보존, 검증, 재계산을 층으로 나눈다</td></tr>
+</table></div>
+<h2 id="s2"><span class="n">2.</span>JSON 데이터<a class="edit" href="#s2">[편집]</a></h2>
+<div class="key"><b>핵심</b>핵심 값은 열에, 모양이 제각각인 값은 JSON에 둔다. 읽기는 JSON_VALUE와 JSON_QUERY, 펼치기는 OPENJSON, 만들기는 FOR JSON이다</div>
+<h3 id="s2-1"><span class="n">2.1.</span>경로식과 저장<a class="edit" href="#s2-1">[편집]</a></h3>
+<p>JSON 함수는 모두 경로식으로 위치를 가리킨다. <code>$</code>가 문서 전체, <code>.속성</code>이 키, <code>[n]</code>이 배열 원소(0부터)다. 키는 대소문자를 구분하고, 경로 앞에 lax나 strict를 붙일 수 있다. 기본은 lax이며 없는 경로는 NULL이나 빈 결과를 돌려주고, strict는 없으면 오류를 낸다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 160" class="dg" role="img" aria-label="경로식의 달러 기호, 점, 대괄호가 문서 안의 위치를 가리키는 구조"><rect x="250" y="6" width="140" height="30" rx="4" class="b1"/><text x="320.0" y="17.5" class="t">$</text><text x="320.0" y="32.5" class="s">문서 전체</text><rect x="60" y="62" width="150" height="30" rx="4" class="b0"/><text x="135.0" y="73.5" class="t">.customer</text><text x="135.0" y="88.5" class="s">객체</text><rect x="250" y="62" width="140" height="30" rx="4" class="b0"/><text x="320.0" y="73.5" class="t">.items</text><text x="320.0" y="88.5" class="s">배열</text><rect x="430" y="62" width="150" height="30" rx="4" class="b0"/><text x="505.0" y="73.5" class="t">.status</text><text x="505.0" y="88.5" class="s">문자열</text><path d="M290 36 L135 62" class="ar"/><path d="M141.2 56.4 L135 62 L142.6 65.3" class="ar"/><path d="M320 36 L320 62" class="ar"/><path d="M315.5 55.0 L320 62 L324.5 55.0" class="ar"/><path d="M350 36 L505 62" class="ar"/><path d="M497.4 65.3 L505 62 L498.8 56.4" class="ar"/><rect x="8" y="118" width="140" height="30" rx="4" class="b2"/><text x="78.0" y="137.0" class="t">.customer.name</text><rect x="172" y="118" width="120" height="30" rx="4" class="b2"/><text x="232.0" y="137.0" class="t">.items[0]</text><rect x="316" y="118" width="150" height="30" rx="4" class="b2"/><text x="391.0" y="137.0" class="t">.items[1].sku</text><path d="M135 92 L78 118" class="ar"/><path d="M82.5 111.0 L78 118 L86.2 119.2" class="ar"/><path d="M320 92 L232 118" class="ar"/><path d="M237.4 111.7 L232 118 L240.0 120.3" class="ar"/><path d="M320 92 L391 118" class="ar"/><path d="M382.9 119.8 L391 118 L386.0 111.4" class="ar"/></svg>
+  <figcaption>경로식으로 위치 가리키기</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>표기</th><th>뜻</th><th>예</th></tr>
+  <tr><td><code>$</code></td><td>문서 전체</td><td><code>$</code></td></tr>
+  <tr><td><code>.키</code></td><td>객체의 속성</td><td><code>$.customer.name</code></td></tr>
+  <tr><td><code>[n]</code></td><td>배열 원소, 0부터</td><td><code>$.items[0]</code></td></tr>
+  <tr><td><code>lax</code></td><td>없으면 NULL, 기본값</td><td><code>lax $.coupon</code></td></tr>
+  <tr><td><code>strict</code></td><td>없으면 오류</td><td><code>strict $.coupon</code></td></tr>
+</table></div>
+<p>저장 방법은 두 가지다. 예전 방식은 nvarchar(max) 열에 문자열로 넣고 ISJSON으로 검사하는 것이다. json 형식은 문서를 이미 해석한 이진 형식으로 저장해 읽기와 부분 수정이 더 효율적이고, 내부 문자열은 UTF-8로 보관한다. json 형식은 SQL Server 2025, Azure SQL Database, Azure SQL Managed Instance에서 쓸 수 있다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>관점</th><th>nvarchar(max) + ISJSON</th><th>json 형식</th></tr>
+  <tr><td>사용 가능</td><td>SQL Server 2016 이후 모두</td><td>SQL Server 2025, Azure SQL Database/Managed Instance</td></tr>
+  <tr><td>검증</td><td>CHECK 제약에 ISJSON</td><td>형식 자체가 유효한 JSON만 받음</td></tr>
+  <tr><td>저장</td><td>문자열 그대로</td><td>이진 형식, 압축에 유리</td></tr>
+  <tr><td>부분 수정</td><td>JSON_MODIFY가 문자열을 다시 씀</td><td>modify 메서드가 가능하면 제자리에서 수정</td></tr>
+  <tr><td>기존 코드</td><td>그대로</td><td>같은 JSON 함수를 그대로 사용</td></tr>
+</table></div>
+<pre><code>-- 예전 방식: 문자열 열 + 검사 제약
+CREATE TABLE Orders (
+  order_id INT PRIMARY KEY,
+  doc NVARCHAR(MAX) NOT NULL,
+  CONSTRAINT ck_doc CHECK (ISJSON(doc, OBJECT) = 1)
+);
+
+-- json 형식 (SQL Server 2025, Azure SQL)
+CREATE TABLE Orders2 (
+  order_id INT PRIMARY KEY,
+  doc JSON NOT NULL
+);</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 112" class="dg" role="img" aria-label="문자열 열에 검사 제약을 거는 방식에서 json 형식으로 옮겨 가는 흐름"><rect x="20.0" y="14" width="173.3" height="50" rx="4" class="b0"/><text x="106.7" y="35.5" class="t">문자열 열</text><text x="106.7" y="50.5" class="s">nvarchar(max)</text><path d="M193.3 39.0 L233.3 39.0" class="ar"/><path d="M226.3 43.5 L233.3 39.0 L226.3 34.5" class="ar"/><rect x="233.3" y="14" width="173.3" height="50" rx="4" class="b1"/><text x="320.0" y="35.5" class="t">검사 제약</text><text x="320.0" y="50.5" class="s">ISJSON</text><path d="M406.7 39.0 L446.7 39.0" class="ar"/><path d="M439.7 43.5 L446.7 39.0 L439.7 34.5" class="ar"/><rect x="446.7" y="14" width="173.3" height="50" rx="4" class="b2"/><text x="533.4" y="35.5" class="t">json 형식</text><text x="533.4" y="50.5" class="s">이진 저장</text><text x="320" y="98" class="s">버전이 허락하면 json 형식, 아니면 문자열 열과 제약</text></svg>
+  <figcaption>저장 방식의 변천</figcaption>
+</figure>
+<h3 id="s2-2"><span class="n">2.2.</span>읽기<a class="edit" href="#s2-2">[편집]</a></h3>
+<p>JSON_VALUE는 스칼라 값을 꺼내고 문자열로 돌려준다. 계산하려면 CAST로 숫자나 날짜로 바꿔야 한다. JSON_QUERY는 객체나 배열을 JSON 조각으로 꺼낸다. 둘을 거꾸로 쓰면 NULL이 나온다. 경로 존재 여부는 JSON_PATH_EXISTS로 확인한다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>함수</th><th>꺼내는 것</th><th>돌려주는 것</th><th>조심할 점</th></tr>
+  <tr><td><code>JSON_VALUE</code></td><td>스칼라(문자열, 숫자, 불리언)</td><td>문자열</td><td>계산 전에 CAST</td></tr>
+  <tr><td><code>JSON_QUERY</code></td><td>객체, 배열</td><td>JSON 조각</td><td>스칼라에 쓰면 lax에서 NULL</td></tr>
+  <tr><td><code>JSON_PATH_EXISTS</code></td><td>경로가 있는지</td><td>1 또는 0</td><td>입력이 SQL NULL이면 NULL</td></tr>
+  <tr><td><code>ISJSON</code></td><td>유효한 JSON인지</td><td>1 또는 0</td><td>형식 인자(OBJECT, ARRAY, SCALAR)는 SQL Server 2022부터</td></tr>
+</table></div>
+<pre><code>SELECT order_id,
+       JSON_VALUE(doc, '$.customer.name')                  AS customer,
+       CAST(JSON_VALUE(doc, '$.total') AS DECIMAL(12,2))   AS total,
+       JSON_QUERY(doc, '$.items')                          AS items,
+       JSON_PATH_EXISTS(doc, '$.coupon')                   AS has_coupon
+FROM Orders;</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 100" class="dg" role="img" aria-label="JSON_VALUE는 스칼라를 문자열로, JSON_QUERY는 배열을 JSON 조각으로 꺼내는 구조"><rect x="8" y="10" width="150" height="40" rx="4" class="bx"/><text x="83.0" y="26.5" class="t">{ "total": 4200,</text><text x="83.0" y="41.5" class="s">"items": [ ... ] }</text><rect x="250" y="6" width="170" height="30" rx="4" class="b0"/><text x="335.0" y="25.0" class="t">JSON_VALUE $.total</text><rect x="250" y="60" width="170" height="30" rx="4" class="b1"/><text x="335.0" y="79.0" class="t">JSON_QUERY $.items</text><rect x="480" y="6" width="150" height="30" rx="4" class="b2"/><text x="555.0" y="25.0" class="t">문자열 4200</text><rect x="480" y="60" width="150" height="30" rx="4" class="b2"/><text x="555.0" y="79.0" class="t">JSON 배열 조각</text><path d="M158 24 L250 21" class="ar"/><path d="M243.2 25.7 L250 21 L242.9 16.7" class="ar"/><path d="M158 38 L250 75" class="ar"/><path d="M241.8 76.6 L250 75 L245.2 68.2" class="ar"/><path d="M420 21 L480 21" class="ar"/><path d="M473.0 25.5 L480 21 L473.0 16.5" class="ar"/><path d="M420 75 L480 75" class="ar"/><path d="M473.0 79.5 L480 75 L473.0 70.5" class="ar"/></svg>
+  <figcaption>VALUE는 값, QUERY는 조각</figcaption>
+</figure>
+<h3 id="s2-3"><span class="n">2.3.</span>펼치기<a class="edit" href="#s2-3">[편집]</a></h3>
+<p>OPENJSON은 JSON 배열을 행으로 펼친다. WITH 절에 열 이름과 형식과 경로를 적으면 일반 테이블처럼 쓸 수 있다. 주문 행마다 그 안의 품목 배열을 펼치려면 CROSS APPLY나 OUTER APPLY로 붙인다. 배열이 비어 있는 주문을 남기려면 OUTER APPLY다. OPENJSON은 호환성 수준 130 이상에서만 동작한다.</p>
+<pre><code>SELECT o.order_id, i.sku, i.qty
+FROM Orders AS o
+CROSS APPLY OPENJSON(o.doc, '$.items')
+  WITH (sku NVARCHAR(30) '$.sku',
+        qty INT          '$.qty') AS i;</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>연산</th><th>품목이 없는 주문</th><th>쓰는 때</th></tr>
+  <tr><td><code>CROSS APPLY</code></td><td>결과에서 빠짐</td><td>품목이 있는 주문만 본다</td></tr>
+  <tr><td><code>OUTER APPLY</code></td><td>품목 열이 NULL인 행으로 남음</td><td>주문 건수를 잃으면 안 된다</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 100" class="dg" role="img" aria-label="CROSS APPLY는 빈 배열 주문을 버리고 OUTER APPLY는 NULL 행으로 남기는 비교"><rect x="8" y="10" width="170" height="56" rx="4" class="bx"/><text x="93.0" y="27.0" class="t">주문 1  items 2개</text><text x="93.0" y="42.0" class="s">주문 2  items 0개</text><text x="93.0" y="57.0" class="s">주문 3  items 1개</text><rect x="250" y="10" width="170" height="56" rx="4" class="b1"/><text x="335.0" y="27.0" class="t">주문 1  품목 a</text><text x="335.0" y="42.0" class="s">주문 1  품목 b</text><text x="335.0" y="57.0" class="s">주문 3  품목 c</text><rect x="470" y="10" width="162" height="56" rx="4" class="b2"/><text x="551.0" y="34.5" class="t">위 결과와 같고</text><text x="551.0" y="49.5" class="s">주문 2 + NULL 행 추가</text><path d="M178 38 L250 38" class="ar"/><path d="M243.0 42.5 L250 38 L243.0 33.5" class="ar"/><path d="M420 38 L470 38" class="ar2"/><path d="M463.0 42.5 L470 38 L463.0 33.5" class="ar2"/><text x="335" y="84" class="s">CROSS APPLY</text><text x="551" y="84" class="s">OUTER APPLY</text></svg>
+  <figcaption>배열이 비어 있을 때의 차이</figcaption>
+</figure>
+<h3 id="s2-4"><span class="n">2.4.</span>만들기<a class="edit" href="#s2-4">[편집]</a></h3>
+<p>FOR JSON PATH는 쿼리 결과를 JSON으로 만든다. 열 별칭에 점을 쓰면 중첩 객체가 되고, ROOT로 이름 붙은 최상위 키를, WITHOUT_ARRAY_WRAPPER로 배열 대괄호 없는 단일 객체를 만든다. NULL 값은 기본으로 빠지며 INCLUDE_NULL_VALUES로 넣을 수 있다. 큰 결과는 여러 행으로 쪼개져 나오므로 클라이언트가 이어 붙여야 한다. SQL Server 2025와 Azure SQL에는 JSON_ARRAYAGG, JSON_OBJECTAGG 같은 집계 함수도 있다.</p>
+<pre><code>SELECT o.order_id AS id,
+       o.status,
+       c.name    AS [customer.name],
+       c.grade   AS [customer.grade]
+FROM Orders AS o JOIN Customers AS c ON c.id = o.customer_id
+FOR JSON PATH, ROOT('orders');</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 78" class="dg" role="img" aria-label="쿼리 결과가 FOR JSON PATH를 거쳐 JSON 문자열이 되는 흐름"><rect x="10.0" y="14" width="186.7" height="50" rx="4" class="b0"/><text x="103.3" y="35.5" class="t">행과 열</text><text x="103.3" y="50.5" class="s">쿼리 결과</text><path d="M196.7 39.0 L226.7 39.0" class="ar"/><path d="M219.7 43.5 L226.7 39.0 L219.7 34.5" class="ar"/><rect x="226.7" y="14" width="186.7" height="50" rx="4" class="b1"/><text x="320.0" y="35.5" class="t">FOR JSON PATH</text><text x="320.0" y="50.5" class="s">별칭의 점 = 중첩</text><path d="M413.3 39.0 L443.3 39.0" class="ar"/><path d="M436.3 43.5 L443.3 39.0 L436.3 34.5" class="ar"/><rect x="443.3" y="14" width="186.7" height="50" rx="4" class="b2"/><text x="536.6" y="35.5" class="t">JSON 문자열</text><text x="536.6" y="50.5" class="s">API, 화면에 전달</text></svg>
+  <figcaption>결과를 JSON으로 내보내기</figcaption>
+</figure>
+<h3 id="s2-5"><span class="n">2.5.</span>고치기<a class="edit" href="#s2-5">[편집]</a></h3>
+<p>JSON_MODIFY는 문서의 한 값을 바꾸거나 추가한다. 새 값이 NULL이면 lax 모드에서 키가 삭제되고, <code>append</code> 접두사를 붙이면 배열 끝에 더한다. json 형식의 열은 <code>modify</code> 메서드로 가능하면 제자리 수정을 한다. 문자열은 새 값이 같거나 짧을 때, 숫자는 같은 형식 범위일 때 해당한다.</p>
+<pre><code>-- 값 바꾸기, 키 삭제, 배열에 추가
+UPDATE Orders SET doc = JSON_MODIFY(doc, '$.status', 'shipped')    WHERE order_id = 1;
+UPDATE Orders SET doc = JSON_MODIFY(doc, '$.coupon', NULL)         WHERE order_id = 1;
+UPDATE Orders SET doc = JSON_MODIFY(doc, 'append $.tags', 'gift')  WHERE order_id = 1;</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>하려는 일</th><th>방법</th><th>결과</th></tr>
+  <tr><td>기존 값 바꾸기</td><td><code>JSON_MODIFY(doc, '$.status', 'shipped')</code></td><td>값 교체</td></tr>
+  <tr><td>없는 키 추가</td><td>같은 구문(lax)</td><td>키가 새로 생김</td></tr>
+  <tr><td>키 삭제</td><td>값에 NULL</td><td>키 삭제</td></tr>
+  <tr><td>배열 끝에 추가</td><td><code>append $.tags</code></td><td>원소 추가</td></tr>
+  <tr><td>값을 null로 설정</td><td><code>strict</code> 모드에서 NULL</td><td>키는 남고 값이 null</td></tr>
+</table></div>
+<h3 id="s2-6"><span class="n">2.6.</span>인덱스<a class="edit" href="#s2-6">[편집]</a></h3>
+<p>JSON 안의 값으로 자주 검색하면 두 가지 길이 있다. 모든 버전에서 쓰는 방법은 JSON_VALUE로 계산 열을 만들고 그 열에 일반 인덱스를 거는 것이다. SQL Server 2025와 Azure SQL에서는 CREATE JSON INDEX가 지정한 경로 아래 모든 키와 값을 인덱싱한다. 테이블에 클러스터형 기본 키가 있어야 하고, 경로는 겹치면 안 된다(<code>$.a</code>와 <code>$.a.b</code>를 함께 쓸 수 없다).</p>
+<pre><code>-- 모든 버전: 계산 열 + 일반 인덱스
+ALTER TABLE Orders ADD customer_name AS JSON_VALUE(doc, '$.customer.name');
+CREATE INDEX ix_orders_customer ON Orders(customer_name);
+
+-- SQL Server 2025, Azure SQL: JSON 인덱스
+CREATE JSON INDEX jx_orders ON Orders2(doc) FOR ('$.customer', '$.status');</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 90" class="dg" role="img" aria-label="전체 스캔에서 계산 열 인덱스, JSON 인덱스로 발전하는 단계"><rect x="8" y="10" width="150" height="40" rx="4" class="b0"/><text x="83.0" y="26.5" class="t">문서 열 전체 스캔</text><text x="83.0" y="41.5" class="s">모든 행을 파싱</text><rect x="250" y="6" width="170" height="48" rx="4" class="b1"/><text x="335.0" y="26.5" class="t">계산 열 + 인덱스</text><text x="335.0" y="41.5" class="s">경로 하나를 일반 열처럼</text><rect x="480" y="6" width="152" height="48" rx="4" class="b2"/><text x="556.0" y="26.5" class="t">JSON 인덱스</text><text x="556.0" y="41.5" class="s">경로 아래 전부</text><path d="M158 30 L250 30" class="ar"/><path d="M243.0 34.5 L250 30 L243.0 25.5" class="ar"/><path d="M420 30 L480 30" class="ar"/><path d="M473.0 34.5 L480 30 L473.0 25.5" class="ar"/><text x="205" y="76" class="s">느림</text><text x="335" y="76" class="s">모든 버전</text><text x="556" y="76" class="s">2025, Azure SQL</text></svg>
+  <figcaption>검색을 빠르게 하는 세 단계</figcaption>
+</figure>
+<h3 id="s2-7"><span class="n">2.7.</span>설계 원칙<a class="edit" href="#s2-7">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>원칙</th><th>내용</th></tr>
+  <tr><td>자주 찾는 값은 열로</td><td>조인 키, 상태, 금액처럼 조건과 집계에 쓰는 값은 일반 열이 낫다</td></tr>
+  <tr><td>문서 규칙을 하나로</td><td>키 이름은 camelCase, 날짜는 ISO 8601, 금액 단위를 통일</td></tr>
+  <tr><td>객체인지 검사한다</td><td><code>CHECK (ISJSON(col, OBJECT) = 1)</code>로 배열이나 스칼라를 걸러낸다</td></tr>
+  <tr><td>계산은 꺼내서 CAST</td><td>JSON_VALUE는 문자열이므로 숫자 비교 전에 변환하거나 OPENJSON WITH로 형식을 준다</td></tr>
+  <tr><td>자주 찾는 경로는 인덱스</td><td>만든 뒤 논리적 읽기 수로 효과를 확인한다</td></tr>
+  <tr><td>끝없이 늘어나는 배열은 별도 테이블</td><td>한 문서가 계속 커지면 행으로 분리한다</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 172" class="dg" role="img" aria-label="값의 쓰임에 따라 일반 열과 JSON 열을 나누는 기준"><rect x="250" y="6" width="140" height="32" rx="4" class="b1"/><text x="320.0" y="26.0" class="t">이 값을 어디에?</text><rect x="30" y="70" width="250" height="42" rx="4" class="b0"/><text x="155.0" y="87.5" class="t">조건, 조인, 집계에 자주 쓴다</text><text x="155.0" y="102.5" class="s">모든 행이 가진다</text><rect x="360" y="70" width="250" height="42" rx="4" class="b0"/><text x="485.0" y="87.5" class="t">행마다 모양이 다르다</text><text x="485.0" y="102.5" class="s">그냥 보관하다 가끔 읽는다</text><path d="M290 38 L155 70" class="ar"/><path d="M160.8 64.0 L155 70 L162.8 72.8" class="ar"/><path d="M350 38 L485 70" class="ar"/><path d="M477.2 72.8 L485 70 L479.2 64.0" class="ar"/><rect x="30" y="134" width="250" height="30" rx="4" class="b2"/><text x="155.0" y="153.0" class="t">일반 열</text><rect x="360" y="134" width="250" height="30" rx="4" class="b2"/><text x="485.0" y="153.0" class="t">JSON 열</text><path d="M155 112 L155 134" class="ar"/><path d="M150.5 127.0 L155 134 L159.5 127.0" class="ar"/><path d="M485 112 L485 134" class="ar"/><path d="M480.5 127.0 L485 134 L489.5 127.0" class="ar"/></svg>
+  <figcaption>열과 JSON의 경계</figcaption>
+</figure>
+<h3 id="s2-8"><span class="n">2.8.</span>실습 흐름<a class="edit" href="#s2-8">[편집]</a></h3>
+<p>Azure SQL Database에서 주문 데이터를 다섯 단계로 다뤘다. 담기에서는 잘못된 JSON과 배열 형태가 제약에 걸려 거부되는 것을 보고, 읽기와 펼치기에서 함수 선택이 달라지는 것을 익혔다. 만들기와 고치기를 거친 뒤 건수를 10만 단위로 늘려 인덱스 전후의 논리적 읽기를 비교했다. 끝나면 리소스 그룹을 지워 저장소 요금까지 정리한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 78" class="dg" role="img" aria-label="담기, 읽기, 펼치기, 만들기, 고치기, 인덱스 순서로 이어지는 JSON 실습"><rect x="4.0" y="14" width="93.7" height="50" rx="4" class="b0"/><text x="50.9" y="35.5" class="t">담기</text><text x="50.9" y="50.5" class="s">ISJSON 제약</text><path d="M97.7 39.0 L111.7 39.0" class="ar"/><path d="M104.7 43.5 L111.7 39.0 L104.7 34.5" class="ar"/><rect x="111.7" y="14" width="93.7" height="50" rx="4" class="b0"/><text x="158.6" y="35.5" class="t">읽기</text><text x="158.6" y="50.5" class="s">VALUE, QUERY</text><path d="M205.3 39.0 L219.3 39.0" class="ar"/><path d="M212.3 43.5 L219.3 39.0 L212.3 34.5" class="ar"/><rect x="219.3" y="14" width="93.7" height="50" rx="4" class="b0"/><text x="266.2" y="35.5" class="t">펼치기</text><text x="266.2" y="50.5" class="s">OPENJSON</text><path d="M313.0 39.0 L327.0 39.0" class="ar"/><path d="M320.0 43.5 L327.0 39.0 L320.0 34.5" class="ar"/><rect x="327.0" y="14" width="93.7" height="50" rx="4" class="b1"/><text x="373.9" y="35.5" class="t">만들기</text><text x="373.9" y="50.5" class="s">FOR JSON</text><path d="M420.7 39.0 L434.7 39.0" class="ar"/><path d="M427.7 43.5 L434.7 39.0 L427.7 34.5" class="ar"/><rect x="434.7" y="14" width="93.7" height="50" rx="4" class="b1"/><text x="481.6" y="35.5" class="t">고치기</text><text x="481.6" y="50.5" class="s">JSON_MODIFY</text><path d="M528.3 39.0 L542.3 39.0" class="ar"/><path d="M535.3 43.5 L542.3 39.0 L535.3 34.5" class="ar"/><rect x="542.3" y="14" width="93.7" height="50" rx="4" class="b2"/><text x="589.1" y="35.5" class="t">인덱스</text><text x="589.1" y="50.5" class="s">전후 비교</text></svg>
+  <figcaption>JSON 실습 순서</figcaption>
+</figure>
+<h2 id="s3"><span class="n">3.</span>SQL Graph<a class="edit" href="#s3">[편집]</a></h2>
+<div class="key"><b>핵심</b>노드 테이블과 엣지 테이블로 관계를 저장하고, WHERE 안의 MATCH 한 줄로 화살표 패턴을 찾는다. 가중치 최단 경로나 알고리즘은 전용 엔진의 몫이다</div>
+<h3 id="s3-1"><span class="n">3.1.</span>노드와 엣지<a class="edit" href="#s3-1">[편집]</a></h3>
+<p>SQL Graph는 SQL Server 2017부터 있고 Azure SQL Database에서도 같다. 데이터베이스마다 그래프 하나를 만들 수 있고, 그래프는 노드 테이블과 엣지 테이블의 모음이다. 노드 테이블은 같은 종류의 개체를, 엣지 테이블은 같은 종류의 관계를 담는다. 엣지는 항상 방향이 있다.</p>
+<pre><code>CREATE TABLE Person ( PersonId INT PRIMARY KEY, Name NVARCHAR(100) ) AS NODE;
+CREATE TABLE Post   ( PostId   INT PRIMARY KEY, Title NVARCHAR(200) ) AS NODE;
+
+CREATE TABLE follows ( FollowedAt DATETIME2 DEFAULT SYSUTCDATETIME() ) AS EDGE;
+CREATE TABLE wrote   AS EDGE;
+CREATE TABLE likes   ( LikedAt DATETIME2 DEFAULT SYSUTCDATETIME() ) AS EDGE;</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>자동으로 생기는 열</th><th>뜻</th></tr>
+  <tr><td>노드 테이블</td><td><code>$node_id</code></td><td>노드를 데이터베이스 안에서 고유하게 식별</td></tr>
+  <tr><td>엣지 테이블</td><td><code>$edge_id</code></td><td>엣지의 고유 식별자</td></tr>
+  <tr><td>엣지 테이블</td><td><code>$from_id</code>, <code>$to_id</code></td><td>엣지가 출발하는 노드와 도착하는 노드의 $node_id</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 142" class="dg" role="img" aria-label="노드 테이블 사이를 방향 있는 엣지가 잇고 엣지 행이 출발과 도착 노드를 가리키는 구조"><rect x="8" y="18" width="120" height="40" rx="4" class="b0"/><text x="68.0" y="34.5" class="t">Person 노드</text><text x="68.0" y="49.5" class="s">$node_id</text><rect x="260" y="18" width="120" height="40" rx="4" class="b0"/><text x="320.0" y="34.5" class="t">Post 노드</text><text x="320.0" y="49.5" class="s">$node_id</text><rect x="500" y="18" width="132" height="40" rx="4" class="b0"/><text x="566.0" y="34.5" class="t">Person 노드</text><text x="566.0" y="49.5" class="s">$node_id</text><path d="M128 38 L260 38" class="ar"/><path d="M253.0 42.5 L260 38 L253.0 33.5" class="ar"/><path d="M380 38 L500 38" class="ar"/><path d="M493.0 42.5 L500 38 L493.0 33.5" class="ar"/><text x="194" y="30" class="s">wrote</text><text x="440" y="30" class="s">likes</text><rect x="100" y="90" width="440" height="40" rx="4" class="bx"/><text x="320.0" y="114.0" class="t">엣지 행 하나 = $edge_id + $from_id + $to_id + 속성 열</text><path d="M194 58 L194 90" class="ar2"/><path d="M189.5 83.0 L194 90 L198.5 83.0" class="ar2"/><path d="M440 58 L440 90" class="ar2"/><path d="M435.5 83.0 L440 90 L444.5 83.0" class="ar2"/></svg>
+  <figcaption>노드, 엣지, 시스템 열</figcaption>
+</figure>
+<div class="note"><code>$node_id</code>는 JSON 모양으로 보이지만 내부 구현이다. 외부에 노출하거나 직접 INSERT하지 말고 PersonId 같은 업무 키로 식별한다. 공식 문서도 의사 열을 술어에 직접 비교하는 방식(<code>n.$node_id = e.$from_id</code>)은 피하고 MATCH를 쓰라고 안내한다</div>
+<h3 id="s3-2"><span class="n">3.2.</span>데이터 넣기<a class="edit" href="#s3-2">[편집]</a></h3>
+<p>엣지를 넣을 때는 업무 키 쌍을 $node_id 쌍으로 바꿔서 $from_id, $to_id에 채운다. 노드를 먼저 넣고 엣지를 나중에 넣는다. 서브쿼리가 행을 못 찾으면 NULL이 들어가 MATCH에서 잡히지 않는 엣지가 생기므로, 업무 키가 실제로 있는지 먼저 본다.</p>
+<pre><code>INSERT INTO follows ($from_id, $to_id)
+SELECT a.$node_id, b.$node_id
+FROM Person a JOIN Person b ON b.PersonId = 2
+WHERE a.PersonId = 1;          -- 사용자 1이 사용자 2를 팔로우</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 78" class="dg" role="img" aria-label="업무 키 쌍이 JOIN을 거쳐 node_id 쌍이 되고 엣지 행으로 저장되는 흐름"><rect x="6.0" y="14" width="142.0" height="50" rx="4" class="b0"/><text x="77.0" y="35.5" class="t">업무 키 쌍</text><text x="77.0" y="50.5" class="s">(1, 2)</text><path d="M148.0 39.0 L168.0 39.0" class="ar"/><path d="M161.0 43.5 L168.0 39.0 L161.0 34.5" class="ar"/><rect x="168.0" y="14" width="142.0" height="50" rx="4" class="b1"/><text x="239.0" y="35.5" class="t">JOIN</text><text x="239.0" y="50.5" class="s">노드 테이블 두 번</text><path d="M310.0 39.0 L330.0 39.0" class="ar"/><path d="M323.0 43.5 L330.0 39.0 L323.0 34.5" class="ar"/><rect x="330.0" y="14" width="142.0" height="50" rx="4" class="b2"/><text x="401.0" y="35.5" class="t">$node_id 쌍</text><text x="401.0" y="50.5" class="s">$from_id, $to_id</text><path d="M472.0 39.0 L492.0 39.0" class="ar"/><path d="M485.0 43.5 L492.0 39.0 L485.0 34.5" class="ar"/><rect x="492.0" y="14" width="142.0" height="50" rx="4" class="b0"/><text x="563.0" y="35.5" class="t">엣지 행</text><text x="563.0" y="50.5" class="s">follows</text></svg>
+  <figcaption>엣지 INSERT 관용구</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>주의</th><th>이유</th></tr>
+  <tr><td>엣지에 PRIMARY KEY를 두지 않는다</td><td>같은 두 노드 사이 여러 엣지(시점이 다른 좋아요)가 막힌다. 유일해야 하면 UNIQUE 인덱스로 명시</td></tr>
+  <tr><td>양방향 관계는 엣지 둘</td><td>반대 방향으로 한 번 더 넣는다</td></tr>
+  <tr><td>일반 테이블을 노드로 바꿀 수 없다</td><td>AS NODE를 빠뜨리면 다시 만들고 데이터를 옮긴다</td></tr>
+  <tr><td><code>sys.tables</code>의 is_node, is_edge</td><td>그래프 테이블 목록 확인</td></tr>
+</table></div>
+<h3 id="s3-3"><span class="n">3.3.</span>MATCH<a class="edit" href="#s3-3">[편집]</a></h3>
+<p>MATCH는 WHERE 안에서만 쓰고, ASCII 그림처럼 <code>-(엣지)-&gt;</code>와 <code>&lt;-(엣지)-</code> 방향을 쓴다. 노드와 엣지는 FROM 절에 나열한 별칭으로 가리킨다. 같은 테이블이 패턴에 두 번 나오면 별칭이 반드시 달라야 한다. 비교 조건은 MATCH 밖에서 AND로 붙인다.</p>
+<pre><code>-- 사용자 1이 팔로우하는 사람
+SELECT p2.Name
+FROM Person AS p1, follows AS f, Person AS p2
+WHERE MATCH(p1-(f)-&gt;p2)
+  AND p1.PersonId = 1;</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 78" class="dg" role="img" aria-label="MATCH 패턴의 p1에서 follows 엣지 f를 타고 p2로 가는 구조"><rect x="8" y="20" width="130" height="36" rx="4" class="b0"/><text x="73.0" y="34.5" class="t">p1</text><text x="73.0" y="49.5" class="s">Person</text><rect x="250" y="20" width="130" height="36" rx="4" class="b0"/><text x="315.0" y="34.5" class="t">p2</text><text x="315.0" y="49.5" class="s">Person</text><path d="M138 38 L250 38" class="ar"/><path d="M243.0 42.5 L250 38 L243.0 33.5" class="ar"/><text x="194" y="30" class="s">f  follows</text><rect x="420" y="14" width="212" height="48" rx="4" class="bx"/><text x="526.0" y="34.5" class="t">MATCH(p1-(f)-&gt;p2)</text><text x="526.0" y="49.5" class="s">AND p1.PersonId = 1</text><path d="M380 38 L420 38" class="ar2"/><path d="M413.0 42.5 L420 38 L413.0 33.5" class="ar2"/></svg>
+  <figcaption>패턴이 곧 질의</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>규칙</th><th>설명</th></tr>
+  <tr><td>MATCH는 WHERE 안</td><td>SELECT나 FROM에 쓰지 않는다</td></tr>
+  <tr><td>화살표 방향 필수</td><td>공식 구문에는 방향 없는 패턴이 없다. 반대로 읽으려면 <code>p2&lt;-(f)-p1</code></td></tr>
+  <tr><td>엣지 별칭은 패턴마다 하나씩</td><td>같은 별칭을 두 번 쓰지 않는다</td></tr>
+  <tr><td>MATCH 안에는 패턴과 AND만</td><td><code>Name = ...</code> 같은 비교는 밖으로</td></tr>
+  <tr><td>없는 관계는 NOT EXISTS</td><td>"아직 팔로우 안 한 사람" 같은 질문</td></tr>
+</table></div>
+<div class="note">수업 자료 한 곳은 방향 없는 패턴 <code>-(edge)-</code>이 SQL Server 2019부터 된다고 설명한다. 공식 MATCH 구문에는 이 형태가 없고 <code>-(edge)-&gt;</code>와 <code>&lt;-(edge)-</code>만 있다</div>
+<h3 id="s3-4"><span class="n">3.4.</span>여러 단계와 복합 패턴<a class="edit" href="#s3-4">[편집]</a></h3>
+<p>화살표를 이어 붙이면 한 단계씩 깊어진다. 관계형이면 단계마다 JOIN이 늘지만 MATCH는 패턴만 길어진다. 서로 다른 엣지 종류를 섞을 수도 있고, 마주 보는 화살표로 "내가 팔로우하는 사람이 쓴 글"과 "그 글에 좋아요한 사람"을 한 패턴에 둘 수 있다.</p>
+<pre><code>-- 친구의 친구 (2단계)
+WHERE MATCH(a-(f1)-&gt;b-(f2)-&gt;c) AND a.PersonId = 1 AND c.PersonId &lt;&gt; a.PersonId
+
+-- 좋아요한 사람과 글쓴이를 한 번에
+WHERE MATCH(liker-(l)-&gt;post&lt;-(w)-author)
+
+-- 서로 팔로우 (패턴 둘을 AND로)
+WHERE MATCH(p1-(f1)-&gt;p2 AND p2-(f2)-&gt;p1) AND p1.PersonId &lt; p2.PersonId</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 104" class="dg" role="img" aria-label="사용자 A에서 B, C, D로 한 단계씩 화살표를 이어 가는 다단계 탐색"><rect x="10.0" y="14" width="125.0" height="34" rx="4" class="b1"/><text x="72.5" y="35.0" class="t">사용자 A</text><path d="M135.0 31 L175.0 31" class="ar"/><path d="M168.0 35.5 L175.0 31 L168.0 26.5" class="ar"/><rect x="175.0" y="14" width="125.0" height="34" rx="4" class="b0"/><text x="237.5" y="35.0" class="t">사용자 B</text><path d="M300.0 31 L340.0 31" class="ar"/><path d="M333.0 35.5 L340.0 31 L333.0 26.5" class="ar"/><rect x="340.0" y="14" width="125.0" height="34" rx="4" class="b0"/><text x="402.5" y="35.0" class="t">사용자 C</text><path d="M465.0 31 L505.0 31" class="ar"/><path d="M498.0 35.5 L505.0 31 L498.0 26.5" class="ar"/><rect x="505.0" y="14" width="125.0" height="34" rx="4" class="b0"/><text x="567.5" y="35.0" class="t">사용자 D</text><text x="155.0" y="66" class="s">1단계</text><text x="320.0" y="66" class="s">2단계</text><text x="485.0" y="66" class="s">3단계</text><text x="320" y="92" class="s">화살표를 하나 더 이으면 한 단계 깊어진다</text></svg>
+  <figcaption>단계 늘리기</figcaption>
+</figure>
+<div class="note">단계가 늘면 경로 수는 평균 차수의 거듭제곱으로 불어난다. 시작 노드를 좁히는 조건을 꼭 붙이고, 보통 2단계에서 3단계까지만 쓴다</div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 176" class="dg" role="img" aria-label="공통 친구를 거쳐 추천 후보를 모으고 이미 팔로우한 사람을 제외하는 흐름"><rect x="240" y="6" width="160" height="32" rx="4" class="b1"/><text x="320.0" y="26.0" class="t">사용자 A가 기준</text><rect x="30" y="70" width="230" height="40" rx="4" class="b0"/><text x="145.0" y="86.5" class="t">A가 팔로우하는 사람들</text><text x="145.0" y="101.5" class="s">공통 친구 후보</text><rect x="380" y="70" width="230" height="40" rx="4" class="b0"/><text x="495.0" y="86.5" class="t">그들이 팔로우하는 사람들</text><text x="495.0" y="101.5" class="s">추천 후보</text><path d="M290 38 L145 70" class="ar"/><path d="M150.9 64.1 L145 70 L152.8 72.9" class="ar"/><path d="M350 38 L495 70" class="ar"/><path d="M487.2 72.9 L495 70 L489.1 64.1" class="ar"/><path d="M260 90 L380 90" class="ar"/><path d="M373.0 94.5 L380 90 L373.0 85.5" class="ar"/><rect x="380" y="134" width="230" height="32" rx="4" class="b2"/><text x="495.0" y="154.0" class="t">이미 팔로우한 사람과 본인 제외</text><path d="M495 110 L495 134" class="ar"/><path d="M490.5 127.0 L495 134 L499.5 127.0" class="ar"/></svg>
+  <figcaption>친구 추천의 구조</figcaption>
+</figure>
+<h3 id="s3-5"><span class="n">3.5.</span>집계와 추천<a class="edit" href="#s3-5">[편집]</a></h3>
+<p>MATCH가 만든 행에 GROUP BY와 COUNT를 쓰면 일반 SQL과 똑같이 집계된다. 공통 친구가 많은 후보를 먼저 추천하는 질의는 2단계 패턴에 COUNT를 붙이고, 이미 팔로우한 사람은 NOT EXISTS로 뺀다. 같은 사람이 여러 경로로 도달하면 행이 여러 개이므로 COUNT(DISTINCT)가 안전하다.</p>
+<pre><code>SELECT c.Name, COUNT(DISTINCT b.PersonId) AS common
+FROM Person a, follows f1, Person b, follows f2, Person c
+WHERE MATCH(a-(f1)-&gt;b-(f2)-&gt;c)
+  AND a.PersonId = 1 AND c.PersonId &lt;&gt; a.PersonId
+  AND NOT EXISTS (SELECT 1 FROM follows x
+                  WHERE MATCH(a-(x)-&gt;c))
+GROUP BY c.PersonId, c.Name
+ORDER BY common DESC;</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>추천 종류</th><th>패턴</th><th>핵심 집계</th></tr>
+  <tr><td>친구 추천</td><td><code>a-(f1)->b-(f2)->c</code></td><td>공통 친구 수</td></tr>
+  <tr><td>콘텐츠 추천</td><td><code>me-(f)->who-(l)->post</code></td><td>좋아요한 친구 수</td></tr>
+  <tr><td>영향력 점수</td><td>팔로워 수와 받은 좋아요 수를 CTE 둘로 구해 LEFT JOIN</td><td>합산 점수</td></tr>
+</table></div>
+<div class="note">팔로워 수와 좋아요 수의 단순 합은 학습용이다. 유명한 사람을 팔로우하는 것이 무명 100명보다 값져야 한다면 PageRank 같은 중심성 지표가 필요하고, 그건 SQL Graph가 제공하지 않아 외부 엔진으로 옮긴다</div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="두 CTE를 LEFT JOIN으로 합쳐 모든 사용자의 영향력 점수를 만드는 구조"><rect x="8" y="16" width="190" height="42" rx="4" class="b0"/><text x="103.0" y="33.5" class="t">팔로워 수 CTE</text><text x="103.0" y="48.5" class="s">MATCH + GROUP BY</text><rect x="8" y="76" width="190" height="42" rx="4" class="b0"/><text x="103.0" y="93.5" class="t">받은 좋아요 CTE</text><text x="103.0" y="108.5" class="s">정방향 + 역방향 패턴</text><rect x="250" y="36" width="140" height="42" rx="4" class="b1"/><text x="320.0" y="53.5" class="t">LEFT JOIN</text><text x="320.0" y="68.5" class="s">ISNULL로 0 처리</text><rect x="450" y="36" width="182" height="42" rx="4" class="b2"/><text x="541.0" y="53.5" class="t">영향력 점수</text><text x="541.0" y="68.5" class="s">모든 사용자를 남김</text><path d="M198 37 L250 52" class="ar"/><path d="M242.0 54.4 L250 52 L244.5 45.7" class="ar"/><path d="M198 97 L250 64" class="ar"/><path d="M246.5 71.6 L250 64 L241.7 64.0" class="ar"/><path d="M390 57 L450 57" class="ar"/><path d="M443.0 61.5 L450 57 L443.0 52.5" class="ar"/></svg>
+  <figcaption>영향력 분석 구조</figcaption>
+</figure>
+<h3 id="s3-6"><span class="n">3.6.</span>엣지 제약<a class="edit" href="#s3-6">[편집]</a></h3>
+<p>엣지는 기본적으로 어떤 노드든 이을 수 있다. SQL Server 2019부터는 엣지 제약으로 허용하는 노드 쌍을 정할 수 있다. 제약 하나 안의 절은 OR로, 같은 테이블의 제약 여러 개는 AND로 평가된다. 제약을 만든다고 $from_id, $to_id 인덱스가 자동으로 생기지는 않는다.</p>
+<pre><code>CREATE TABLE follows (
+  FollowedAt DATETIME2 DEFAULT SYSUTCDATETIME(),
+  CONSTRAINT ec_follows CONNECTION (Person TO Person) ON DELETE NO ACTION
+) AS EDGE;
+
+-- 같은 두 노드 사이 중복 팔로우 막기
+CREATE UNIQUE INDEX ux_follows ON follows($from_id, $to_id);</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>의미</th></tr>
+  <tr><td><code>CONNECTION (A TO B)</code></td><td>A에서 B로 가는 엣지만 허용</td></tr>
+  <tr><td>절 여러 개</td><td>OR, 둘 중 하나면 통과</td></tr>
+  <tr><td>제약 여러 개</td><td>AND, 모두 만족해야 하므로 겹치지 않게 설계</td></tr>
+  <tr><td><code>ON DELETE NO ACTION</code></td><td>엣지가 있는 노드를 지우면 오류</td></tr>
+  <tr><td><code>ON DELETE CASCADE</code></td><td>노드를 지우면 연결된 엣지도 삭제</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 124" class="dg" role="img" aria-label="follows 엣지가 Person에서 Person으로만 허용되고 Post로 향하면 제약 위반이 되는 구조"><rect x="8" y="14" width="130" height="36" rx="4" class="b0"/><text x="73.0" y="36.0" class="t">Person</text><rect x="250" y="14" width="130" height="36" rx="4" class="b0"/><text x="315.0" y="36.0" class="t">Person</text><rect x="500" y="14" width="132" height="36" rx="4" class="b0"/><text x="566.0" y="36.0" class="t">Post</text><path d="M138 32 L250 32" class="ar"/><path d="M243.0 36.5 L250 32 L243.0 27.5" class="ar"/><path d="M380 32 L500 32" class="ar2"/><path d="M493.0 36.5 L500 32 L493.0 27.5" class="ar2"/><text x="194" y="24" class="s">허용</text><text x="440" y="24" class="s">제약 위반</text><rect x="100" y="80" width="440" height="34" rx="4" class="bx"/><text x="320.0" y="101.0" class="t">follows 엣지 제약: Person TO Person</text></svg>
+  <figcaption>엣지 제약으로 모양 지키기</figcaption>
+</figure>
+<p>제약 시험에서는 사람을 게시물에 follows로 이으려 하면 제약 충돌 오류(547)가, 같은 쌍을 두 번 넣으면 고유 인덱스 위반(2601)이 난다. 각각 엣지 제약과 UNIQUE 인덱스가 일을 한 것이다.</p>
+<h3 id="s3-7"><span class="n">3.7.</span>SHORTEST_PATH<a class="edit" href="#s3-7">[편집]</a></h3>
+<p>SHORTEST_PATH는 SQL Server 2019부터 쓰는 가변 길이 패턴이다. 패턴을 <code>+</code>(1회 이상)나 <code>{1,n}</code>(1에서 n회)으로 반복하고, 반복에 참여하는 노드와 엣지에는 FOR PATH를 붙인다. 경로의 속성은 직접 SELECT할 수 없고 <code>WITHIN GROUP (GRAPH PATH)</code>와 함께 STRING_AGG, LAST_VALUE, COUNT 같은 집계 함수로 꺼낸다.</p>
+<pre><code>SELECT p1.Name AS start_name,
+       STRING_AGG(p2.Name, ' -&gt; ') WITHIN GROUP (GRAPH PATH) AS via,
+       LAST_VALUE(p2.Name)         WITHIN GROUP (GRAPH PATH) AS reached,
+       COUNT(p2.PersonId)          WITHIN GROUP (GRAPH PATH) AS hops
+FROM Person AS p1, follows FOR PATH AS f, Person FOR PATH AS p2
+WHERE MATCH(SHORTEST_PATH(p1(-(f)-&gt;p2){1,3}))
+  AND p1.PersonId = 1;</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 122" class="dg" role="img" aria-label="시작에서 도착까지 가장 적은 엣지 수의 경로를 고르는 SHORTEST_PATH"><rect x="8.0" y="20" width="104.0" height="34" rx="4" class="b1"/><text x="60.0" y="41.0" class="t">시작</text><path d="M112.0 37 L138.0 37" class="ar"/><path d="M131.0 41.5 L138.0 37 L131.0 32.5" class="ar"/><rect x="138.0" y="20" width="104.0" height="34" rx="4" class="b0"/><text x="190.0" y="41.0" class="t">1번째</text><path d="M242.0 37 L268.0 37" class="ar"/><path d="M261.0 41.5 L268.0 37 L261.0 32.5" class="ar"/><rect x="268.0" y="20" width="104.0" height="34" rx="4" class="b0"/><text x="320.0" y="41.0" class="t">2번째</text><path d="M372.0 37 L398.0 37" class="ar"/><path d="M391.0 41.5 L398.0 37 L391.0 32.5" class="ar"/><rect x="398.0" y="20" width="104.0" height="34" rx="4" class="b0"/><text x="450.0" y="41.0" class="t">3번째</text><path d="M502.0 37 L528.0 37" class="ar"/><path d="M521.0 41.5 L528.0 37 L521.0 32.5" class="ar"/><rect x="528.0" y="20" width="104.0" height="34" rx="4" class="b2"/><text x="580.0" y="41.0" class="t">도착</text><path d="M60 54 Q320 100 580 54" class="ar2"/><text x="320" y="108" class="s">더 긴 우회 경로는 선택하지 않는다</text></svg>
+  <figcaption>최단 경로는 엣지 수 기준</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>제한</th><th>내용</th></tr>
+  <tr><td>가중치 없음</td><td>엣지 수가 가장 적은 경로를 찾는다. 거리나 비용 최소는 못 찾는다</td></tr>
+  <tr><td>경로 하나만</td><td>길이가 같은 경로가 여럿이면 먼저 찾은 하나만 돌려준다</td></tr>
+  <tr><td>모든 경로 불가</td><td>모든 경로 열거는 지원하지 않는다</td></tr>
+  <tr><td>COUNT(*) 불가</td><td>경로 집계의 COUNT는 식을 받는다</td></tr>
+  <tr><td>순환</td><td>출발점 자신이 결과에 나올 수 있어 바깥에서 거른다</td></tr>
+  <tr><td>계획 문제</td><td>단계가 많으면 나쁜 계획이 나올 수 있어 OPTION (HASH JOIN), MAXDOP 1을 시험</td></tr>
+  <tr><td>여러 패턴</td><td>AND와 LAST_NODE로 최단 경로 패턴을 이어 붙일 수 있다</td></tr>
+</table></div>
+<div class="note">수업 자료 한 곳은 SHORTEST_PATH를 패턴 하나에 한 번만 쓸 수 있고 호환성 수준 140이 필요하다고 적었다. 공식 문서는 여러 패턴을 AND로 잇는 구문과 LAST_NODE를 설명하고, 지원 버전을 SQL Server 2019 이후로 안내한다</div>
+<h3 id="s3-8"><span class="n">3.8.</span>인덱스와 성능<a class="edit" href="#s3-8">[편집]</a></h3>
+<p>그래프 탐색은 엣지의 한쪽 끝 ID로 다른 쪽을 찾는 일의 반복이라, 엣지 테이블의 $from_id와 $to_id 인덱스가 성능을 좌우한다. 시작 노드를 빨리 좁히도록 업무 키에도 인덱스를 둔다. 인덱스가 없으면 단계마다 전체를 훑어 데이터가 늘수록 급격히 느려진다. 실행 계획에서 엣지 스캔과 필터 비용이 큰 곳을 찾고, 통계를 최신으로 유지한다.</p>
+<pre><code>CREATE INDEX ix_person_name ON Person(Name);
+CREATE INDEX ix_follows_from ON follows($from_id);
+CREATE INDEX ix_follows_to   ON follows($to_id);</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 96" class="dg" role="img" aria-label="엣지 인덱스가 없을 때와 있을 때의 탐색 비용 차이"><rect x="8" y="12" width="270" height="44" rx="4" class="b0"/><text x="143.0" y="30.5" class="t">인덱스 없음</text><text x="143.0" y="45.5" class="s">단계마다 엣지 전체를 훑는다</text><rect x="362" y="12" width="270" height="44" rx="4" class="b2"/><text x="497.0" y="30.5" class="t">$from_id, $to_id 인덱스</text><text x="497.0" y="45.5" class="s">출발점에서 바로 이웃을 찾는다</text><text x="143" y="82" class="s">데이터가 늘면 급격히 느려짐</text><text x="497" y="82" class="s">데이터가 늘어도 이웃 수에 비례</text><path d="M278 34 L362 34" class="ar"/><path d="M355.0 38.5 L362 34 L355.0 29.5" class="ar"/></svg>
+  <figcaption>엣지 인덱스의 효과</figcaption>
+</figure>
+<h3 id="s3-9"><span class="n">3.9.</span>관계형과 함께 쓰기<a class="edit" href="#s3-9">[편집]</a></h3>
+<p>그래프 테이블도 일반 테이블이라 관계형 테이블과 조인된다. 사용자와 주문은 일반 테이블에, 친구와 팔로우 관계는 그래프에 두는 혼합이 흔하다. 별도 NoSQL 그래프로 옮기는 ETL 없이 같은 DB에서 분석한다. 그래프를 D3.js 같은 시각화 도구에 넘기려면 노드와 엣지를 각각 FOR JSON PATH와 ROOT로 내보낸다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>방식</th><th>장점</th><th>대가</th></tr>
+  <tr><td>SQL Graph (같은 DB)</td><td>트랜잭션, 조인, 보안 모델을 그대로 사용</td><td>알고리즘과 가중 경로는 직접 못 함</td></tr>
+  <tr><td>전용 그래프 엔진</td><td>PageRank, 커뮤니티 탐지, 가중 최단 경로</td><td>데이터 이동과 별도 운영</td></tr>
+  <tr><td>JSON 배열에 관계 저장</td><td>구조가 단순</td><td>다단계 탐색이 OPENJSON 반복, 역방향은 전체 배열 열기, 무결성 없음</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 122" class="dg" role="img" aria-label="일반 테이블과 그래프 테이블을 한 DB에서 조인하고 JSON으로 내보내는 구성"><rect x="8" y="12" width="190" height="44" rx="4" class="b0"/><text x="103.0" y="30.5" class="t">일반 테이블</text><text x="103.0" y="45.5" class="s">사용자, 주문</text><rect x="225" y="12" width="190" height="44" rx="4" class="b1"/><text x="320.0" y="30.5" class="t">그래프 테이블</text><text x="320.0" y="45.5" class="s">팔로우, 좋아요</text><rect x="442" y="12" width="190" height="44" rx="4" class="b2"/><text x="537.0" y="30.5" class="t">JSON 출력</text><text x="537.0" y="45.5" class="s">nodes, edges 배열</text><path d="M198 34 L225 34" class="ar"/><path d="M218.0 38.5 L225 34 L218.0 29.5" class="ar"/><path d="M415 34 L442 34" class="ar"/><path d="M435.0 38.5 L442 34 L435.0 29.5" class="ar"/><rect x="100" y="82" width="440" height="28" rx="4" class="bx"/><text x="320.0" y="100.0" class="t">같은 데이터베이스 안에서 조인하고 내보낸다</text></svg>
+  <figcaption>혼합 구성</figcaption>
+</figure>
+<p>관계를 따라가는 질문은 엣지로, 개수를 세는 질문은 집계 테이블로 푸는 것이 낫다. 좋아요가 하루 수백만 건이면 엣지 테이블과 게시물별 집계 테이블을 함께 두고, 오래된 좋아요는 이력으로 옮긴다.</p>
+<h2 id="s4"><span class="n">4.</span>Neo4j와 사기 탐지<a class="edit" href="#s4">[편집]</a></h2>
+<div class="key"><b>핵심</b>계좌, 기기, IP를 노드로 두고 공유와 고리를 패턴으로 찾는다. 규칙 기반 탐지의 출발점이고 PageRank와 WCC는 어디를 먼저 볼지 알려 주는 신호다</div>
+<h3 id="s4-1"><span class="n">4.1.</span>구성과 모델<a class="edit" href="#s4-1">[편집]</a></h3>
+<p>Ubuntu VM 한 대에 Neo4j 5.26 LTS와 Graph Data Science(GDS) 2.13 플러그인을 설치하고, 결제 서비스를 가정한 데이터로 사기 패턴을 찾았다. Neo4j는 속성 그래프 데이터베이스이고 질의 언어는 Cypher다. 노드에는 레이블이, 관계에는 타입과 방향이 있다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 142" class="dg" role="img" aria-label="Account, Device, IPAddress 노드와 OWNS, USED, TRANSFER 관계의 데이터 모델"><rect x="8" y="14" width="130" height="40" rx="4" class="b0"/><text x="73.0" y="30.5" class="t">Account</text><text x="73.0" y="45.5" class="s">계좌</text><rect x="250" y="14" width="130" height="40" rx="4" class="b1"/><text x="315.0" y="30.5" class="t">Device</text><text x="315.0" y="45.5" class="s">기기</text><rect x="500" y="14" width="132" height="40" rx="4" class="b2"/><text x="566.0" y="30.5" class="t">IPAddress</text><text x="566.0" y="45.5" class="s">접속 IP</text><rect x="250" y="90" width="130" height="40" rx="4" class="b0"/><text x="315.0" y="106.5" class="t">Account</text><text x="315.0" y="121.5" class="s">상대 계좌</text><path d="M138 34 L250 34" class="ar"/><path d="M243.0 38.5 L250 34 L243.0 29.5" class="ar"/><text x="194" y="26" class="s">OWNS</text><path d="M380 34 L500 34" class="ar"/><path d="M493.0 38.5 L500 34 L493.0 29.5" class="ar"/><text x="440" y="26" class="s">USED</text><path d="M100 54 L280 90" class="ar"/><path d="M272.3 93.0 L280 90 L274.0 84.2" class="ar"/><text x="160" y="82" class="s">TRANSFER</text></svg>
+  <figcaption>사기 탐지 데이터 모델</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>노드</th><th>관계</th><th>의미</th></tr>
+  <tr><td>Account</td><td><code>TRANSFER</code> (Account에서 Account)</td><td>송금, 금액과 시각 속성</td></tr>
+  <tr><td>Device</td><td><code>OWNS</code> (Account에서 Device)</td><td>계좌가 쓰는 기기</td></tr>
+  <tr><td>IPAddress</td><td><code>USED</code> (Device에서 IPAddress)</td><td>기기가 접속한 IP</td></tr>
+</table></div>
+<h3 id="s4-2"><span class="n">4.2.</span>설치와 적재<a class="edit" href="#s4-2">[편집]</a></h3>
+<p>설치 스크립트는 Java 21과 Neo4j 공식 apt 저장소로 5.26 최신 패치를 설치하고, GDS 버전이 어긋나지 않게 패키지를 고정(apt-mark hold)한다. 외부 접속, 힙과 페이지 캐시 크기, GDS 프로시저 허용을 설정 파일에 쓴다. 네트워크 보안 그룹은 Browser(7474)와 Bolt(7687)와 SSH를 모두 내 IP에서만 연다. 비밀번호는 <code>&lt;비밀번호&gt;</code>로 두고 환경 변수에서 읽는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 78" class="dg" role="img" aria-label="VM과 NSG 구성에서 설치, CSV 배치를 거쳐 Browser로 접속하는 순서"><rect x="6.0" y="14" width="142.0" height="50" rx="4" class="b0"/><text x="77.0" y="35.5" class="t">VM과 NSG</text><text x="77.0" y="50.5" class="s">내 IP만 허용</text><path d="M148.0 39.0 L168.0 39.0" class="ar"/><path d="M161.0 43.5 L168.0 39.0 L161.0 34.5" class="ar"/><rect x="168.0" y="14" width="142.0" height="50" rx="4" class="b1"/><text x="239.0" y="35.5" class="t">설치 스크립트</text><text x="239.0" y="50.5" class="s">Neo4j + GDS</text><path d="M310.0 39.0 L330.0 39.0" class="ar"/><path d="M323.0 43.5 L330.0 39.0 L323.0 34.5" class="ar"/><rect x="330.0" y="14" width="142.0" height="50" rx="4" class="b2"/><text x="401.0" y="35.5" class="t">CSV 6개</text><text x="401.0" y="50.5" class="s">import 폴더</text><path d="M472.0 39.0 L492.0 39.0" class="ar"/><path d="M485.0 43.5 L492.0 39.0 L485.0 34.5" class="ar"/><rect x="492.0" y="14" width="142.0" height="50" rx="4" class="b0"/><text x="563.0" y="35.5" class="t">Browser</text><text x="563.0" y="50.5" class="s">7474, Bolt 7687</text></svg>
+  <figcaption>설치 순서</figcaption>
+</figure>
+<p>적재는 제약 조건과 인덱스를 먼저 만들고 LOAD CSV와 MERGE로 노드와 관계를 넣는다. MERGE는 있으면 찾고 없으면 만들기 때문에 다시 실행해도 건수가 늘지 않는다. CREATE로 넣으면 다시 실행할 때마다 두 배가 된다.</p>
+<pre><code>CREATE CONSTRAINT acct_id IF NOT EXISTS FOR (a:Account) REQUIRE a.accountId IS UNIQUE;
+
+LOAD CSV WITH HEADERS FROM 'file:///accounts.csv' AS row
+MERGE (a:Account {accountId: row.accountId})
+  SET a.country = row.country;</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>방식</th><th>다시 실행하면</th><th>쓰는 때</th></tr>
+  <tr><td><code>CREATE</code></td><td>같은 노드가 또 생김</td><td>확실히 새로 만들 때</td></tr>
+  <tr><td><code>MERGE</code></td><td>있으면 재사용, 건수 그대로</td><td>적재 스크립트</td></tr>
+</table></div>
+<h3 id="s4-3"><span class="n">4.3.</span>Cypher 기초<a class="edit" href="#s4-3">[편집]</a></h3>
+<p>Cypher는 SQL Graph의 MATCH와 같은 ASCII 패턴이지만 노드는 괄호, 관계는 대괄호로 쓴다. RETURN에 집계를 같이 쓰면 집계하지 않는 열이 묶음 기준이 된다(GROUP BY가 따로 없다). 관계 방향을 바꾸면 질문이 달라진다. 노드나 경로를 돌려주면 Browser에 그래프 화면이 생기고 속성만 돌려주면 표만 나온다.</p>
+<pre><code>MATCH (a:Account)-[t:TRANSFER]-&gt;(b:Account)
+WHERE t.amount &gt; 1000
+RETURN a.accountId, count(*) AS cnt, sum(t.amount) AS total
+ORDER BY total DESC LIMIT 10;
+
+// 1~3단계 가변 길이
+MATCH p = (a:Account {accountId: $id})-[:TRANSFER*1..3]-&gt;(x)
+RETURN p LIMIT 25;</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>SQL Graph</th><th>Cypher</th></tr>
+  <tr><td><code>MATCH(a-(e)->b)</code>, FROM에 별칭</td><td><code>MATCH (a:Label)-[e:TYPE]->(b)</code>, 레이블과 타입</td></tr>
+  <tr><td><code>GROUP BY</code> 필요</td><td>RETURN의 비집계 열이 묶음 기준</td></tr>
+  <tr><td><code>SHORTEST_PATH(...+)</code></td><td><code>[:TYPE*1..3]</code> 가변 길이</td></tr>
+  <tr><td><code>HAVING</code></td><td><code>WITH ... WHERE</code></td></tr>
+  <tr><td>속성은 열</td><td>속성은 노드와 관계에 붙음</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 116" class="dg" role="img" aria-label="Cypher 패턴의 노드, 관계, 노드와 WHERE, RETURN 구성"><rect x="8" y="12" width="190" height="40" rx="4" class="b0"/><text x="103.0" y="28.5" class="t">(a:Account)</text><text x="103.0" y="43.5" class="s">노드와 레이블</text><rect x="225" y="12" width="190" height="40" rx="4" class="b1"/><text x="320.0" y="28.5" class="t">-[t:TRANSFER]-&gt;</text><text x="320.0" y="43.5" class="s">관계와 방향</text><rect x="442" y="12" width="190" height="40" rx="4" class="b0"/><text x="537.0" y="28.5" class="t">(b:Account)</text><text x="537.0" y="43.5" class="s">도착 노드</text><path d="M198 32 L225 32" class="ar"/><path d="M218.0 36.5 L225 32 L218.0 27.5" class="ar"/><path d="M415 32 L442 32" class="ar"/><path d="M435.0 36.5 L442 32 L435.0 27.5" class="ar"/><rect x="100" y="76" width="440" height="28" rx="4" class="bx"/><text x="320.0" y="94.0" class="t">WHERE로 거르고 RETURN으로 집계해 돌려준다</text></svg>
+  <figcaption>Cypher 패턴 읽기</figcaption>
+</figure>
+<p>가변 길이 경로는 상한을 너무 높이면 경로 수가 폭발한다. 상한은 업무에서 의미 있는 값으로 정하고, 경로를 탐색하는 도중에 거르는 방법(수량자 경로 패턴)이나 트랜잭션 제한 시간을 둔다.</p>
+<h3 id="s4-4"><span class="n">4.4.</span>사기 패턴 다섯 가지<a class="edit" href="#s4-4">[편집]</a></h3>
+<p>규칙 기반 탐지는 패턴 하나가 사기 한 유형에 대응한다. 조건을 하나씩 더해 가며 노이즈를 줄이는 것이 요령이다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>패턴</th><th>찾는 것</th><th>Cypher의 핵심</th></tr>
+  <tr><td>허브 계좌</td><td>많은 계좌에서 돈을 받는 계좌</td><td>받은 건수 집계</td></tr>
+  <tr><td>분할 송금</td><td>한도 아래로 쪼갠 송금</td><td><code>WITH ... WHERE</code>로 건수와 합계 조건</td></tr>
+  <tr><td>기기 공유</td><td>여러 계좌가 같은 기기를 씀</td><td><code>collect</code>와 <code>size</code></td></tr>
+  <tr><td>프록시 IP</td><td>여러 기기가 같은 해외 IP를 씀</td><td>조건을 하나씩 추가해 좁힘</td></tr>
+  <tr><td>순환 송금</td><td>A에서 B, C, D를 거쳐 다시 A</td><td>길이 4 고리, 서로 다른 계좌, 시간 순서, 금액 조건</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 146" class="dg" role="img" aria-label="여러 계좌가 하나의 허브 계좌로 송금하는 구조"><rect x="250" y="6" width="140" height="30" rx="4" class="bx"/><text x="320.0" y="25.0" class="t">허브 계좌</text><rect x="60.0" y="82" width="100.0" height="28" rx="4" class="b0"/><text x="110.0" y="100.0" class="t">송금 계좌 1</text><path d="M110.0 82 L260.0 36" class="ar"/><path d="M254.6 42.4 L260.0 36 L252.0 33.8" class="ar"/><rect x="200.0" y="82" width="100.0" height="28" rx="4" class="b0"/><text x="250.0" y="100.0" class="t">송금 계좌 2</text><path d="M250.0 82 L300.0 36" class="ar"/><path d="M297.9 44.1 L300.0 36 L291.8 37.4" class="ar"/><rect x="340.0" y="82" width="100.0" height="28" rx="4" class="b0"/><text x="390.0" y="100.0" class="t">송금 계좌 3</text><path d="M390.0 82 L340.0 36" class="ar"/><path d="M348.2 37.4 L340.0 36 L342.1 44.1" class="ar"/><rect x="480.0" y="82" width="100.0" height="28" rx="4" class="b0"/><text x="530.0" y="100.0" class="t">송금 계좌 4</text><path d="M530.0 82 L380.0 36" class="ar"/><path d="M388.0 33.8 L380.0 36 L385.4 42.4" class="ar"/><text x="320" y="134" class="s">여러 계좌에서 한 계좌로 몰린다</text></svg>
+  <figcaption>허브 계좌</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 92" class="dg" role="img" aria-label="송금을 집계한 뒤 건수와 금액 조건으로 분할 송금을 가려내는 흐름"><rect x="8" y="14" width="140" height="34" rx="4" class="b0"/><text x="78.0" y="35.0" class="t">송금 전체</text><rect x="200" y="14" width="140" height="34" rx="4" class="b1"/><text x="270.0" y="35.0" class="t">건수와 합계 집계</text><rect x="392" y="14" width="240" height="34" rx="4" class="b2"/><text x="512.0" y="35.0" class="t">건수 이상 + 금액 한도 아래</text><path d="M148 31 L200 31" class="ar"/><path d="M193.0 35.5 L200 31 L193.0 26.5" class="ar"/><path d="M340 31 L392 31" class="ar"/><path d="M385.0 35.5 L392 31 L385.0 26.5" class="ar"/><text x="320" y="78" class="s">WITH 로 집계한 뒤 WHERE 로 거르는 것이 HAVING 의 역할</text></svg>
+  <figcaption>분할 송금</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 140" class="dg" role="img" aria-label="여러 계좌가 하나의 기기를 공유하는 패턴과 임계 건수 조건"><rect x="30" y="10" width="130" height="30" rx="4" class="b0"/><text x="95.0" y="29.0" class="t">계좌 1</text><rect x="30" y="54" width="130" height="30" rx="4" class="b0"/><text x="95.0" y="73.0" class="t">계좌 2</text><rect x="30" y="98" width="130" height="30" rx="4" class="b0"/><text x="95.0" y="117.0" class="t">계좌 3</text><rect x="250" y="54" width="130" height="30" rx="4" class="b1"/><text x="315.0" y="73.0" class="t">같은 기기</text><path d="M160 25 L250 62" class="ar"/><path d="M241.8 63.5 L250 62 L245.2 55.2" class="ar"/><path d="M160 69 L250 69" class="ar"/><path d="M243.0 73.5 L250 69 L243.0 64.5" class="ar"/><path d="M160 113 L250 76" class="ar"/><path d="M245.2 82.8 L250 76 L241.8 74.5" class="ar"/><rect x="470" y="54" width="160" height="30" rx="4" class="b2"/><text x="550.0" y="73.0" class="t">size(계좌) &gt;= 임계</text><path d="M380 69 L470 69" class="ar"/><path d="M463.0 73.5 L470 69 L463.0 64.5" class="ar"/></svg>
+  <figcaption>기기 공유</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 92" class="dg" role="img" aria-label="해외 IP에서 공유, 프록시, 고위험 국가 순으로 조건을 더해 후보를 좁히는 흐름"><rect x="8" y="14" width="130" height="34" rx="4" class="b0"/><text x="73.0" y="35.0" class="t">해외 IP</text><rect x="160" y="14" width="150" height="34" rx="4" class="b0"/><text x="235.0" y="35.0" class="t">공유 기기 다수</text><rect x="332" y="14" width="150" height="34" rx="4" class="b1"/><text x="407.0" y="35.0" class="t">프록시로 알려진 IP</text><rect x="504" y="14" width="128" height="34" rx="4" class="b2"/><text x="568.0" y="35.0" class="t">고위험 국가</text><path d="M138 31 L160 31" class="ar"/><path d="M153.0 35.5 L160 31 L153.0 26.5" class="ar"/><path d="M310 31 L332 31" class="ar"/><path d="M325.0 35.5 L332 31 L325.0 26.5" class="ar"/><path d="M482 31 L504 31" class="ar"/><path d="M497.0 35.5 L504 31 L497.0 26.5" class="ar"/><text x="320" y="78" class="s">조건을 하나 더할 때마다 후보가 줄고 노이즈가 걷힌다</text></svg>
+  <figcaption>프록시 IP 좁히기</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="계좌 A에서 B, C, D를 거쳐 A로 돌아오는 4단계 순환 송금"><rect x="40" y="30" width="100" height="34" rx="4" class="b1"/><text x="90.0" y="51.0" class="t">계좌 A</text><rect x="200" y="30" width="100" height="34" rx="4" class="b0"/><text x="250.0" y="51.0" class="t">계좌 B</text><rect x="360" y="30" width="100" height="34" rx="4" class="b0"/><text x="410.0" y="51.0" class="t">계좌 C</text><rect x="520" y="30" width="100" height="34" rx="4" class="b0"/><text x="570.0" y="51.0" class="t">계좌 D</text><path d="M140 47 L200 47" class="ar"/><path d="M193.0 51.5 L200 47 L193.0 42.5" class="ar"/><path d="M300 47 L360 47" class="ar"/><path d="M353.0 51.5 L360 47 L353.0 42.5" class="ar"/><path d="M460 47 L520 47" class="ar"/><path d="M513.0 51.5 L520 47 L513.0 42.5" class="ar"/><path d="M570 64 Q330 120 90 64" class="ar2"/><path d="M96 70 L90 64" class="ar2"/><path d="M98.1 65.8 L90 64 L91.8 72.1" class="ar2"/><text x="330" y="112" class="s">마지막 송금이 처음 계좌로 돌아온다</text></svg>
+  <figcaption>순환 송금</figcaption>
+</figure>
+<p>고리를 찾을 때는 길이를 4로 고정하고, 네 계좌가 모두 달라야 하며, 송금 시각이 순서대로여야 하고, 금액이 비슷해야 한다는 조건을 더한다. 마지막으로 금액의 변동계수와 경과 시간으로 의심도 점수를 매겨 우선순위를 정한다. 두 사기 조직을 잇는 계좌는 두 패턴을 쉼표로 이어 한 MATCH에서 찾는다.</p>
+<div class="note">공용 와이파이나 통신사 공유 IP(CGNAT)는 정상 사용자도 같은 IP를 쓰므로, 차단 목록 기준은 분포를 보고 정하고 여러 신호가 겹칠 때 부드러운 조치부터 한다</div>
+<h3 id="s4-5"><span class="n">4.5.</span>Graph Data Science<a class="edit" href="#s4-5">[편집]</a></h3>
+<p>GDS는 알고리즘을 메모리에 올린 투영 그래프 위에서 실행한다. 투영은 원본의 사본이라 만든 뒤 원본이 바뀌어도 반영되지 않으며, 다 쓰면 <code>gds.graph.drop</code>으로 지운다. 결과는 stream으로 바로 보거나 write로 속성에 저장한다.</p>
+<pre><code>CALL gds.graph.project('g', 'Account', 'TRANSFER', {relationshipProperties: 'amount'});
+
+CALL gds.pageRank.stream('g', {maxIterations: 20, dampingFactor: 0.85})
+YIELD nodeId, score
+RETURN gds.util.asNode(nodeId).accountId AS acct, score
+ORDER BY score DESC LIMIT 10;
+
+CALL gds.graph.drop('g');</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>알고리즘</th><th>답하는 질문</th><th>조심할 점</th></tr>
+  <tr><td>PageRank</td><td>중요한 노드는 어디인가</td><td>허브가 돈을 보낸 곳도 점수가 오름. 점수는 자세히 볼 곳을 알려 줄 뿐 사기를 단정하지 못함</td></tr>
+  <tr><td>WCC (약하게 연결된 성분)</td><td>서로 이어진 무리는 어디인가</td><td>방향 없는 투영에서는 관계가 두 배로 보임. 전체를 투영하면 한 덩어리가 되므로 위험 자원만 투영</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 100" class="dg" role="img" aria-label="저장된 그래프를 메모리로 투영하고 알고리즘을 실행해 결과를 얻는 흐름"><rect x="8" y="14" width="150" height="44" rx="4" class="bx"/><text x="83.0" y="32.5" class="t">저장된 그래프</text><text x="83.0" y="47.5" class="s">디스크의 노드와 관계</text><rect x="200" y="14" width="150" height="44" rx="4" class="b1"/><text x="275.0" y="32.5" class="t">투영 그래프</text><text x="275.0" y="47.5" class="s">메모리 사본</text><rect x="392" y="14" width="120" height="44" rx="4" class="b2"/><text x="452.0" y="32.5" class="t">알고리즘</text><text x="452.0" y="47.5" class="s">PageRank, WCC</text><rect x="540" y="14" width="92" height="44" rx="4" class="b0"/><text x="586.0" y="32.5" class="t">결과</text><text x="586.0" y="47.5" class="s">stream, write</text><path d="M158 36 L200 36" class="ar"/><path d="M193.0 40.5 L200 36 L193.0 31.5" class="ar"/><path d="M350 36 L392 36" class="ar"/><path d="M385.0 40.5 L392 36 L385.0 31.5" class="ar"/><path d="M512 36 L540 36" class="ar"/><path d="M533.0 40.5 L540 36 L533.0 31.5" class="ar"/><text x="320" y="88" class="s">쓴 뒤에는 투영을 drop 해서 메모리를 돌려준다</text></svg>
+  <figcaption>GDS 실행 흐름</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 100" class="dg" role="img" aria-label="전체를 투영할 때와 위험 자원만 투영할 때 WCC 결과가 달라지는 비교"><rect x="8" y="14" width="280" height="44" rx="4" class="b0"/><text x="148.0" y="32.5" class="t">전체 계좌를 투영</text><text x="148.0" y="47.5" class="s">대부분 한 덩어리로 묶임</text><rect x="352" y="14" width="280" height="44" rx="4" class="b2"/><text x="492.0" y="32.5" class="t">위험 기기, IP만 투영</text><text x="492.0" y="47.5" class="s">의미 있는 무리로 나뉨</text><path d="M288 36 L352 36" class="ar"/><path d="M345.0 40.5 L352 36 L345.0 31.5" class="ar"/><text x="320" y="88" class="s">투영을 바꾸면 같은 알고리즘의 결과가 달라진다</text></svg>
+  <figcaption>투영이 결과를 정한다</figcaption>
+</figure>
+<h3 id="s4-6"><span class="n">4.6.</span>SQL 쪽과의 연결<a class="edit" href="#s4-6">[편집]</a></h3>
+<p>패턴 중에는 T-SQL의 GROUP BY와 HAVING으로도 충분한 것이 있다. 허브 계좌와 분할 송금이 그렇다. Neo4j가 값을 내는 곳은 기기와 IP 같은 공유 자원을 사이에 둔 연결, 여러 단계 경로, 그리고 알고리즘이다. 실무에서는 원장 DB의 변경을 CDC나 Kafka로 Neo4j에 MERGE하고, 결과는 SQL 쪽에 돌려준다. 승인 단계의 실시간 규칙은 짧은 질의로, PageRank와 WCC는 배치로 돌린다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 112" class="dg" role="img" aria-label="원장 DB의 변경이 Neo4j로 전달되고 결과가 SQL 쪽으로 돌아오는 순환"><rect x="8" y="14" width="130" height="44" rx="4" class="b0"/><text x="73.0" y="32.5" class="t">원장 DB</text><text x="73.0" y="47.5" class="s">Azure SQL</text><rect x="180" y="14" width="130" height="44" rx="4" class="b1"/><text x="245.0" y="32.5" class="t">CDC / Kafka</text><text x="245.0" y="47.5" class="s">변경 전달</text><rect x="352" y="14" width="130" height="44" rx="4" class="b2"/><text x="417.0" y="32.5" class="t">Neo4j</text><text x="417.0" y="47.5" class="s">MERGE로 반영</text><rect x="524" y="14" width="108" height="44" rx="4" class="b0"/><text x="578.0" y="32.5" class="t">점수, 목록</text><text x="578.0" y="47.5" class="s">다시 SQL로</text><path d="M138 36 L180 36" class="ar"/><path d="M173.0 40.5 L180 36 L173.0 31.5" class="ar"/><path d="M310 36 L352 36" class="ar"/><path d="M345.0 40.5 L352 36 L345.0 31.5" class="ar"/><path d="M482 36 L524 36" class="ar"/><path d="M517.0 40.5 L524 36 L517.0 31.5" class="ar"/><path d="M578 58 Q320 100 73 58" class="ar2"/><path d="M80 66 L73 58" class="ar2"/><path d="M81.0 60.3 L73 58 L74.2 66.2" class="ar2"/></svg>
+  <figcaption>운영 연결</figcaption>
+</figure>
+<h2 id="s5"><span class="n">5.</span>데이터 파이프라인<a class="edit" href="#s5">[편집]</a></h2>
+<div class="key"><b>핵심</b>원문은 고치지 않고 쌓고(Bronze), 검증해서 거르고(Silver), 다시 계산해서 덮어쓴다(Gold). 모든 단계는 다시 실행해도 같은 결과가 나와야 하고 숫자는 대사로 맞춘다</div>
+<h3 id="s5-1"><span class="n">5.1.</span>구성<a class="edit" href="#s5-1">[편집]</a></h3>
+<p>Ubuntu VM 한 대에 Kafka, Spark, PostgreSQL을 설치하고, 분석용 Gold만 Azure SQL Database(서버리스)에 두는 주문 이벤트 파이프라인을 처음부터 끝까지 만들었다. 5시간, 7부로 나뉜다. 컴퓨팅이 필요 없을 때는 서버리스가 일시 중지되어 비용이 줄고, 자동 일시 중지 지연은 범용 계층에서 15분 이상으로 설정한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 128" class="dg" role="img" aria-label="주문 이벤트가 Kafka, Bronze, Silver를 거쳐 Azure SQL의 Gold로 가는 파이프라인 구성"><rect x="8" y="14" width="110" height="44" rx="4" class="b0"/><text x="63.0" y="32.5" class="t">주문 이벤트</text><text x="63.0" y="47.5" class="s">파일</text><rect x="150" y="14" width="110" height="44" rx="4" class="b1"/><text x="205.0" y="32.5" class="t">Kafka</text><text x="205.0" y="47.5" class="s">토픽 3 파티션</text><rect x="292" y="14" width="110" height="44" rx="4" class="b0"/><text x="347.0" y="32.5" class="t">Bronze</text><text x="347.0" y="47.5" class="s">Parquet 원문</text><rect x="434" y="14" width="110" height="44" rx="4" class="b0"/><text x="489.0" y="32.5" class="t">Silver</text><text x="489.0" y="47.5" class="s">PostgreSQL</text><rect x="576" y="14" width="56" height="44" rx="4" class="b2"/><text x="604.0" y="40.0" class="t">Gold</text><path d="M118 36 L150 36" class="ar"/><path d="M143.0 40.5 L150 36 L143.0 31.5" class="ar"/><path d="M260 36 L292 36" class="ar"/><path d="M285.0 40.5 L292 36 L285.0 31.5" class="ar"/><path d="M402 36 L434 36" class="ar"/><path d="M427.0 40.5 L434 36 L427.0 31.5" class="ar"/><path d="M544 36 L576 36" class="ar"/><path d="M569.0 40.5 L576 36 L569.0 31.5" class="ar"/><rect x="150" y="86" width="394" height="28" rx="4" class="bx"/><text x="347.0" y="104.0" class="t">한 VM: Kafka + Spark local[4] + PostgreSQL 16</text><rect x="500" y="86" width="132" height="28" rx="4" class="bx"/><text x="566.0" y="104.0" class="t">Azure SQL Database</text></svg>
+  <figcaption>파이프라인 전체</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>부</th><th>내용</th></tr>
+  <tr><td>1부 환경 준비</td><td>VM, SSH, 설치 스크립트, Azure SQL Database 만들기</td></tr>
+  <tr><td>2부 Kafka</td><td>토픽 만들기, 이벤트 보내기, 오프셋 확인</td></tr>
+  <tr><td>3부 Bronze</td><td>Kafka에서 Parquet으로, 체크포인트</td></tr>
+  <tr><td>4부 Silver</td><td>스키마, 분류와 거부, upsert, 시간대</td></tr>
+  <tr><td>5부 Gold와 분석</td><td>staging, MERGE, 대사, 창 함수</td></tr>
+  <tr><td>6부 새 데이터</td><td>지연 도착, 취소, 오염, 재계산</td></tr>
+  <tr><td>7부 정리</td><td>VM 할당 취소 또는 리소스 그룹 삭제</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 74" class="dg" role="img" aria-label="환경 준비부터 정리까지 일곱 부로 이어지는 실습 순서"><rect x="4.0" y="14" width="80.0" height="46" rx="4" class="b0"/><text x="44.0" y="33.5" class="t">1부</text><text x="44.0" y="48.5" class="s">환경</text><path d="M84.0 37.0 L96.0 37.0" class="ar"/><path d="M89.0 41.5 L96.0 37.0 L89.0 32.5" class="ar"/><rect x="96.0" y="14" width="80.0" height="46" rx="4" class="b0"/><text x="136.0" y="33.5" class="t">2부</text><text x="136.0" y="48.5" class="s">Kafka</text><path d="M176.0 37.0 L188.0 37.0" class="ar"/><path d="M181.0 41.5 L188.0 37.0 L181.0 32.5" class="ar"/><rect x="188.0" y="14" width="80.0" height="46" rx="4" class="b0"/><text x="228.0" y="33.5" class="t">3부</text><text x="228.0" y="48.5" class="s">Bronze</text><path d="M268.0 37.0 L280.0 37.0" class="ar"/><path d="M273.0 41.5 L280.0 37.0 L273.0 32.5" class="ar"/><rect x="280.0" y="14" width="80.0" height="46" rx="4" class="b1"/><text x="320.0" y="33.5" class="t">4부</text><text x="320.0" y="48.5" class="s">Silver</text><path d="M360.0 37.0 L372.0 37.0" class="ar"/><path d="M365.0 41.5 L372.0 37.0 L365.0 32.5" class="ar"/><rect x="372.0" y="14" width="80.0" height="46" rx="4" class="b1"/><text x="412.0" y="33.5" class="t">5부</text><text x="412.0" y="48.5" class="s">Gold</text><path d="M452.0 37.0 L464.0 37.0" class="ar"/><path d="M457.0 41.5 L464.0 37.0 L457.0 32.5" class="ar"/><rect x="464.0" y="14" width="80.0" height="46" rx="4" class="b2"/><text x="504.0" y="33.5" class="t">6부</text><text x="504.0" y="48.5" class="s">새 데이터</text><path d="M544.0 37.0 L556.0 37.0" class="ar"/><path d="M549.0 41.5 L556.0 37.0 L549.0 32.5" class="ar"/><rect x="556.0" y="14" width="80.0" height="46" rx="4" class="bx"/><text x="596.0" y="33.5" class="t">7부</text><text x="596.0" y="48.5" class="s">정리</text></svg>
+  <figcaption>실습 일곱 부</figcaption>
+</figure>
+<h3 id="s5-2"><span class="n">5.2.</span>데이터가 속이는 다섯 가지<a class="edit" href="#s5-2">[편집]</a></h3>
+<p>이 파이프라인은 일부러 문제 있는 데이터를 섞어 보낸다. 오류 메시지 없이 숫자만 틀어지기 때문에 단계마다 건수를 맞춰 보는 대사로 확인해야 한다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>함정</th><th>모습</th><th>막는 곳</th></tr>
+  <tr><td>중복</td><td>같은 이벤트가 재전송됨</td><td>event_id 중복 제거, 기본 키와 ON CONFLICT</td></tr>
+  <tr><td>오염</td><td>깨진 JSON, 없는 상품, 수량 0, 이상한 시각</td><td>분류와 거부, 제약 조건</td></tr>
+  <tr><td>지연 도착</td><td>며칠 전 주문이 뒤늦게 들어옴</td><td>Gold 재계산 범위</td></tr>
+  <tr><td>취소</td><td>이미 쌓인 주문이 나중에 취소됨</td><td>Silver UPDATE, Gold 재계산</td></tr>
+  <tr><td>시간대</td><td>UTC 자정 근처 주문의 날짜가 KST와 다름</td><td>저장은 UTC, 집계는 KST</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 124" class="dg" role="img" aria-label="중복, 오염, 지연, 취소, 시간대 다섯 함정이 모두 숫자 오류로 나타나는 구조"><rect x="6.0" y="14" width="112.8" height="44" rx="4" class="b0"/><text x="62.4" y="32.5" class="t">중복</text><text x="62.4" y="47.5" class="s">재전송</text><rect x="134.8" y="14" width="112.8" height="44" rx="4" class="b0"/><text x="191.2" y="32.5" class="t">오염</text><text x="191.2" y="47.5" class="s">깨진 값</text><rect x="263.6" y="14" width="112.8" height="44" rx="4" class="b0"/><text x="320.0" y="32.5" class="t">지연</text><text x="320.0" y="47.5" class="s">늦게 도착</text><rect x="392.4" y="14" width="112.8" height="44" rx="4" class="b0"/><text x="448.8" y="32.5" class="t">취소</text><text x="448.8" y="47.5" class="s">나중에 변경</text><rect x="521.2" y="14" width="112.8" height="44" rx="4" class="b0"/><text x="577.6" y="32.5" class="t">시간대</text><text x="577.6" y="47.5" class="s">UTC와 KST</text><rect x="100" y="82" width="440" height="30" rx="4" class="b1"/><text x="320.0" y="101.0" class="t">오류 없이 숫자만 틀어진다 -&gt; 대사로 확인</text><path d="M62.4 58 L144.0 82" class="ar2"/><path d="M136.0 84.3 L144.0 82 L138.6 75.7" class="ar2"/><path d="M191.20000000000002 58 L232.0 82" class="ar2"/><path d="M223.7 82.3 L232.0 82 L228.2 74.6" class="ar2"/><path d="M320.0 58 L320.0 82" class="ar2"/><path d="M315.5 75.0 L320.0 82 L324.5 75.0" class="ar2"/><path d="M448.79999999999995 58 L408.0 82" class="ar2"/><path d="M411.8 74.6 L408.0 82 L416.3 82.3" class="ar2"/><path d="M577.6 58 L496.0 82" class="ar2"/><path d="M501.4 75.7 L496.0 82 L504.0 84.3" class="ar2"/></svg>
+  <figcaption>조용한 다섯 함정</figcaption>
+</figure>
+<h3 id="s5-3"><span class="n">5.3.</span>메달리온 구조<a class="edit" href="#s5-3">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>층</th><th>하는 일</th><th>규칙</th></tr>
+  <tr><td>Bronze</td><td>받은 원문을 그대로 보관, Kafka 좌표(토픽, 파티션, 오프셋) 함께</td><td>고치지 않고 추가만 한다</td></tr>
+  <tr><td>Silver</td><td>해석, 검증, 중복 제거, 거부 기록, upsert</td><td>스키마가 품질을 강제한다</td></tr>
+  <tr><td>Gold</td><td>날짜, 채널, 상품별 집계</td><td>다시 계산해서 덮어쓴다</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 82" class="dg" role="img" aria-label="Bronze, Silver, Gold가 각각 보관, 검증, 집계를 맡는 메달리온 구조"><rect x="8" y="12" width="190" height="56" rx="4" class="b0"/><text x="103.0" y="29.0" class="t">Bronze</text><text x="103.0" y="44.0" class="s">원문 그대로, 추가만</text><text x="103.0" y="59.0" class="s">언제 받았나</text><rect x="225" y="12" width="190" height="56" rx="4" class="b1"/><text x="320.0" y="29.0" class="t">Silver</text><text x="320.0" y="44.0" class="s">검증, 제약, upsert</text><text x="320.0" y="59.0" class="s">무엇이 맞나</text><rect x="442" y="12" width="190" height="56" rx="4" class="b2"/><text x="537.0" y="29.0" class="t">Gold</text><text x="537.0" y="44.0" class="s">집계, 덮어쓰기</text><text x="537.0" y="59.0" class="s">무엇을 보여 주나</text><path d="M198 40 L225 40" class="ar"/><path d="M218.0 44.5 L225 40 L218.0 35.5" class="ar"/><path d="M415 40 L442 40" class="ar"/><path d="M435.0 44.5 L442 40 L435.0 35.5" class="ar"/></svg>
+  <figcaption>세 층의 역할</figcaption>
+</figure>
+<p>데이터 웨어하우스의 Raw, Staging, DW, Mart 층과 같은 발상이다. 실패하면 원문에서 다시 만들 수 있다는 것이 층을 나누는 가장 큰 이유다.</p>
+<h3 id="s5-4"><span class="n">5.4.</span>Kafka<a class="edit" href="#s5-4">[편집]</a></h3>
+<p>Kafka 토픽은 파티션으로 나뉜 추가 전용 로그다. 레코드의 키가 파티션을 정하므로 키를 주문번호로 하면 한 주문의 생성과 취소가 같은 파티션에 순서대로 쌓인다. Kafka 4.x는 ZooKeeper 없이 KRaft로 돌고, 단일 노드는 저장소를 format한 뒤 systemd 서비스로 등록했다. 같은 내용을 두 번 보내도 막지 않고 새 오프셋의 다른 레코드로 받는다. 관리형으로 옮기면 Event Hubs가 Kafka 프로토콜 엔드포인트를 제공해 클라이언트 설정만 바꾸는 경우가 많다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 148" class="dg" role="img" aria-label="생산자의 레코드가 키에 따라 세 파티션으로 나뉘어 쌓이고 소비자가 읽는 구조"><rect x="8" y="40" width="110" height="34" rx="4" class="b0"/><text x="63.0" y="53.5" class="t">생산자</text><text x="63.0" y="68.5" class="s">키|값</text><rect x="250" y="8" width="200" height="34" rx="4" class="b1"/><text x="350.0" y="21.5" class="t">파티션 0</text><text x="350.0" y="36.5" class="s">오프셋 0, 1, 2 ...</text><path d="M118 57 L250 25" class="ar"/><path d="M244.3 31.0 L250 25 L242.1 22.3" class="ar"/><rect x="250" y="52" width="200" height="34" rx="4" class="b1"/><text x="350.0" y="65.5" class="t">파티션 1</text><text x="350.0" y="80.5" class="s">오프셋 0, 1, 2 ...</text><path d="M118 57 L250 69" class="ar"/><path d="M242.6 72.8 L250 69 L243.4 63.9" class="ar"/><rect x="250" y="96" width="200" height="34" rx="4" class="b1"/><text x="350.0" y="109.5" class="t">파티션 2</text><text x="350.0" y="124.5" class="s">오프셋 0, 1, 2 ...</text><path d="M118 57 L250 113" class="ar"/><path d="M241.8 114.4 L250 113 L245.3 106.1" class="ar"/><rect x="520" y="40" width="112" height="34" rx="4" class="b2"/><text x="576.0" y="61.0" class="t">소비자</text><path d="M450 25 L520 57" class="ar"/><path d="M511.8 58.2 L520 57 L515.5 50.0" class="ar"/><path d="M450 69 L520 57" class="ar"/><path d="M513.9 62.6 L520 57 L512.3 53.7" class="ar"/><path d="M450 113 L520 57" class="ar"/><path d="M517.3 64.9 L520 57 L511.7 57.9" class="ar"/></svg>
+  <figcaption>토픽, 파티션, 오프셋</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>개념</th><th>뜻</th></tr>
+  <tr><td>토픽</td><td>이벤트 종류별 로그 이름</td></tr>
+  <tr><td>파티션</td><td>병렬 처리와 순서 보장 단위</td></tr>
+  <tr><td>오프셋</td><td>파티션 안에서 레코드의 순번</td></tr>
+  <tr><td>키</td><td>같은 키는 같은 파티션, 같은 순서</td></tr>
+  <tr><td>끝 오프셋</td><td>지금까지 들어온 레코드 수, Bronze 건수와 맞아야 한다</td></tr>
+</table></div>
+<h3 id="s5-5"><span class="n">5.5.</span>Bronze<a class="edit" href="#s5-5">[편집]</a></h3>
+<p>Spark Structured Streaming은 Kafka를 끝없이 늘어나는 표로 읽는다. 값은 해석하지 않고 문자열 그대로 두며 Kafka 좌표를 붙여 Parquet으로 쓴다. 받은 날짜(ingest_date)로 폴더를 나눈다. 트리거를 availableNow로 두면 쌓인 만큼 읽고 멈추므로 스크립트처럼 돌릴 수 있고, 체크포인트에 파티션별 읽은 위치가 남아 다시 돌려도 새 레코드만 읽는다.</p>
+<pre><code>source = (spark.readStream.format("kafka")
+          .option("subscribe", TOPIC)
+          .option("startingOffsets", "earliest").load())
+
+bronze = source.select(F.col("value").cast("string").alias("raw_value"),
+                       "topic", "partition", "offset")      # 해석하지 않는다
+
+(bronze.writeStream.format("parquet")
+       .option("checkpointLocation", CHECKPOINT)             # 어디까지 읽었나
+       .trigger(availableNow=True).start())                  # 쌓인 만큼 읽고 종료</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="Kafka를 읽어 Parquet으로 쓰고 읽은 위치를 체크포인트에 기록하는 Bronze 작업"><rect x="8" y="14" width="130" height="44" rx="4" class="b0"/><text x="73.0" y="32.5" class="t">Kafka</text><text x="73.0" y="47.5" class="s">끝 오프셋</text><rect x="180" y="14" width="150" height="44" rx="4" class="b1"/><text x="255.0" y="32.5" class="t">Spark availableNow</text><text x="255.0" y="47.5" class="s">쌓인 만큼 처리</text><rect x="372" y="14" width="120" height="44" rx="4" class="b2"/><text x="432.0" y="32.5" class="t">Parquet</text><text x="432.0" y="47.5" class="s">ingest_date 폴더</text><rect x="180" y="84" width="150" height="36" rx="4" class="bx"/><text x="255.0" y="98.5" class="t">체크포인트</text><text x="255.0" y="113.5" class="s">읽은 오프셋 기록</text><path d="M138 36 L180 36" class="ar"/><path d="M173.0 40.5 L180 36 L173.0 31.5" class="ar"/><path d="M330 36 L372 36" class="ar"/><path d="M365.0 40.5 L372 36 L365.0 31.5" class="ar"/><path d="M255 84 L255 58" class="ar2"/><path d="M259.5 65.0 L255 58 L250.5 65.0" class="ar2"/></svg>
+  <figcaption>Bronze 작업</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 100" class="dg" role="img" aria-label="체크포인트가 있으면 새 레코드만 읽고 지우면 처음부터 다시 읽는 비교"><rect x="8" y="14" width="180" height="44" rx="4" class="b0"/><text x="98.0" y="32.5" class="t">첫 실행</text><text x="98.0" y="47.5" class="s">earliest부터 전부</text><rect x="230" y="14" width="180" height="44" rx="4" class="b1"/><text x="320.0" y="32.5" class="t">바로 다시 실행</text><text x="320.0" y="47.5" class="s">체크포인트 이후만, 0건</text><rect x="452" y="14" width="180" height="44" rx="4" class="bx"/><text x="542.0" y="32.5" class="t">체크포인트 삭제</text><text x="542.0" y="47.5" class="s">처음부터 다시 읽어 중복</text><path d="M188 36 L230 36" class="ar"/><path d="M223.0 40.5 L230 36 L223.0 31.5" class="ar"/><path d="M410 36 L452 36" class="ar2"/><path d="M445.0 40.5 L452 36 L445.0 31.5" class="ar2"/><text x="320" y="88" class="s">체크포인트와 출력 폴더는 한 쌍으로 관리한다</text></svg>
+  <figcaption>체크포인트의 역할</figcaption>
+</figure>
+<h3 id="s5-6"><span class="n">5.6.</span>Silver<a class="edit" href="#s5-6">[편집]</a></h3>
+<p>Silver는 PostgreSQL이다. 주문 테이블에 기본 키, 외래 키(고객, 상품), CHECK(수량, 가격, 채널, 상태)를 두고, 거부된 레코드는 사유와 원문과 Kafka 좌표를 함께 거부 테이블에 쌓는다. 거부 테이블의 키가 Kafka 좌표라서 같은 레코드는 한 번만 들어간다. Spark는 분류해서 staging을 채우고 반영은 SQL이 한다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>순서</th><th>거부 사유</th><th>조건</th></tr>
+  <tr><td>1</td><td>BAD_JSON</td><td>JSON으로 해석되지 않음</td></tr>
+  <tr><td>2</td><td>MISSING_FIELD</td><td>필수 필드가 없음</td></tr>
+  <tr><td>3</td><td>UNKNOWN_EVENT_TYPE</td><td>주문 생성도 취소도 아님</td></tr>
+  <tr><td>4</td><td>BAD_TIMESTAMP</td><td>시각으로 바꿀 수 없음</td></tr>
+  <tr><td>5</td><td>INVALID_QTY, INVALID_PRICE, INVALID_CHANNEL</td><td>수량과 단가가 0 이하, 채널이 목록 밖</td></tr>
+  <tr><td>6</td><td>UNKNOWN_PRODUCT, UNKNOWN_CUSTOMER</td><td>기준 데이터에 없음</td></tr>
+  <tr><td>SQL</td><td>CANCEL_UNKNOWN_ORDER</td><td>없는 주문의 취소, upsert SQL이 판정</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 124" class="dg" role="img" aria-label="Bronze 원문을 규칙 순서로 분류해 정상은 staging과 upsert로, 거부는 거부 테이블로 보내는 흐름"><rect x="8" y="12" width="110" height="34" rx="4" class="b0"/><text x="63.0" y="33.0" class="t">Bronze 원문</text><rect x="150" y="12" width="150" height="34" rx="4" class="b1"/><text x="225.0" y="25.5" class="t">classify</text><text x="225.0" y="40.5" class="s">규칙 순서대로</text><rect x="340" y="12" width="140" height="34" rx="4" class="b0"/><text x="410.0" y="25.5" class="t">staging</text><text x="410.0" y="40.5" class="s">주문 생성, 취소</text><rect x="520" y="12" width="112" height="34" rx="4" class="b2"/><text x="576.0" y="25.5" class="t">upsert</text><text x="576.0" y="40.5" class="s">ON CONFLICT</text><path d="M118 29 L150 29" class="ar"/><path d="M143.0 33.5 L150 29 L143.0 24.5" class="ar"/><path d="M300 29 L340 29" class="ar"/><path d="M333.0 33.5 L340 29 L333.0 24.5" class="ar"/><path d="M480 29 L520 29" class="ar"/><path d="M513.0 33.5 L520 29 L513.0 24.5" class="ar"/><rect x="150" y="74" width="150" height="34" rx="4" class="bx"/><text x="225.0" y="87.5" class="t">거부 기록</text><text x="225.0" y="102.5" class="s">사유 + 원문 + 좌표</text><path d="M225 46 L225 74" class="ar"/><path d="M220.5 67.0 L225 74 L229.5 67.0" class="ar"/><rect x="340" y="74" width="292" height="34" rx="4" class="bx"/><text x="486.0" y="95.0" class="t">거부 테이블, 키는 Kafka 좌표</text><path d="M300 91 L340 91" class="ar"/><path d="M333.0 95.5 L340 91 L333.0 86.5" class="ar"/></svg>
+  <figcaption>Silver 분류 흐름</figcaption>
+</figure>
+<p>깨진 JSON을 그냥 from_json으로 읽으면 오류가 아니라 모든 열이 NULL인 행이 나와 MISSING_FIELD처럼 보인다. 스키마에 손상 레코드 열(_corrupt)을 두고 PERMISSIVE 모드로 읽어야 BAD_JSON으로 원문을 확보한다.</p>
+<pre><code>-- staging의 UTC 시각을 절대 시각으로 바꾸고, 이미 있는 주문은 건드리지 않는다
+INSERT INTO silver.orders (order_id, customer_id, product_id, qty, unit_price,
+                           channel, ordered_at, src_event_id, src_partition, src_offset)
+SELECT order_id, customer_id, product_id, qty, unit_price,
+       channel, event_ts AT TIME ZONE 'UTC', event_id, src_partition, src_offset
+FROM silver.stg_order_placed
+ON CONFLICT (order_id) DO NOTHING;
+
+-- 취소는 아직 취소가 아닌 주문만 바꾼다
+UPDATE silver.orders AS o
+SET status = 'CANCELLED', cancelled_at = c.event_ts AT TIME ZONE 'UTC'
+FROM silver.stg_order_cancelled AS c
+WHERE o.order_id = c.order_id AND o.status &lt;&gt; 'CANCELLED';</code></pre>
+<p>중복은 두 겹으로 막는다. Spark에서 event_id로 중복을 제거하고, 데이터베이스에서 기본 키와 ON CONFLICT가 한 번 더 막는다. 코드를 거치지 않고 psql로 잘못된 값을 직접 넣어 봐도 CHECK와 외래 키가 거부한다. 제약은 코드가 놓친 값을 막는 마지막 방어선이다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 76" class="dg" role="img" aria-label="Spark 중복 제거, 기본 키, CHECK와 외래 키로 이어지는 방어 세 겹"><rect x="8" y="14" width="190" height="44" rx="4" class="b0"/><text x="103.0" y="32.5" class="t">1겹: Spark</text><text x="103.0" y="47.5" class="s">event_id 중복 제거</text><rect x="225" y="14" width="190" height="44" rx="4" class="b1"/><text x="320.0" y="32.5" class="t">2겹: PK + ON CONFLICT</text><text x="320.0" y="47.5" class="s">이미 있는 주문 건너뜀</text><rect x="442" y="14" width="190" height="44" rx="4" class="b2"/><text x="537.0" y="32.5" class="t">3겹: CHECK, FK</text><text x="537.0" y="47.5" class="s">직접 INSERT도 거부</text><path d="M198 36 L225 36" class="ar"/><path d="M218.0 40.5 L225 36 L218.0 31.5" class="ar"/><path d="M415 36 L442 36" class="ar"/><path d="M435.0 40.5 L442 36 L435.0 31.5" class="ar"/></svg>
+  <figcaption>방어선 세 겹</figcaption>
+</figure>
+<h3 id="s5-7"><span class="n">5.7.</span>시간대<a class="edit" href="#s5-7">[편집]</a></h3>
+<p>저장은 UTC로, 날짜 집계는 KST로 하고 변환은 코드의 한 곳에서만 한다. OS, Spark, JVM의 시간대는 UTC로 고정했다. 시간대 없는 TIMESTAMP를 그냥 timestamptz로 캐스팅하면 세션 시간대(Asia/Seoul)로 해석해 9시간이 어긋나고 KST 날짜까지 틀린다. 값이 UTC라고 <code>AT TIME ZONE 'UTC'</code>로 명시해야 한다. 같은 이름의 T-SQL 구문은 오프셋이 없는 값을 대상 시간대의 값으로 가정한다는 점이 다르므로 서버마다 의미를 확인한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 96" class="dg" role="img" aria-label="UTC로 저장하고 집계 시점에만 KST로 바꾸는 시간대 처리 흐름"><rect x="8" y="14" width="130" height="40" rx="4" class="b0"/><text x="73.0" y="30.5" class="t">이벤트 시각</text><text x="73.0" y="45.5" class="s">UTC로 도착</text><rect x="180" y="14" width="130" height="40" rx="4" class="b1"/><text x="245.0" y="30.5" class="t">저장</text><text x="245.0" y="45.5" class="s">UTC 그대로</text><rect x="352" y="14" width="130" height="40" rx="4" class="b2"/><text x="417.0" y="30.5" class="t">집계</text><text x="417.0" y="45.5" class="s">KST로 바꿔 날짜 추출</text><rect x="524" y="14" width="108" height="40" rx="4" class="b0"/><text x="578.0" y="38.0" class="t">날짜별 합계</text><path d="M138 34 L180 34" class="ar"/><path d="M173.0 38.5 L180 34 L173.0 29.5" class="ar"/><path d="M310 34 L352 34" class="ar"/><path d="M345.0 38.5 L352 34 L345.0 29.5" class="ar"/><path d="M482 34 L524 34" class="ar"/><path d="M517.0 38.5 L524 34 L517.0 29.5" class="ar"/><text x="320" y="84" class="s">변환은 한 곳에서만 한다</text></svg>
+  <figcaption>저장은 UTC, 집계는 KST</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="같은 UTC 시각을 암시적으로 캐스팅하면 틀리고 UTC를 명시해 변환하면 맞는 비교"><text x="320" y="18" class="s">2026-10-05 15:03 UTC</text><rect x="30" y="30" width="270" height="40" rx="4" class="bx"/><text x="165.0" y="46.5" class="t">암시적 캐스팅</text><text x="165.0" y="61.5" class="s">세션 시간대로 해석: 틀림</text><rect x="340" y="30" width="270" height="40" rx="4" class="b2"/><text x="475.0" y="46.5" class="t">AT TIME ZONE 'UTC' 후 KST</text><text x="475.0" y="61.5" class="s">10-06 00:03 KST: 맞음</text><path d="M165 70 L165 90" class="ar2"/><path d="M160.5 83.0 L165 90 L169.5 83.0" class="ar2"/><path d="M475 70 L475 90" class="ar"/><path d="M470.5 83.0 L475 90 L479.5 83.0" class="ar"/><rect x="30" y="90" width="270" height="28" rx="4" class="bx"/><text x="165.0" y="108.0" class="t">날짜가 하루 어긋남</text><rect x="340" y="90" width="270" height="28" rx="4" class="b2"/><text x="475.0" y="108.0" class="t">날짜가 맞음</text></svg>
+  <figcaption>자정 근처 주문의 날짜</figcaption>
+</figure>
+<h3 id="s5-8"><span class="n">5.8.</span>Gold<a class="edit" href="#s5-8">[편집]</a></h3>
+<p>Gold는 Silver를 KST 날짜로 다시 집계한다. 증분 누적은 빠르지만 이미 쌓인 날짜의 지연 도착과 취소를 놓친다. 그래서 기준일에서 3일을 거슬러 통째로 다시 계산해 staging에 채우고, Azure SQL의 프로시저가 MERGE로 반영한다. 값이 다를 때만 UPDATE하므로 다시 실행해도 0건이다.</p>
+<pre><code>MERGE gold.daily_sales AS t
+USING gold.stg_daily_sales AS s
+   ON t.sales_date = s.sales_date AND t.channel = s.channel
+WHEN MATCHED AND (t.orders &lt;&gt; s.orders OR t.revenue &lt;&gt; s.revenue) THEN
+     UPDATE SET orders = s.orders, revenue = s.revenue, updated_at = SYSUTCDATETIME()
+WHEN NOT MATCHED BY TARGET THEN
+     INSERT (sales_date, channel, orders, revenue)
+     VALUES (s.sales_date, s.channel, s.orders, s.revenue)
+OUTPUT $action INTO @act;            -- 끝의 세미콜론 필수</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>방식</th><th>장점</th><th>놓치는 것</th></tr>
+  <tr><td>증분 누적</td><td>빠르다</td><td>지연 도착과 취소, 틀린 숫자가 그대로 남음</td></tr>
+  <tr><td>최근 N일 재계산</td><td>지연과 취소가 범위 안이면 반영, 멱등</td><td>범위 밖 변경, 매번 계산량</td></tr>
+</table></div>
+<div class="note">MERGE에 <code>WHEN NOT MATCHED BY SOURCE THEN DELETE</code>를 넣지 않았다. staging에는 최근 며칠만 있어서 이 절을 쓰면 재계산 범위 밖의 과거 Gold가 모두 지워진다. 그리고 MERGE는 세미콜론으로 끝나야 한다(없으면 오류 10713)</div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 100" class="dg" role="img" aria-label="Silver를 Spark로 재계산해 staging에 채우고 프로시저가 MERGE로 Gold에 반영하는 흐름"><rect x="8" y="14" width="130" height="44" rx="4" class="b0"/><text x="73.0" y="32.5" class="t">Silver</text><text x="73.0" y="47.5" class="s">PostgreSQL</text><rect x="180" y="14" width="150" height="44" rx="4" class="b1"/><text x="255.0" y="32.5" class="t">Spark 재계산</text><text x="255.0" y="47.5" class="s">기준일 - 3일 이후</text><rect x="372" y="14" width="120" height="44" rx="4" class="b0"/><text x="432.0" y="32.5" class="t">staging</text><text x="432.0" y="47.5" class="s">Azure SQL</text><rect x="524" y="14" width="108" height="44" rx="4" class="b2"/><text x="578.0" y="32.5" class="t">MERGE</text><text x="578.0" y="47.5" class="s">프로시저</text><path d="M138 36 L180 36" class="ar"/><path d="M173.0 40.5 L180 36 L173.0 31.5" class="ar"/><path d="M330 36 L372 36" class="ar"/><path d="M365.0 40.5 L372 36 L365.0 31.5" class="ar"/><path d="M492 36 L524 36" class="ar"/><path d="M517.0 40.5 L524 36 L517.0 31.5" class="ar"/><text x="320" y="88" class="s">staging을 다 채운 뒤에 프로시저를 실행한다</text></svg>
+  <figcaption>Gold 반영 흐름</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 92" class="dg" role="img" aria-label="재계산 범위를 1일, 3일, 짧게와 주 1회 긴 범위로 넓혀 가는 선택"><rect x="8" y="14" width="190" height="40" rx="4" class="bx"/><text x="103.0" y="30.5" class="t">재계산 1일</text><text x="103.0" y="45.5" class="s">지연 도착과 취소가 범위 밖</text><rect x="225" y="14" width="190" height="40" rx="4" class="b1"/><text x="320.0" y="30.5" class="t">재계산 3일</text><text x="320.0" y="45.5" class="s">범위 안은 반영</text><rect x="442" y="14" width="190" height="40" rx="4" class="b2"/><text x="537.0" y="30.5" class="t">평소 짧게 + 주 1회 길게</text><text x="537.0" y="45.5" class="s">둘을 섞는 운영</text><path d="M198 34 L225 34" class="ar"/><path d="M218.0 38.5 L225 34 L218.0 29.5" class="ar"/><path d="M415 34 L442 34" class="ar"/><path d="M435.0 38.5 L442 34 L435.0 29.5" class="ar"/><text x="320" y="80" class="s">범위는 데이터가 얼마나 늦게까지 바뀌는지로 정한다</text></svg>
+  <figcaption>재계산 범위 고르기</figcaption>
+</figure>
+<h3 id="s5-9"><span class="n">5.9.</span>대사와 분석<a class="edit" href="#s5-9">[편집]</a></h3>
+<p>레이어를 지날 때마다 들어온 것은 나간 것과 버린 것의 합과 같아야 한다. Bronze 건수는 주문 생성, 주문 취소, 거부, 중복 제거를 더한 값과 맞고, Silver의 날짜별 합계는 Gold와 맞는다. Gold 쪽에서도 채널별 합계와 상품별 합계가 서로 같은지 본다. 대사 쿼리는 파이프라인 마지막에 자동으로 돌려 두면 조용한 오류를 잡는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 92" class="dg" role="img" aria-label="Kafka, Bronze, Silver 분해, Gold 합계가 서로 맞는지 보는 대사 흐름"><rect x="8" y="14" width="130" height="40" rx="4" class="b0"/><text x="73.0" y="38.0" class="t">Kafka 끝 오프셋</text><rect x="180" y="14" width="130" height="40" rx="4" class="b0"/><text x="245.0" y="38.0" class="t">Bronze 건수</text><rect x="352" y="14" width="130" height="40" rx="4" class="b1"/><text x="417.0" y="30.5" class="t">주문 + 취소 +</text><text x="417.0" y="45.5" class="s">거부 + 중복</text><rect x="524" y="14" width="108" height="40" rx="4" class="b2"/><text x="578.0" y="38.0" class="t">Gold 합계</text><text x="159" y="72" class="s">=</text><text x="331" y="72" class="s">=</text><text x="503" y="72" class="s">=</text><path d="M138 34 L180 34" class="ar2"/><path d="M173.0 38.5 L180 34 L173.0 29.5" class="ar2"/><path d="M310 34 L352 34" class="ar2"/><path d="M345.0 38.5 L352 34 L345.0 29.5" class="ar2"/><path d="M482 34 L524 34" class="ar2"/><path d="M517.0 38.5 L524 34 L517.0 29.5" class="ar2"/></svg>
+  <figcaption>레이어별 대사</figcaption>
+</figure>
+<p>Gold 위에서는 창 함수 다섯 가지로 분석했다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>쿼리</th><th>질문</th><th>창 함수</th></tr>
+  <tr><td>Q1</td><td>일별 매출과 전일 대비</td><td><code>LAG</code></td></tr>
+  <tr><td>Q2</td><td>날짜별 채널 비중</td><td><code>SUM() OVER (PARTITION BY)</code></td></tr>
+  <tr><td>Q3</td><td>날짜별 매출 상위 상품</td><td><code>DENSE_RANK</code></td></tr>
+  <tr><td>Q4</td><td>카테고리별 누적 매출</td><td><code>SUM() OVER (ORDER BY ... ROWS UNBOUNDED PRECEDING)</code></td></tr>
+  <tr><td>Q5</td><td>채널별 취소율</td><td>집계</td></tr>
+</table></div>
+<h3 id="s5-10"><span class="n">5.10.</span>새 데이터가 들어오면<a class="edit" href="#s5-10">[편집]</a></h3>
+<p>두 번째 묶음에는 새 날짜의 주문과 함께 며칠 전 주문의 지연 도착, 이미 쌓인 주문의 취소, 없는 주문의 취소, 깨진 레코드, 재전송이 섞여 있다. 파이프라인을 한 번 돌리면 Bronze는 체크포인트 덕분에 새 레코드만 읽고, Silver는 새 주문 INSERT와 취소 UPDATE와 새 거부를 반영하며, 기준일이 바뀌어 Gold 재계산 범위가 이동한다. MERGE는 새 날짜를 INSERT하고 지연 도착과 취소가 걸린 날짜를 UPDATE한다. 증분 누적 방식이었다면 이 변화가 Gold에 나타나지 않는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 78" class="dg" role="img" aria-label="두 번째 묶음이 Bronze, Silver, staging, MERGE를 차례로 통과하며 각 층을 갱신하는 흐름"><rect x="6.0" y="14" width="139.0" height="50" rx="4" class="b0"/><text x="75.5" y="35.5" class="t">Bronze</text><text x="75.5" y="50.5" class="s">새 레코드만</text><path d="M145.0 39.0 L169.0 39.0" class="ar"/><path d="M162.0 43.5 L169.0 39.0 L162.0 34.5" class="ar"/><rect x="169.0" y="14" width="139.0" height="50" rx="4" class="b1"/><text x="238.5" y="35.5" class="t">Silver</text><text x="238.5" y="50.5" class="s">INSERT + UPDATE</text><path d="M308.0 39.0 L332.0 39.0" class="ar"/><path d="M325.0 43.5 L332.0 39.0 L325.0 34.5" class="ar"/><rect x="332.0" y="14" width="139.0" height="50" rx="4" class="b1"/><text x="401.5" y="35.5" class="t">Gold staging</text><text x="401.5" y="50.5" class="s">범위 이동</text><path d="M471.0 39.0 L495.0 39.0" class="ar"/><path d="M488.0 43.5 L495.0 39.0 L488.0 34.5" class="ar"/><rect x="495.0" y="14" width="139.0" height="50" rx="4" class="b2"/><text x="564.5" y="35.5" class="t">MERGE</text><text x="564.5" y="50.5" class="s">INSERT + UPDATE</text></svg>
+  <figcaption>새 데이터의 반영</figcaption>
+</figure>
+<h3 id="s5-11"><span class="n">5.11.</span>멱등성과 운영<a class="edit" href="#s5-11">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>단계</th><th>멱등성을 만드는 것</th></tr>
+  <tr><td>Kafka에서 Bronze</td><td>체크포인트가 같은 오프셋을 두 번 읽지 않게 한다</td></tr>
+  <tr><td>Silver 주문</td><td>event_id 중복 제거 + 기본 키 + ON CONFLICT DO NOTHING</td></tr>
+  <tr><td>Silver 거부</td><td>기본 키가 Kafka 좌표</td></tr>
+  <tr><td>Gold</td><td>값이 다를 때만 UPDATE하는 MERGE</td></tr>
+</table></div>
+<p>운영에서는 VM 대신 관리형을 고려한다. 스케줄은 cron이나 systemd timer 대신 Airflow나 Data Factory, 실행은 잠금(flock)으로 겹침을 막고 마지막 단계가 끝나면 다음 단계를 자동 호출한다. Kafka 지연, 작업 성공 여부, 대사 결과를 모니터링해 알림을 건다. 관리형 후보는 Event Hubs(Kafka 호환), Azure Databricks나 Fabric, Azure Database for PostgreSQL이고, 보안은 Entra ID와 관리 ID, 프라이빗 엔드포인트, Key Vault로 간다. 메모리는 16GiB를 Kafka 힙, PostgreSQL shared_buffers, Spark 드라이버에 나눠 쓰고, Spark 작업을 두 창에서 동시에 돌리면 메모리 부족 오류가 난다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 98" class="dg" role="img" aria-label="VM 한 대 구성에서 관리형 서비스로 옮겨도 가져가는 설계 자산"><rect x="8" y="14" width="190" height="44" rx="4" class="b0"/><text x="103.0" y="32.5" class="t">VM 한 대 실습</text><text x="103.0" y="47.5" class="s">Kafka, Spark, PostgreSQL</text><rect x="225" y="14" width="190" height="44" rx="4" class="b1"/><text x="320.0" y="32.5" class="t">관리형 대응</text><text x="320.0" y="47.5" class="s">Event Hubs, Databricks/Fabric</text><rect x="442" y="14" width="190" height="44" rx="4" class="b2"/><text x="537.0" y="32.5" class="t">가져가는 설계 자산</text><text x="537.0" y="47.5" class="s">원문 보존, 멱등, UTC, 대사</text><path d="M198 36 L225 36" class="ar"/><path d="M218.0 40.5 L225 36 L218.0 31.5" class="ar"/><path d="M415 36 L442 36" class="ar"/><path d="M435.0 40.5 L442 36 L435.0 31.5" class="ar"/><text x="320" y="86" class="s">관리형이 항상 정답은 아니다. 작고 단순하면 VM이 싸다</text></svg>
+  <figcaption>옮겨 가도 남는 것</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 90" class="dg" role="img" aria-label="실습 후 VM 할당 취소와 리소스 그룹 삭제로 비용을 멈추는 선택"><rect x="8" y="12" width="190" height="40" rx="4" class="bx"/><text x="103.0" y="28.5" class="t">정리 전</text><text x="103.0" y="43.5" class="s">VM 켜짐: 컴퓨팅 요금</text><rect x="225" y="12" width="190" height="40" rx="4" class="b1"/><text x="320.0" y="28.5" class="t">VM 할당 취소</text><text x="320.0" y="43.5" class="s">디스크 요금만</text><rect x="442" y="12" width="190" height="40" rx="4" class="b2"/><text x="537.0" y="28.5" class="t">리소스 그룹 삭제</text><text x="537.0" y="43.5" class="s">모두 0</text><path d="M198 32 L225 32" class="ar"/><path d="M218.0 36.5 L225 32 L218.0 27.5" class="ar"/><path d="M415 32 L442 32" class="ar"/><path d="M435.0 36.5 L442 32 L435.0 27.5" class="ar"/><text x="320" y="78" class="s">VM 안에서 poweroff 하면 할당이 풀리지 않아 과금이 계속된다</text></svg>
+  <figcaption>정리하고 끄기</figcaption>
+</figure>
+<h2 id="s6"><span class="n">6.</span>Spark 셸로 들여다보기<a class="edit" href="#s6">[편집]</a></h2>
+<div class="key"><b>핵심</b>변환은 계획만 쌓고 액션이 Job을 만든다. explain은 아래에서 위로 읽고, 셔플이 Stage를 나누며, 스키마는 Parquet이 들고 다닌다</div>
+<h3 id="s6-1"><span class="n">6.1.</span>셸과 Spark UI<a class="edit" href="#s6-1">[편집]</a></h3>
+<p>파이프라인의 run 스크립트는 spark-submit으로 작업을 띄우고 끝냈다. 여기서는 pyspark 셸을 띄워 두고 한 줄씩 물었다. 셸이 떠 있는 동안 Spark UI도 열려 있어 명령 하나가 Job을 만드는지 바로 보인다. VM의 보안 그룹에는 SSH만 열려 있으므로 Spark UI 포트(4040)는 SSH 터널로 내 PC에 연결한다. 포트가 이미 쓰이면 14040처럼 앞 숫자를 바꾼다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 100" class="dg" role="img" aria-label="내 PC의 4040 포트가 SSH 터널을 거쳐 VM의 Spark UI로 연결되는 구조"><rect x="8" y="14" width="150" height="44" rx="4" class="b0"/><text x="83.0" y="32.5" class="t">내 PC</text><text x="83.0" y="47.5" class="s">localhost:4040</text><rect x="200" y="14" width="150" height="44" rx="4" class="b1"/><text x="275.0" y="32.5" class="t">SSH 연결</text><text x="275.0" y="47.5" class="s">22번 포트 안의 터널</text><rect x="392" y="14" width="120" height="44" rx="4" class="b2"/><text x="452.0" y="32.5" class="t">VM</text><text x="452.0" y="47.5" class="s">Spark UI :4040</text><path d="M158 36 L200 36" class="ar"/><path d="M193.0 40.5 L200 36 L193.0 31.5" class="ar"/><path d="M350 36 L392 36" class="ar"/><path d="M385.0 40.5 L392 36 L385.0 31.5" class="ar"/><text x="320" y="88" class="s">ssh -L 4040:localhost:4040 사용자@VM</text></svg>
+  <figcaption>SSH 터널로 Spark UI 보기</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>설정</th><th>값</th><th>뜻</th></tr>
+  <tr><td>spark.master</td><td>local[4]</td><td>클러스터 없이 VM 안에서 스레드 4개, 드라이버가 executor 역할까지</td></tr>
+  <tr><td>spark.sql.shuffle.partitions</td><td>8</td><td>셔플 뒤 파티션 수, 기본값 200은 작은 데이터에 과함</td></tr>
+  <tr><td>spark.sql.session.timeZone</td><td>UTC</td><td>시각 계산 기준, KST 날짜는 코드에서 직접 변환</td></tr>
+</table></div>
+<h3 id="s6-2"><span class="n">6.2.</span>지연 실행<a class="edit" href="#s6-2">[편집]</a></h3>
+<p>select, filter, withColumn, groupBy 같은 변환(transformation)은 데이터를 건드리지 않고 계획만 쌓는다. show, count, write 같은 액션(action)이 호출될 때 비로소 계획 전체가 실행되어 Job이 생긴다. 열 이름이 틀린 것은 데이터를 읽기 전에 변환을 정의하는 순간 분석 오류로 잡힌다. Parquet을 읽기만 해도 열 구성을 알아내려고 파일 끝 메타데이터(footer)를 읽는 작은 Job이 하나 생긴다.</p>
+<pre><code>events = bronze.select(F.from_json("raw_value", schema).alias("e")).select("e.*")
+placed = events.filter(F.col("event_type") == "ORDER_PLACED")      # 변환: Job 없음
+big = (placed.filter(F.col("qty") &gt;= 3)
+             .withColumn("amount", F.col("qty") * F.col("unit_price")))  # 변환: Job 없음
+big.show(5)      # 액션: 여기서 실행
+big.count()      # 액션: 또 한 번 실행</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 98" class="dg" role="img" aria-label="변환이 실행 계획으로 쌓이다가 액션 호출 시점에 Job으로 실행되는 흐름"><rect x="8" y="14" width="190" height="44" rx="4" class="b0"/><text x="103.0" y="32.5" class="t">변환 여러 줄</text><text x="103.0" y="47.5" class="s">select, filter, withColumn</text><rect x="250" y="14" width="150" height="44" rx="4" class="bx"/><text x="325.0" y="32.5" class="t">실행 계획</text><text x="325.0" y="47.5" class="s">쌓이기만 함</text><rect x="452" y="14" width="180" height="44" rx="4" class="b2"/><text x="542.0" y="32.5" class="t">액션 호출</text><text x="542.0" y="47.5" class="s">show, count, write</text><path d="M198 36 L250 36" class="ar"/><path d="M243.0 40.5 L250 36 L243.0 31.5" class="ar"/><path d="M400 36 L452 36" class="ar"/><path d="M445.0 40.5 L452 36 L445.0 31.5" class="ar"/><text x="320" y="86" class="s">액션이 불릴 때 Job이 생기고 쌓은 계획이 실행된다</text></svg>
+  <figcaption>변환과 액션</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 116" class="dg" role="img" aria-label="하나의 Job이 셔플 경계로 두 Stage로 나뉘고 Stage가 여러 Task로 실행되는 구조"><rect x="30" y="10" width="150" height="32" rx="4" class="b1"/><text x="105.0" y="30.0" class="t">Job (액션 1개)</text><rect x="240" y="8" width="120" height="28" rx="4" class="b0"/><text x="300.0" y="26.0" class="t">Stage 1</text><rect x="240" y="46" width="120" height="28" rx="4" class="b0"/><text x="300.0" y="64.0" class="t">Stage 2</text><path d="M180 26 L240 22" class="ar"/><path d="M233.3 27.0 L240 22 L232.7 18.0" class="ar"/><path d="M180 26 L240 60" class="ar"/><path d="M231.7 60.5 L240 60 L236.1 52.6" class="ar"/><rect x="430" y="4" width="60" height="22" rx="4" class="b2"/><text x="460.0" y="19.0" class="t">Task</text><rect x="500" y="4" width="60" height="22" rx="4" class="b2"/><text x="530.0" y="19.0" class="t">Task</text><rect x="430" y="30" width="60" height="22" rx="4" class="b2"/><text x="460.0" y="45.0" class="t">Task</text><rect x="500" y="30" width="60" height="22" rx="4" class="b2"/><text x="530.0" y="45.0" class="t">Task</text><path d="M360 22 L430 15" class="ar"/><path d="M423.5 20.2 L430 15 L422.6 11.2" class="ar"/><text x="320" y="104" class="s">Stage의 경계가 셔플이고 Task는 파티션 하나를 처리한다</text></svg>
+  <figcaption>Job, Stage, Task</figcaption>
+</figure>
+<div class="note">count 한 번에 Job이 둘 생기기도 한다. 적응형 쿼리 실행(AQE)이 셔플 앞 단계를 먼저 돌려 보고 결과 크기에 맞춰 뒷 단계를 다시 계획하기 때문이다</div>
+<h3 id="s6-3"><span class="n">6.3.</span>실행 계획 읽기<a class="edit" href="#s6-3">[편집]</a></h3>
+<p>explain은 아래에서 위로 읽는다. 맨 아래 FileScan의 ReadSchema에는 계산에 필요한 열만 있어, 열 단위 저장인 Parquet의 이점을 보여 준다. 코드에서 filter를 두 번 불러도 옵티마이저(Catalyst)가 조건을 합쳐 Filter 하나로 만든다. 채널별 집계처럼 같은 키의 행을 모아야 하면 Exchange(셔플)가 들어가고, 그 앞에서 각 Task가 부분 집계(partial)를 먼저 한다. AQE는 실제 데이터가 작으면 셔플 파티션 8개를 1개로 합친다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 152" class="dg" role="img" aria-label="아래의 FileScan에서 위의 최종 집계까지 실행 계획을 읽는 방향"><rect x="150" y="6" width="340" height="28" rx="4" class="b2"/><text x="320.0" y="24.0" class="t">최종 HashAggregate (부분 결과를 더함)</text><rect x="150" y="42" width="340" height="28" rx="4" class="b1"/><text x="320.0" y="60.0" class="t">Exchange hashpartitioning (셔플)</text><rect x="150" y="78" width="340" height="28" rx="4" class="b0"/><text x="320.0" y="96.0" class="t">부분 HashAggregate (Task별)</text><rect x="150" y="114" width="340" height="28" rx="4" class="bx"/><text x="320.0" y="132.0" class="t">FileScan parquet (필요한 열만)</text><path d="M320 114 L320 106" class="ar"/><path d="M324.5 113.0 L320 106 L315.5 113.0" class="ar"/><path d="M320 78 L320 70" class="ar"/><path d="M324.5 77.0 L320 70 L315.5 77.0" class="ar"/><path d="M320 42 L320 34" class="ar"/><path d="M324.5 41.0 L320 34 L315.5 41.0" class="ar"/><text x="80" y="24" class="s">위</text><text x="80" y="132" class="s">아래</text></svg>
+  <figcaption>explain 읽는 순서</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>계획의 단서</th><th>읽는 법</th></tr>
+  <tr><td>ReadSchema</td><td>실제로 읽는 열, 적을수록 좋다</td></tr>
+  <tr><td>PushedFilters, PartitionFilters</td><td>저장소에서 먼저 걸러진 조건</td></tr>
+  <tr><td>Exchange</td><td>셔플, Stage 경계</td></tr>
+  <tr><td>isFinalPlan=false</td><td>실행 중 AQE가 계획을 고칠 수 있음</td></tr>
+  <tr><td>InMemoryTableScan</td><td>파일 대신 캐시를 읽음</td></tr>
+</table></div>
+<h3 id="s6-4"><span class="n">6.4.</span>캐시<a class="edit" href="#s6-4">[편집]</a></h3>
+<p>같은 DataFrame을 여러 번 쓸 때는 cache()로 결과를 메모리에 남겨 둘 수 있다. cache() 자체도 표시만 하고 바로 돌아오며, 첫 액션이 실행될 때 메모리가 채워진다. 이후 액션은 파일 대신 메모리를 읽는다. 캐시는 드라이버 메모리를 차지하므로 두 번 이상 쓰는 것에만 걸고 다 쓰면 unpersist()로 푼다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 70" class="dg" role="img" aria-label="cache 호출, 첫 액션의 채움, 둘째 액션의 메모리 읽기, unpersist 순서"><rect x="8" y="14" width="130" height="40" rx="4" class="b0"/><text x="73.0" y="30.5" class="t">cache() 호출</text><text x="73.0" y="45.5" class="s">표시만</text><rect x="180" y="14" width="140" height="40" rx="4" class="b1"/><text x="250.0" y="30.5" class="t">첫 액션</text><text x="250.0" y="45.5" class="s">계산하며 메모리 채움</text><rect x="362" y="14" width="140" height="40" rx="4" class="b2"/><text x="432.0" y="30.5" class="t">둘째 액션</text><text x="432.0" y="45.5" class="s">메모리에서 읽음</text><rect x="540" y="14" width="92" height="40" rx="4" class="bx"/><text x="586.0" y="30.5" class="t">unpersist</text><text x="586.0" y="45.5" class="s">해제</text><path d="M138 34 L180 34" class="ar"/><path d="M173.0 38.5 L180 34 L173.0 29.5" class="ar"/><path d="M320 34 L362 34" class="ar"/><path d="M355.0 38.5 L362 34 L355.0 29.5" class="ar"/><path d="M502 34 L540 34" class="ar"/><path d="M533.0 38.5 L540 34 L533.0 29.5" class="ar"/></svg>
+  <figcaption>캐시의 생애</figcaption>
+</figure>
+<p>from_json은 해석하지 못한 문자열을 만나도 오류를 내지 않고 모든 열이 null인 행을 돌려준다. 파이프라인 Silver가 손상 레코드 열을 따로 둔 이유가 이것이다. 또 Bronze의 이벤트 중 주문 생성만 세면 Silver 주문 수보다 크다. 검사에서 거부된 것과 재전송 중복이 빠지기 때문이고, Bronze를 그대로 집계해 보고서에 쓰면 안 되는 이유다.</p>
+<h3 id="s6-5"><span class="n">6.5.</span>Spark SQL과 Parquet<a class="edit" href="#s6-5">[편집]</a></h3>
+<p>createOrReplaceTempView로 DataFrame에 이름을 붙이면 SQL로 조회할 수 있다. 복사는 없고 이 세션 안에서만 보이는 이름이다. DataFrame 코드와 SQL은 같은 옵티마이저를 거쳐 같은 계획이 되므로 편한 쪽을 쓴다. JDBC로 Silver를 읽으면 PostgreSQL 타입이 Spark 타입으로 바뀌고, 조건은 WHERE 절로 데이터베이스에 넘겨(predicate pushdown) 걸러진 행만 받아 온다. 시간대 변환을 빼고 to_date를 쓰면 UTC 날짜가 되어 주문이 없던 날짜가 생기는 것도 Spark에서 똑같이 만난다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 98" class="dg" role="img" aria-label="Spark가 조건을 JDBC로 PostgreSQL에 넘겨 걸러진 행만 받는 predicate pushdown"><rect x="8" y="14" width="150" height="44" rx="4" class="b0"/><text x="83.0" y="32.5" class="t">Spark</text><text x="83.0" y="47.5" class="s">WHERE를 넘김</text><rect x="200" y="14" width="150" height="44" rx="4" class="b1"/><text x="275.0" y="32.5" class="t">JDBC</text><text x="275.0" y="47.5" class="s">pushdown</text><rect x="392" y="14" width="240" height="44" rx="4" class="b2"/><text x="512.0" y="32.5" class="t">PostgreSQL</text><text x="512.0" y="47.5" class="s">조건에 맞는 행만 반환</text><path d="M158 36 L200 36" class="ar"/><path d="M193.0 40.5 L200 36 L193.0 31.5" class="ar"/><path d="M350 36 L392 36" class="ar"/><path d="M385.0 40.5 L392 36 L385.0 31.5" class="ar"/><text x="320" y="86" class="s">전체를 가져와서 거르지 않는다. numPartitions=1은 연결 하나로 읽는다는 뜻</text></svg>
+  <figcaption>predicate pushdown</figcaption>
+</figure>
+<p>날짜별 폴더로 나눠 쓰면(partitionBy) 폴더 이름이 값과 타입을 들고 있어, 읽을 때 날짜 조건이 있으면 해당 폴더 하나만 연다(파티션 프루닝). 열 값이 거의 고유한 order_id로 나누면 행 하나짜리 파일이 폭증하는 작은 파일 문제가 생긴다. 폴더로 나눌 열은 자주 거르면서 값 종류가 적당히 적은 날짜, 지역, 채널이다. 주문 하나를 빨리 찾는 일은 PK 인덱스의 몫이다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 142" class="dg" role="img" aria-label="날짜 조건이 일치하는 폴더 하나만 읽는 파티션 프루닝"><rect x="30" y="10" width="180" height="34" rx="4" class="bx"/><text x="120.0" y="31.0" class="t">sales_date=10-05</text><rect x="230" y="10" width="180" height="34" rx="4" class="b2"/><text x="320.0" y="31.0" class="t">sales_date=10-06</text><rect x="430" y="10" width="180" height="34" rx="4" class="bx"/><text x="520.0" y="31.0" class="t">sales_date=10-07</text><rect x="230" y="74" width="180" height="34" rx="4" class="b1"/><text x="320.0" y="95.0" class="t">sales_date = 10-06</text><path d="M320 74 L320 44" class="ar"/><path d="M324.5 51.0 L320 44 L315.5 51.0" class="ar"/><text x="320" y="130" class="s">조건에 맞는 폴더 하나만 읽는다</text></svg>
+  <figcaption>파티션 프루닝</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>읽는 방법</th><th>스키마를 얻는 곳</th><th>결과</th></tr>
+  <tr><td>Parquet</td><td>파일 끝 메타데이터</td><td>쓸 때의 타입 그대로</td></tr>
+  <tr><td>CSV, header만</td><td>첫 줄 열 이름</td><td>모든 열이 string</td></tr>
+  <tr><td>CSV + inferSchema</td><td>데이터 전체를 한 번 더 읽어 추측</td><td>지금 값에 맞는 타입, 값이 커지면 바뀔 수 있음</td></tr>
+  <tr><td>CSV + 스키마 지정</td><td>코드</td><td>의도한 타입, 추가 Job 없음</td></tr>
+</table></div>
+<p>운영 파이프라인은 스키마를 코드에 적어 둔다. 노트북 환경(JupyterLab)으로 해도 순서는 같고, 노트북 탭만 닫으면 Spark가 메모리를 쥔 채 남으므로 spark.stop()으로 끝낸다. 파이썬 패키지는 시스템 파이썬에 직접 설치하지 않고 가상 환경에 설치하며, pyspark는 pip으로 따로 받지 않고 설치된 Spark의 것을 쓴다.</p>
+<h2 id="s7"><span class="n">7.</span>클라우드 데이터 아키텍처<a class="edit" href="#s7">[편집]</a></h2>
+<div class="key"><b>핵심</b>아키텍처는 도구 목록이 아니라 결정의 기록이다. 다섯 기둥에 질문을 던지고, 기둥끼리 부딪히는 곳은 이유와 감수를 남긴다</div>
+<h3 id="s7-1"><span class="n">7.1.</span>CAF와 WAF<a class="edit" href="#s7-1">[편집]</a></h3>
+<p>Cloud Adoption Framework(CAF)는 조직이 Azure 도입을 전략, 계획, 준비, 도입, 운영 순서로 밟아 가는 여정을 안내한다. Well-Architected Framework(WAF)는 워크로드 하나를 다섯 기둥으로 점검하는 질문지다. 기둥은 신뢰성, 보안, 비용 최적화, 운영 우수성, 성능 효율성이다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 82" class="dg" role="img" aria-label="CAF는 조직의 도입 여정을, WAF는 워크로드 하나의 설계 점검을 다룬다는 구분"><rect x="8" y="12" width="290" height="56" rx="4" class="b0"/><text x="153.0" y="29.0" class="t">CAF</text><text x="153.0" y="44.0" class="s">조직의 여정</text><text x="153.0" y="59.0" class="s">전략, 계획, 준비, 도입, 운영</text><rect x="342" y="12" width="290" height="56" rx="4" class="b1"/><text x="487.0" y="29.0" class="t">WAF</text><text x="487.0" y="44.0" class="s">워크로드 하나의 질문지</text><text x="487.0" y="59.0" class="s">다섯 기둥으로 점검</text><path d="M298 40 L342 40" class="ar2"/><path d="M335.0 44.5 L342 40 L335.0 35.5" class="ar2"/></svg>
+  <figcaption>CAF와 WAF</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 122" class="dg" role="img" aria-label="WAF의 다섯 기둥과 기둥 사이의 상충을 기록하는 결정 기록"><rect x="6.0" y="14" width="114.4" height="44" rx="4" class="b0"/><text x="63.2" y="32.5" class="t">신뢰성</text><text x="63.2" y="47.5" class="s">복구</text><rect x="134.4" y="14" width="114.4" height="44" rx="4" class="b0"/><text x="191.6" y="32.5" class="t">보안</text><text x="191.6" y="47.5" class="s">비밀, 권한</text><rect x="262.8" y="14" width="114.4" height="44" rx="4" class="b0"/><text x="320.0" y="32.5" class="t">비용</text><text x="320.0" y="47.5" class="s">낭비 줄이기</text><rect x="391.2" y="14" width="114.4" height="44" rx="4" class="b0"/><text x="448.4" y="32.5" class="t">운영</text><text x="448.4" y="47.5" class="s">코드와 관측</text><rect x="519.6" y="14" width="114.4" height="44" rx="4" class="b0"/><text x="576.8" y="32.5" class="t">성능</text><text x="576.8" y="47.5" class="s">측정 먼저</text><rect x="100" y="82" width="440" height="28" rx="4" class="bx"/><text x="320.0" y="100.0" class="t">기둥끼리 부딪히면 결정을 기록한다</text></svg>
+  <figcaption>다섯 기둥</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>기둥</th><th>묻는 질문</th><th>흔한 실수</th></tr>
+  <tr><td>신뢰성</td><td>RPO와 RTO는 얼마이고 복구를 연습했나</td><td>복구를 한 번도 시험하지 않음</td></tr>
+  <tr><td>보안</td><td>평문 비밀번호 파일이 있나</td><td>코드와 설정에 비밀을 넣음</td></tr>
+  <tr><td>비용 최적화</td><td>쓰지 않을 때 끄는가</td><td>혹시 몰라 큰 SKU, 24시간 켜진 개발 DB</td></tr>
+  <tr><td>운영 우수성</td><td>변경을 코드로 하는가</td><td>포털 클릭으로 운영 변경</td></tr>
+  <tr><td>성능 효율성</td><td>측정하고 나서 키우는가</td><td>느리면 SKU부터 올림</td></tr>
+</table></div>
+<h3 id="s7-2"><span class="n">7.2.</span>신뢰성과 RPO, RTO<a class="edit" href="#s7-2">[편집]</a></h3>
+<p>RPO(Recovery Point Objective)는 재해 때 잃어도 되는 데이터의 최대 기간이고, RTO(Recovery Time Objective)는 감수할 수 있는 최대 중단 시간이다. 둘을 0으로 잡고 싶은 마음이 들지만 구현이 어렵고 비싸므로 업무와 함께 현실적인 값을 정한다. 수치가 설계를 정한다. RPO 5분과 RTO 1시간이면 지역 복제나 장애 조치 그룹이 후보이고, RPO가 하루면 지역 중복 백업으로 충분할 수 있다. 복구는 연습한 만큼만 믿을 수 있다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 104" class="dg" role="img" aria-label="마지막 복구 지점에서 재해까지가 RPO, 재해에서 복구 완료까지가 RTO인 시간 축"><text x="320" y="18" class="s">재해 발생</text><rect x="30" y="30" width="220" height="34" rx="4" class="b0"/><text x="140.0" y="43.5" class="t">마지막 정상 복구 지점</text><text x="140.0" y="58.5" class="s">여기서 재해까지 = 잃는 데이터</text><rect x="390" y="30" width="220" height="34" rx="4" class="b1"/><text x="500.0" y="43.5" class="t">서비스 복구 완료</text><text x="500.0" y="58.5" class="s">재해에서 여기까지 = 중단 시간</text><path d="M250 47 L390 47" class="ar"/><path d="M383.0 51.5 L390 47 L383.0 42.5" class="ar"/><text x="140" y="90" class="s">RPO</text><text x="500" y="90" class="s">RTO</text></svg>
+  <figcaption>RPO와 RTO</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>요구</th><th>후보 설계</th></tr>
+  <tr><td>RPO 5분, RTO 1시간</td><td>지역 복제, 장애 조치 그룹</td></tr>
+  <tr><td>RPO 하루, RTO 하루</td><td>지역 중복 백업</td></tr>
+  <tr><td>한 영역 장애에도 계속</td><td>영역 중복 구성</td></tr>
+</table></div>
+<h3 id="s7-3"><span class="n">7.3.</span>결정 기록<a class="edit" href="#s7-3">[편집]</a></h3>
+<p>아키텍처 결정 기록(ADR)은 구조에 영향을 주거나 되돌리기 어려운 결정을 문제 상황, 검토한 대안, 결정, 감수한 트레이드오프, 상태와 함께 적는다. 예를 들어 단일 지역에 영역 중복으로 가기로 하면 복제 비용이 두 배가 되고 지역 장애 때 RTO 4시간, RPO 1시간을 감수한다고 적어 둔다. 다시 볼 시점도 같이 적는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 78" class="dg" role="img" aria-label="문제, 대안, 결정, 감수, 다시 볼 때로 이어지는 결정 기록의 구성"><rect x="4.0" y="14" width="115.2" height="50" rx="4" class="b0"/><text x="61.6" y="35.5" class="t">문제</text><text x="61.6" y="50.5" class="s">배경과 요구</text><path d="M119.2 39.0 L133.2 39.0" class="ar"/><path d="M126.2 43.5 L133.2 39.0 L126.2 34.5" class="ar"/><rect x="133.2" y="14" width="115.2" height="50" rx="4" class="b0"/><text x="190.8" y="35.5" class="t">대안</text><text x="190.8" y="50.5" class="s">검토한 것</text><path d="M248.4 39.0 L262.4 39.0" class="ar"/><path d="M255.4 43.5 L262.4 39.0 L255.4 34.5" class="ar"/><rect x="262.4" y="14" width="115.2" height="50" rx="4" class="b1"/><text x="320.0" y="35.5" class="t">결정</text><text x="320.0" y="50.5" class="s">고른 것과 이유</text><path d="M377.6 39.0 L391.6 39.0" class="ar"/><path d="M384.6 43.5 L391.6 39.0 L384.6 34.5" class="ar"/><rect x="391.6" y="14" width="115.2" height="50" rx="4" class="b2"/><text x="449.2" y="35.5" class="t">감수</text><text x="449.2" y="50.5" class="s">트레이드오프</text><path d="M506.8 39.0 L520.8 39.0" class="ar"/><path d="M513.8 43.5 L520.8 39.0 L513.8 34.5" class="ar"/><rect x="520.8" y="14" width="115.2" height="50" rx="4" class="bx"/><text x="578.4" y="35.5" class="t">다시 볼 때</text><text x="578.4" y="50.5" class="s">상태</text></svg>
+  <figcaption>ADR의 구성</figcaption>
+</figure>
+<h3 id="s7-4"><span class="n">7.4.</span>사례로 보기<a class="edit" href="#s7-4">[편집]</a></h3>
+<p>세미나는 세 사례를 다섯 기둥으로 훑었다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>사례</th><th>질문</th><th>배운 점</th></tr>
+  <tr><td>OneStore 파이프라인</td><td>관리형으로 옮기면 무엇을 가져가나</td><td>원문 보존, 멱등 적재, UTC, 대사는 어디서든 설계 자산. Kafka는 Event Hubs, VM 디스크는 ADLS Gen2, VM의 Spark는 Databricks/Fabric으로 대응</td></tr>
+  <tr><td>쇼핑몰 주문 이력</td><td>숫자가 설계를 정한다</td><td>55억 건 x 1KB는 약 5.5TB로 Hyperscale의 128TB 안, 피크 100 TPS는 DB 하나로 충분. 전제를 의심하면 한 DB와 월 파티션이 낫다</td></tr>
+  <tr><td>MVP를 서비스로</td><td>무엇부터 바꾸나</td><td>데이터를 잃을 위험부터: DB, 비밀, 앱, 관측 순</td></tr>
+</table></div>
+<p>Hyperscale는 데이터베이스 크기가 최대 128TB까지 자동으로 늘어난다. 5년 보관 요구는 Blob의 수명 주기 정책으로 Cool, Archive 계층을 거쳐 5년 뒤 삭제하는 식으로 푼다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 102" class="dg" role="img" aria-label="요구의 숫자를 계산하고 서비스 한도와 비교해 설계를 정하는 순서"><rect x="8" y="12" width="190" height="56" rx="4" class="bx"/><text x="103.0" y="36.5" class="t">요구의 숫자</text><text x="103.0" y="51.5" class="s">건수, TPS, 보관 기간</text><rect x="225" y="12" width="190" height="56" rx="4" class="b1"/><text x="320.0" y="36.5" class="t">계산</text><text x="320.0" y="51.5" class="s">용량, 처리량</text><rect x="442" y="12" width="190" height="56" rx="4" class="b2"/><text x="537.0" y="36.5" class="t">한도와 비교</text><text x="537.0" y="51.5" class="s">한 DB로 충분한가</text><path d="M198 40 L225 40" class="ar"/><path d="M218.0 44.5 L225 40 L218.0 35.5" class="ar"/><path d="M415 40 L442 40" class="ar"/><path d="M435.0 44.5 L442 40 L435.0 35.5" class="ar"/><text x="320" y="90" class="s">전제를 의심하면 설계가 단순해질 수 있다</text></svg>
+  <figcaption>숫자로 정하는 설계</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 92" class="dg" role="img" aria-label="한 대짜리 앱을 DB, 비밀, 앱, 관측 순서로 서비스로 옮기는 단계"><rect x="8" y="14" width="130" height="40" rx="4" class="b0"/><text x="73.0" y="38.0" class="t">한 대짜리 앱</text><rect x="180" y="14" width="130" height="40" rx="4" class="b1"/><text x="245.0" y="30.5" class="t">1. DB</text><text x="245.0" y="45.5" class="s">관리형으로</text><rect x="352" y="14" width="130" height="40" rx="4" class="b1"/><text x="417.0" y="30.5" class="t">2. 비밀</text><text x="417.0" y="45.5" class="s">Key Vault</text><rect x="524" y="14" width="108" height="40" rx="4" class="b2"/><text x="578.0" y="38.0" class="t">3. 앱, 4. 관측</text><path d="M138 34 L180 34" class="ar"/><path d="M173.0 38.5 L180 34 L173.0 29.5" class="ar"/><path d="M310 34 L352 34" class="ar"/><path d="M345.0 38.5 L352 34 L345.0 29.5" class="ar"/><path d="M482 34 L524 34" class="ar"/><path d="M517.0 38.5 L524 34 L517.0 29.5" class="ar"/><text x="320" y="80" class="s">데이터를 잃을 위험이 큰 것부터 바꾼다</text></svg>
+  <figcaption>이전 순서</figcaption>
+</figure>
+<h3 id="s7-5"><span class="n">7.5.</span>비교와 습관<a class="edit" href="#s7-5">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>선택지</th><th>쓰는 때</th><th>대가</th></tr>
+  <tr><td>단일 DB + 파티션</td><td>데이터가 한 DB 한도 안</td><td>확장 한계 점검 필요</td></tr>
+  <tr><td>샤딩</td><td>한 DB를 넘는 쓰기와 크기</td><td>질의와 운영 복잡도</td></tr>
+  <tr><td>VM 직접 운영</td><td>작고 단순하며 통제가 필요</td><td>패치, 백업, 가용성을 직접</td></tr>
+  <tr><td>관리형</td><td>운영 부담을 줄이고 싶음</td><td>비용과 제약</td></tr>
+</table></div>
+<p>자격은 DP-300(Azure SQL 관리)과 AZ-305(설계)가 경로다. 습관으로는 Architecture Center를 주기적으로 읽고, 분기마다 WAF 점검과 Advisor 권고를 확인한다.</p>
+<h2 id="s8"><span class="n">8.</span>C#에서 쓰기<a class="edit" href="#s8">[편집]</a></h2>
+<div class="key"><b>핵심</b>SqlClient로 JSON과 그래프 질의를 보내고, FOR JSON 결과는 여러 행을 이어 붙여 읽는다. 비밀번호는 코드에 쓰지 않는다</div>
+<h3 id="s8-1"><span class="n">8.1.</span>JSON 읽고 쓰기<a class="edit" href="#s8-1">[편집]</a></h3>
+<p>JSON 열은 매개변수로 보내 SQL 주입을 막는다. 값은 JSON_VALUE로 꺼내 CAST하거나 OPENJSON WITH로 형식을 주어 읽는다. FOR JSON 결과는 길면 여러 행으로 쪼개져 오므로 이어 붙여야 한다. 응용 쪽 직렬화는 System.Text.Json을 쓴다.</p>
+<pre><code>using Microsoft.Data.SqlClient;
+using System.Text;
+
+var cs = Environment.GetEnvironmentVariable("SQL_CONN");   // 코드에 쓰지 않는다
+await using var con = new SqlConnection(cs);
+await con.OpenAsync();
+
+// 1) JSON 문서를 매개변수로 저장
+await using (var cmd = new SqlCommand(
+    "INSERT INTO Orders(order_id, doc) VALUES (@id, @doc)", con))
+{
+    cmd.Parameters.AddWithValue("@id", 1);
+    cmd.Parameters.AddWithValue("@doc", "{\"customer\":{\"name\":\"A\"},\"total\":4200}");
+    await cmd.ExecuteNonQueryAsync();
+}
+
+// 2) FOR JSON 결과: 여러 행으로 나뉘므로 이어 붙인다
+var sb = new StringBuilder();
+await using (var cmd = new SqlCommand(
+    "SELECT order_id AS id, status FROM Orders FOR JSON PATH", con))
+await using (var rd = await cmd.ExecuteReaderAsync())
+    while (await rd.ReadAsync()) sb.Append(rd.GetString(0));
+string json = sb.ToString();</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 78" class="dg" role="img" aria-label="C# 객체를 직렬화해 매개변수로 보내 JSON 열에 저장하는 흐름"><rect x="20.0" y="14" width="173.3" height="50" rx="4" class="b0"/><text x="106.7" y="35.5" class="t">C# 객체</text><text x="106.7" y="50.5" class="s">System.Text.Json</text><path d="M193.3 39.0 L233.3 39.0" class="ar"/><path d="M226.3 43.5 L233.3 39.0 L226.3 34.5" class="ar"/><rect x="233.3" y="14" width="173.3" height="50" rx="4" class="b1"/><text x="320.0" y="35.5" class="t">SqlCommand</text><text x="320.0" y="50.5" class="s">매개변수</text><path d="M406.7 39.0 L446.7 39.0" class="ar"/><path d="M439.7 43.5 L446.7 39.0 L439.7 34.5" class="ar"/><rect x="446.7" y="14" width="173.3" height="50" rx="4" class="b2"/><text x="533.4" y="35.5" class="t">JSON 열</text><text x="533.4" y="50.5" class="s">ISJSON 제약</text></svg>
+  <figcaption>JSON 저장 경로</figcaption>
+</figure>
+<h3 id="s8-2"><span class="n">8.2.</span>그래프와 파이프라인 결과<a class="edit" href="#s8-2">[편집]</a></h3>
+<p>SQL Graph 질의는 MATCH가 들어간 일반 T-SQL이라 SqlCommand로 보내면 된다. 파이프라인 Gold 프로시저는 CommandType.StoredProcedure로 실행하고 결과의 INSERT, UPDATE 건수를 읽어 로그에 남긴다. 연결 문자열의 비밀번호는 환경 변수나 Key Vault에서 읽는다.</p>
+<pre><code>await using var cmd = new SqlCommand(
+    @"SELECT c.Name, COUNT(DISTINCT b.PersonId) AS common
+      FROM Person a, follows f1, Person b, follows f2, Person c
+      WHERE MATCH(a-(f1)-&gt;b-(f2)-&gt;c) AND a.PersonId = @me AND c.PersonId &lt;&gt; a.PersonId
+      GROUP BY c.PersonId, c.Name ORDER BY common DESC", con);
+cmd.Parameters.AddWithValue("@me", 1);
+
+await using var merge = new SqlCommand("gold.usp_merge_gold", con)
+{ CommandType = System.Data.CommandType.StoredProcedure };
+await using var rd2 = await merge.ExecuteReaderAsync();    // tbl, inserted, updated</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 78" class="dg" role="img" aria-label="C# 서비스가 SqlClient로 MATCH 질의와 Gold 프로시저를 Azure SQL에 보내는 구성"><rect x="20.0" y="14" width="173.3" height="50" rx="4" class="b0"/><text x="106.7" y="35.5" class="t">C# 서비스</text><text x="106.7" y="50.5" class="s">SqlClient</text><path d="M193.3 39.0 L233.3 39.0" class="ar"/><path d="M226.3 43.5 L233.3 39.0 L226.3 34.5" class="ar"/><rect x="233.3" y="14" width="173.3" height="50" rx="4" class="b1"/><text x="320.0" y="35.5" class="t">T-SQL</text><text x="320.0" y="50.5" class="s">MATCH, 프로시저</text><path d="M406.7 39.0 L446.7 39.0" class="ar"/><path d="M439.7 43.5 L446.7 39.0 L439.7 34.5" class="ar"/><rect x="446.7" y="14" width="173.3" height="50" rx="4" class="b2"/><text x="533.4" y="35.5" class="t">Azure SQL</text><text x="533.4" y="50.5" class="s">그래프, Gold</text></svg>
+  <figcaption>C#에서 호출하는 길</figcaption>
+</figure>
+<h2 id="s9"><span class="n">9.</span>공식 문서로 다시 확인한 것<a class="edit" href="#s9">[편집]</a></h2>
+<p>공부하다 설명이 달랐거나 버전에 따라 바뀔 수 있는 곳이다. 기준은 Microsoft Learn(2026-11-10 기준)이고 버전과 에디션에 따라 달라질 수 있다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>항목</th><th>확인한 내용</th><th>메모</th></tr>
+  <tr><td>json 형식 사용 범위</td><td>SQL Server 2025, Azure SQL Database, Azure SQL Managed Instance, Fabric의 SQL 데이터베이스. 모든 호환성 수준에서 사용</td><td>수업 설명은 시점으로 적었고 공식 문서는 제품 범위로 안내</td></tr>
+  <tr><td>JSON 함수 호환성 수준</td><td>OPENJSON은 호환성 수준 130 이상에서만 동작하고 다른 JSON 함수는 모든 수준에서 사용</td><td>일치</td></tr>
+  <tr><td>JSON_VALUE 반환</td><td>nvarchar(4000) 문자열, 경로가 없으면 lax에서 NULL, strict에서 오류</td><td>숫자 계산 전 CAST가 필요하다는 점과 일치</td></tr>
+  <tr><td>ISJSON 형식 인자</td><td>VALUE, ARRAY, OBJECT, SCALAR는 SQL Server 2022부터</td><td>수업 CHECK 예제는 2022 이후 문법</td></tr>
+  <tr><td>FOR JSON 결과</td><td>큰 결과는 여러 행으로 나뉘어 클라이언트가 이어 붙여야 함. NULL은 기본 제외</td><td>수업 자료는 행당 2GB 한도라고 적었으나 공식 문서에서 이 수치를 확인하지 못해 싣지 않음</td></tr>
+  <tr><td>JSON_MODIFY</td><td>lax에서 새 값이 NULL이면 키 삭제, strict에서는 null로 설정. append로 배열에 추가</td><td>일치</td></tr>
+  <tr><td>JSON 인덱스</td><td>CREATE JSON INDEX는 SQL Server 2025와 Azure SQL에서 사용, 클러스터형 기본 키 필요, 경로가 겹치면 안 됨, ONLINE = OFF</td><td>계산 열 + 일반 인덱스는 모든 버전</td></tr>
+  <tr><td>JSON_ARRAYAGG, JSON_CONTAINS</td><td>SQL Server 2025와 Azure SQL에서 사용</td><td>수업의 버전 설명과 같은 방향</td></tr>
+  <tr><td>MATCH 방향</td><td>구문은 <code>-(edge)-&gt;</code>와 <code>&lt;-(edge)-</code>만. 방향 없는 패턴은 없음. SQL Server 2017 이후</td><td>수업 자료 한 곳은 방향 없는 패턴이 2019부터 된다고 설명</td></tr>
+  <tr><td>의사 열 비교</td><td><code>$node_id</code>, <code>$from_id</code>, <code>$to_id</code>를 술어에서 직접 비교하는 것은 비효율적이므로 MATCH를 쓰라고 안내. JSON 모양은 구현 세부사항</td><td>수업 하이브리드 예제의 ON 절 직접 비교는 학습용으로만</td></tr>
+  <tr><td>엣지 제약</td><td>SQL Server 2019 이후. 절은 OR, 제약 여럿은 AND. 인덱스는 자동 생성되지 않으므로 ($from_id, $to_id) 인덱스를 직접 만듦</td><td>일치</td></tr>
+  <tr><td>SHORTEST_PATH</td><td>SQL Server 2019 이후. 가중치 없는 최단 경로 하나만 반환, 모든 경로 열거 불가. AND와 LAST_NODE로 패턴 이어 붙이기 지원</td><td>수업 자료 한 곳은 패턴당 한 번만, 호환성 수준 140 필요라고 적음. 공식 문서에서 이 조건을 확인하지 못함</td></tr>
+  <tr><td>WAF 기둥</td><td>신뢰성, 보안, 비용 최적화, 운영 우수성, 성능 효율성 다섯 개</td><td>일치</td></tr>
+  <tr><td>CAF와 WAF</td><td>CAF는 도입 단계(전략, 계획, 준비, 도입, 운영)를 안내하고 WAF는 워크로드 설계를 다룸</td><td>일치</td></tr>
+  <tr><td>RPO와 RTO</td><td>RPO는 허용 데이터 손실 기간, RTO는 허용 중단 시간</td><td>일치</td></tr>
+  <tr><td>Hyperscale 크기</td><td>데이터베이스 최대 128TB, 풀 100TB</td><td>세미나 사례의 5.5TB는 128TB 안</td></tr>
+  <tr><td>서버리스 자동 일시 중지</td><td>범용 계층 최소 15분, 기본 60분, -1은 비활성</td><td>실습 설정 1시간은 범위 안</td></tr>
+  <tr><td>Event Hubs의 Kafka</td><td>Kafka 프로토콜 엔드포인트를 제공하고 Kafka 1.0 이후를 지원, 대개 클라이언트 설정만 변경</td><td>관리형 대응으로 설명한 내용과 일치</td></tr>
+  <tr><td>MERGE</td><td>문장 끝 세미콜론 필수(오류 10713), NOT MATCHED BY SOURCE 절 지원</td><td>파이프라인이 이 절을 쓰지 않은 이유는 설계 판단</td></tr>
+  <tr><td>AT TIME ZONE (T-SQL)</td><td>오프셋 없는 값은 대상 시간대의 값이라고 가정</td><td>파이프라인의 PostgreSQL 구문과 의미가 다를 수 있음</td></tr>
+</table></div>
+<div class="note">Kafka, Spark, PostgreSQL, Neo4j, GDS는 Microsoft Learn에 문서가 없다. 이 영역의 설명은 수업에서 정리한 내용 그대로 두었고 직접 실행해 다시 확인한 것은 아니다. 실습 결과 수치와 요금, 지역별 지원 현황도 싣지 않았다</div>
+<h2 id="s10"><span class="n">10.</span>복습<a class="edit" href="#s10">[편집]</a></h2>
+<h3 id="s10-1"><span class="n">10.1.</span>기억할 것<a class="edit" href="#s10-1">[편집]</a></h3>
+<ul><li><b>핵심 값은 열에, 모양이 제각각인 값은 JSON에.</b> 자주 찾는 경로는 계산 열이나 JSON 인덱스.</li><li><b>JSON_VALUE는 스칼라, JSON_QUERY는 객체와 배열.</b> 계산 전에 CAST, 배열은 OPENJSON.</li><li><b>빈 배열 행을 남기려면 OUTER APPLY.</b></li><li><b>SQL Graph는 AS NODE, AS EDGE, MATCH.</b> 엣지에는 PK를 두지 않고 ($from_id, $to_id) 인덱스를 둔다.</li><li><b>MATCH는 WHERE 안, 방향 있는 화살표만.</b> 없는 관계는 NOT EXISTS.</li><li><b>SHORTEST_PATH는 엣지 수 기준.</b> 가중치와 알고리즘은 전용 엔진.</li><li><b>Neo4j는 레이블과 관계 타입의 패턴.</b> 적재는 MERGE로 멱등하게.</li><li><b>GDS는 투영 위에서 실행.</b> 투영을 바꾸면 결과가 바뀌고 쓴 뒤에는 drop.</li><li><b>Bronze는 원문 추가만, Silver는 스키마가 품질 강제, Gold는 재계산 덮어쓰기.</b></li><li><b>모든 단계가 멱등이어야 하고 숫자는 대사로 맞춘다.</b></li><li><b>저장은 UTC, 집계는 KST.</b> 변환은 한 곳에서.</li><li><b>변환은 계획만, 액션이 Job을 만든다.</b> 셔플이 Stage를 나눈다.</li><li><b>WAF 다섯 기둥에 질문하고, 상충은 ADR로 남긴다.</b></li><li><b>비밀번호와 IP는 문서와 코드에 쓰지 않는다.</b></li></ul>
+<h3 id="s10-2"><span class="n">10.2.</span>복습 문제<a class="edit" href="#s10-2">[편집]</a></h3>
+<p>질문을 누르면 답이 펼쳐진다.</p>
+<details class="fold qa"><summary>Q1. JSON으로 두면 좋은 값과 열로 빼야 할 값을 어떻게 나눌까?</summary><div>조인 키, 상태, 금액처럼 조건과 집계와 무결성에 쓰는 값은 열이고, 상품마다 달라지는 옵션이나 원본 API 응답, 설정값처럼 모양이 제각각이고 가끔 읽는 값은 JSON이다.</div></details>
+<details class="fold qa"><summary>Q2. JSON_VALUE와 JSON_QUERY를 거꾸로 쓰면 어떻게 될까?</summary><div>스칼라에 JSON_QUERY를, 객체나 배열에 JSON_VALUE를 쓰면 lax 모드에서 NULL이 나온다. JSON_VALUE는 문자열을 돌려주므로 숫자 계산 전에 CAST도 해야 한다.</div></details>
+<details class="fold qa"><summary>Q3. 주문마다 품목 배열을 펼치는데 품목이 없는 주문도 남기려면?</summary><div>CROSS APPLY 대신 OUTER APPLY로 OPENJSON을 붙인다. 품목 열이 NULL인 행으로 주문이 남는다.</div></details>
+<details class="fold qa"><summary>Q4. JSON 안의 값으로 자주 검색할 때 쓸 수 있는 방법은?</summary><div>모든 버전에서는 JSON_VALUE로 계산 열을 만들어 일반 인덱스를 건다. SQL Server 2025와 Azure SQL에서는 CREATE JSON INDEX로 지정한 경로 아래 모든 키와 값을 인덱싱한다. 클러스터형 기본 키가 필요하고 경로가 겹치면 안 된다.</div></details>
+<details class="fold qa"><summary>Q5. 그래프 엣지 테이블에 PRIMARY KEY를 두지 않는 이유는?</summary><div>같은 두 노드 사이에 시점이 다른 엣지가 여러 개 있을 수 있어서다. 유일해야 하는 관계라면 ($from_id, $to_id) UNIQUE 인덱스로 명시한다.</div></details>
+<details class="fold qa"><summary>Q6. MATCH 안에 Name = ... 같은 비교를 쓸 수 없는 이유와 대안은?</summary><div>MATCH 안에는 그래프 패턴과 AND만 쓸 수 있다. 비교 조건은 MATCH 밖의 WHERE에서 AND로 붙인다.</div></details>
+<details class="fold qa"><summary>Q7. "아직 팔로우하지 않은 사람"을 추천하려면?</summary><div>2단계 패턴으로 후보를 모은 뒤 NOT EXISTS 서브쿼리로 이미 이어진 사람을 뺀다. 같은 사람이 여러 경로로 오면 COUNT(DISTINCT)로 공통 친구 수를 센다.</div></details>
+<details class="fold qa"><summary>Q8. SHORTEST_PATH가 못 하는 것은?</summary><div>엣지 가중치를 쓰는 최단 경로, 모든 경로 열거는 못 한다. 길이가 같은 경로가 여럿이면 하나만 돌려준다. 가중 경로나 PageRank는 전용 그래프 엔진으로 간다.</div></details>
+<details class="fold qa"><summary>Q9. 엣지 제약을 만들면 인덱스도 같이 생길까?</summary><div>아니다. 제약은 허용하는 노드 쌍만 정하고 ($from_id, $to_id) 인덱스는 직접 만들어야 한다.</div></details>
+<details class="fold qa"><summary>Q10. Neo4j 적재에서 CREATE 대신 MERGE를 쓰는 이유는?</summary><div>MERGE는 있으면 재사용하고 없으면 만들어서 스크립트를 다시 실행해도 건수가 늘지 않는다. CREATE는 실행할 때마다 노드가 또 생긴다.</div></details>
+<details class="fold qa"><summary>Q11. GDS에서 같은 알고리즘의 결과가 투영에 따라 달라지는 이유는?</summary><div>알고리즘은 원본이 아니라 메모리에 올린 투영 위에서 돌기 때문이다. 전체 계좌를 투영하면 대부분 한 덩어리로 묶이고 위험 기기와 IP만 투영하면 의미 있는 무리로 나뉜다.</div></details>
+<details class="fold qa"><summary>Q12. Bronze를 지우고 다시 만들 수 있게 하는 설계 원칙은?</summary><div>Bronze는 받은 원문을 고치지 않고 추가만 한다. Kafka 좌표를 함께 두면 어느 레코드가 어디서 왔는지 추적되고 Silver를 원문에서 다시 만들 수 있다.</div></details>
+<details class="fold qa"><summary>Q13. 같은 배치를 두 번 보내도 Silver와 Gold 숫자가 안 변하는 이유는?</summary><div>Spark의 event_id 중복 제거, 기본 키와 ON CONFLICT DO NOTHING, 값이 다를 때만 UPDATE하는 MERGE가 겹겹이 막는다. 다만 거부 테이블 키가 Kafka 좌표라서 거부 건수는 부풀 수 있다.</div></details>
+<details class="fold qa"><summary>Q14. Gold를 증분 누적 대신 최근 N일 재계산으로 하는 이유와 범위 정하는 법은?</summary><div>지연 도착과 취소가 이미 쌓인 날짜를 바꾸기 때문이다. 범위가 짧으면 오류 없이 틀린 숫자가 남아 대사로만 발견되므로, 데이터가 얼마나 늦게까지 바뀌는지를 보고 넉넉하게 잡는다. 평소 짧게 하고 주기적으로 길게 한 번 더 돌리는 방식도 쓴다.</div></details>
+<details class="fold qa"><summary>Q15. MERGE에 NOT MATCHED BY SOURCE DELETE를 넣지 않은 이유는?</summary><div>staging에는 재계산 범위의 최근 며칠만 있어서 이 절을 넣으면 범위 밖의 과거 Gold 행이 모두 삭제된다.</div></details>
+<details class="fold qa"><summary>Q16. UTC로 저장한 시각을 날짜로 묶을 때 주의할 점은?</summary><div>UTC 날짜로 묶으면 KST 자정 근처 주문의 날짜가 어긋나 주문이 없던 날이 생긴다. 시간대 없는 값을 그냥 캐스팅하면 세션 시간대로 해석되어 9시간이 틀리므로 UTC임을 명시해 변환하고 집계 시점에 KST로 바꾼다.</div></details>
+<details class="fold qa"><summary>Q17. 변환과 액션의 차이는 무엇이고 Job은 언제 생길까?</summary><div>변환(select, filter, groupBy)은 실행 계획만 쌓고, 액션(show, count, write)이 호출될 때 Job이 생겨 계획 전체가 실행된다. 열 이름 오류는 변환을 정의할 때 잡힌다.</div></details>
+<details class="fold qa"><summary>Q18. CSV를 inferSchema로 읽는 것이 운영에 위험한 이유는?</summary><div>지금 들어 있는 값만 보고 타입을 추측하고 파일 전체를 한 번 더 읽는다. 값이 커지면 같은 코드가 다른 타입을 골라 날짜마다 결과 타입이 바뀔 수 있다. 운영은 스키마를 코드에 적는다.</div></details>
+<details class="fold qa"><summary>Q19. RPO 5분, RTO 1시간 요구에 어떤 설계가 맞을까?</summary><div>잃어도 되는 데이터가 5분이고 1시간 안에 복구해야 하므로 지역 복제나 장애 조치 그룹 같은 구성이 후보다. RPO가 하루 수준이면 지역 중복 백업으로 충분할 수 있다. 복구는 연습해야 믿을 수 있다.</div></details>
+<details class="fold qa"><summary>Q20. ADR에는 무엇을 적을까?</summary><div>문제 상황, 검토한 대안, 결정, 감수한 트레이드오프, 상태를 적는다. 단일 지역과 영역 중복을 고르면 복제 비용과 지역 장애 때의 RTO, RPO를 감수한다고 남기고 다시 볼 시점도 적는다.</div></details>
+<h2 id="s11"><span class="n">11.</span>용어 정리<a class="edit" href="#s11">[편집]</a></h2>
+<div class="tbl"><table class="wiki">
+  <tr><th>용어</th><th>뜻</th></tr>
+  <tr><td>경로식</td><td>JSON 안의 위치를 가리키는 표기(<code>$.a[0]</code>)</td></tr>
+  <tr><td>lax, strict</td><td>없는 경로를 NULL로 넘길지 오류로 낼지의 모드</td></tr>
+  <tr><td>json 형식</td><td>문서를 이진 형식으로 저장하는 데이터 형식</td></tr>
+  <tr><td>OPENJSON</td><td>JSON 배열을 행으로 펼치는 함수</td></tr>
+  <tr><td>JSON 인덱스</td><td>경로 아래 키와 값을 인덱싱하는 CREATE JSON INDEX</td></tr>
+  <tr><td>노드 테이블</td><td>AS NODE로 만든 개체 테이블</td></tr>
+  <tr><td>엣지 테이블</td><td>AS EDGE로 만든 방향 있는 관계 테이블</td></tr>
+  <tr><td>$node_id, $from_id, $to_id</td><td>노드와 엣지의 시스템 열</td></tr>
+  <tr><td>MATCH</td><td>WHERE 안에서 그래프 패턴을 쓰는 구문</td></tr>
+  <tr><td>엣지 제약</td><td>엣지가 이을 수 있는 노드 쌍을 정하는 CONNECTION 제약</td></tr>
+  <tr><td>SHORTEST_PATH</td><td>엣지 수가 가장 적은 경로를 찾는 가변 길이 패턴</td></tr>
+  <tr><td>속성 그래프</td><td>노드와 관계에 속성이 붙는 그래프 모델</td></tr>
+  <tr><td>Cypher</td><td>Neo4j의 그래프 질의 언어</td></tr>
+  <tr><td>GDS</td><td>Neo4j Graph Data Science 라이브러리</td></tr>
+  <tr><td>투영 그래프</td><td>알고리즘을 위해 메모리에 올린 그래프 사본</td></tr>
+  <tr><td>PageRank</td><td>연결 구조로 노드의 중요도를 매기는 알고리즘</td></tr>
+  <tr><td>WCC</td><td>약하게 연결된 성분, 서로 이어진 무리</td></tr>
+  <tr><td>메달리온</td><td>Bronze, Silver, Gold로 나누는 데이터 층 구조</td></tr>
+  <tr><td>Kafka 토픽, 파티션, 오프셋</td><td>이벤트 로그의 이름, 병렬 단위, 순번</td></tr>
+  <tr><td>KRaft</td><td>ZooKeeper 없이 Kafka가 스스로 메타데이터를 관리하는 방식</td></tr>
+  <tr><td>체크포인트</td><td>스트리밍 작업이 읽은 위치를 기록한 것</td></tr>
+  <tr><td>availableNow</td><td>쌓인 만큼 처리하고 종료하는 Spark 트리거</td></tr>
+  <tr><td>멱등성</td><td>여러 번 실행해도 결과가 같은 성질</td></tr>
+  <tr><td>대사</td><td>레이어 사이의 건수와 금액을 맞춰 보는 일</td></tr>
+  <tr><td>upsert</td><td>있으면 갱신하고 없으면 삽입</td></tr>
+  <tr><td>지연 도착</td><td>이미 지난 날짜의 이벤트가 뒤늦게 들어옴</td></tr>
+  <tr><td>지연 실행</td><td>변환은 계획만 쌓고 액션에서 실행하는 방식</td></tr>
+  <tr><td>셔플</td><td>같은 키의 행을 모으려고 파티션 사이에 데이터를 옮기는 일</td></tr>
+  <tr><td>AQE</td><td>실행 중 통계를 보고 계획을 고치는 적응형 쿼리 실행</td></tr>
+  <tr><td>파티션 프루닝</td><td>조건에 맞는 폴더만 읽는 최적화</td></tr>
+  <tr><td>CAF, WAF</td><td>도입 여정 안내 / 워크로드 설계 점검 프레임워크</td></tr>
+  <tr><td>RPO, RTO</td><td>허용 데이터 손실 기간 / 허용 중단 시간</td></tr>
+  <tr><td>ADR</td><td>아키텍처 결정 기록</td></tr>
+</table></div>
+
+<div class="navbox" id="nav">
+  <div class="t">Microsoft Data School 학습 기록 둘러보기</div>
+  <div class="r"><b>기초</b><div><a href="../cloud-basics/index.html">클라우드 기초</a> | <a href="../python-data-analysis/index.html">Python 데이터 분석</a> | <a href="../power-bi/index.html">Power BI</a> | <a href="../power-platform/index.html">Power Platform</a> | <a href="../sql-postgresql/index.html">SQL과 PostgreSQL</a> | <a href="../wordpress-stable-diffusion/index.html">WordPress와 Stable Diffusion</a></div></div>
+  <div class="r"><b>프로그래밍</b><div><a href="../csharp/index.html">C#</a></div></div>
+  <div class="r"><b>데이터베이스</b><div><a href="../azure-sql-database/index.html">Azure SQL Database</a> | <a href="../sql-server-vm/index.html">SQL Server on VM</a> | <span class="cur">JSON과 그래프 DB</span></div></div>
+  <div class="r"><b>파이프라인과 ML</b><div><a href="../azure-ml-designer/index.html">Azure ML 디자이너</a> | <a href="../realtime-pipeline/index.html">실시간 데이터 파이프라인</a> | <a href="../azure-data-factory/index.html">Azure Data Factory</a></div></div>
+  <div class="r"><b>AI</b><div><a href="../azure-openai-rag/index.html">Azure OpenAI와 RAG</a> | <a href="../azure-ai-services/index.html">Azure AI 서비스</a></div></div>
+  <div class="r"><b>레이크하우스</b><div><a href="../azure-databricks/index.html">Azure Databricks</a> | <a href="../microsoft-fabric/index.html">Microsoft Fabric</a></div></div>
+  <div class="r"><b>보안</b><div><a href="../cloud-security/index.html">클라우드 보안</a></div></div>
+</div>
+
+</div>
+</body>
+</html>

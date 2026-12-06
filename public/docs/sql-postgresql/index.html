@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL과 PostgreSQL</title>
+<style>
+/* 나무위키 문서 레이아웃: 상단 틀 → 목차 + 우측 인포박스 → 번호 매긴 문단 → 둘러보기 틀 */
+:root{
+  --bg:#ffffff; --side:#f3f3f3; --fg:#212529; --muted:#6c757d; --line:#cccccc; --line-soft:#e5e5e5;
+  --link:#336791; --frame:#336791; --frame-fg:#ffffff; --frame-soft:#eff3f6;
+  --brick:#b5452e; --mortar:#e4dcd4; --quote-bar:#336791; --code-bg:#f5f5f5;
+  --todo-bg:#fff4c2; --danger:#b3261e; --todo-fg:#6b5300; --ok:#2e7d32;
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1f2023; --side:#17181a; --fg:#dddddd; --muted:#9aa0a6; --line:#44474c; --line-soft:#35373b;
+  --link:#648bab; --frame:#295274; --frame-fg:#ffffff; --frame-soft:#222b35;
+  --brick:#c25a42; --mortar:#3a3532; --quote-bar:#648bab; --code-bg:#2a2b2e;
+  --todo-bg:#4a3f12; --todo-fg:#ffe48a; --ok:#7cc47f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1f2023; --side:#17181a; --fg:#dddddd; --muted:#9aa0a6; --line:#44474c; --line-soft:#35373b;
+  --link:#648bab; --frame:#295274; --frame-fg:#ffffff; --frame-soft:#222b35;
+  --brick:#c25a42; --mortar:#3a3532; --quote-bar:#648bab; --code-bg:#2a2b2e;
+  --todo-bg:#4a3f12; --todo-fg:#ffe48a; --ok:#7cc47f; color-scheme:dark}
+
+body{background:var(--side);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.75}
+.wrap{max-width:1040px;margin:0 auto;background:var(--bg);border-inline:1px solid var(--line);padding-block:20px 48px;padding-inline:24px;min-height:100vh}
+@media (max-width:640px){.wrap{padding-inline:16px;border-inline:0}}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:3px}
+
+/* 문서 제목줄 */
+.doc-head{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px}
+.doc-head h1{margin:0;font-size:1.9rem;font-weight:700;letter-spacing:-.01em}
+.doc-head .meta{color:var(--muted);font-size:.8rem}
+
+/* 상단 틀 */
+.top-frame{max-width:700px;margin:0 auto 24px;background:var(--frame);color:var(--frame-fg);border-radius:6px;padding:14px 20px 12px;text-align:center}
+.top-frame .row{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
+.top-frame .mark{width:64px;height:40px;flex:none}
+.top-frame .names{border-left:1px solid rgba(255,255,255,.7);padding-left:16px;text-align:left}
+.top-frame .names b{display:block;font-size:1.1rem}
+.top-frame .names small{font-weight:700;font-size:.85rem}
+.top-frame hr{border:0;border-top:1px solid rgba(255,255,255,.7);margin:12px 16px 8px}
+.top-frame nav{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;font-size:.85rem;font-weight:700}
+.top-frame nav a{color:var(--frame-fg)}
+
+/* 목차 + 인포박스 */
+.lead{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap-reverse;margin-bottom:8px}
+.toc{border:1px solid var(--line);padding:10px 16px 12px;min-width:220px;font-size:.92rem;flex:0 1 260px}
+.toc summary{font-size:1.05rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.toc summary::-webkit-details-marker{display:none}
+.toc summary::after{content:"⌄";color:var(--muted)}
+.toc ol{list-style:none;margin:8px 0 0;padding:0}
+.toc ol ol{padding-left:22px;margin:0}
+.toc li{line-height:1.7}
+.toc .n{color:var(--link);margin-right:4px}
+.toc a{color:var(--fg)}
+
+.infobox{flex:0 1 460px;min-width:0;border:2px solid var(--frame);font-size:.88rem;width:100%;max-width:460px;margin-left:auto}
+.infobox .ib-title{background:var(--frame);color:var(--frame-fg);text-align:center;padding:8px 6px}
+.infobox .ib-title b{font-size:1.15rem;display:block}
+.infobox .ib-title small{font-weight:700}
+.infobox .pic{border-bottom:1px solid var(--line);background:var(--mortar)}
+.infobox .pic svg{display:block;width:100%;height:auto}
+.infobox .cap{font-size:.75rem;color:var(--muted);text-align:center;padding:4px;background:var(--bg);border-bottom:1px solid var(--line)}
+.infobox table{width:100%;border-collapse:collapse}
+.infobox th{background:var(--frame);color:var(--frame-fg);width:96px;font-weight:700;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.6);text-align:center}
+.infobox td{padding:7px 10px;border-bottom:1px solid var(--line-soft);word-break:keep-all}
+.infobox tr:last-child th,.infobox tr:last-child td{border-bottom:0}
+
+/* 문단 */
+h2{font-size:1.6rem;font-weight:700;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+h3{font-size:1.25rem;font-weight:700;margin:24px 0 8px;display:flex;gap:8px;align-items:baseline}
+h2 .n,h3 .n{color:var(--link)}
+h2 .edit,h3 .edit{margin-left:auto;font-size:.75rem;font-weight:700;color:var(--link)}
+p{margin:0 0 12px;max-width:72ch}
+ul{margin:0 0 12px;padding-left:22px} li{margin:2px 0}
+
+.quote{display:inline-block;max-width:520px;border:2px solid var(--quote-bar);border-left:20px solid var(--quote-bar);padding:14px 18px 8px;font-size:.88rem;margin:4px 0 16px}
+.quote p{margin-bottom:10px}
+.quote .by{border-top:1px solid var(--line);padding-top:6px;font-style:italic;font-size:.8rem;color:var(--muted)}
+
+.tbl{overflow-x:auto;margin:6px 0 16px}
+table.wiki{border-collapse:collapse;font-size:.88rem;min-width:520px}
+table.wiki th{background:var(--frame);color:var(--frame-fg);padding:6px 10px;border:1px solid var(--line);font-weight:700;white-space:nowrap}
+table.wiki td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+table.wiki td:first-child{font-weight:500;white-space:nowrap}
+
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px;font-size:.85rem}
+.flow span{border:1px solid var(--line);padding:3px 10px;border-radius:3px;background:var(--frame-soft)}
+.flow i{color:var(--muted);font-style:normal}
+
+.todo{background:var(--todo-bg);color:var(--todo-fg);padding:0 5px;border-radius:2px;font-size:.88em;font-weight:500}
+sup a{font-size:.75em}
+.fold{border:1px solid var(--line);margin:8px 0 14px}
+.fold summary{background:var(--frame-soft);padding:6px 12px;cursor:pointer;font-weight:500;font-size:.9rem}
+.fold > div{padding:10px 14px}
+pre{font-family:var(--mono);font-size:.8rem;background:var(--code-bg);padding:10px 12px;overflow-x:auto;margin:6px 0 10px;line-height:1.55}
+
+.footnotes{border-top:1px solid var(--line);margin-top:30px;padding-top:10px;font-size:.8rem;color:var(--muted)}
+.footnotes ol{padding-left:22px}
+.navbox{margin-top:24px;border:2px solid var(--frame);font-size:.86rem}
+.navbox .t{background:var(--frame);color:var(--frame-fg);text-align:center;font-weight:700;padding:6px}
+.navbox .r{display:grid;grid-template-columns:110px 1fr;border-top:1px solid var(--line-soft)}
+.navbox .r b{background:var(--frame-soft);padding:6px 10px;text-align:center}
+.navbox .r div{padding:6px 10px;min-width:0}
+.navbox .cur{font-weight:700;color:var(--fg)}
+@media (max-width:520px){.navbox .r{grid-template-columns:1fr}.lead{flex-direction:column-reverse;align-items:stretch}.toc{flex-basis:auto}}
+
+figure.wfig{margin:8px 0 18px;border:1px solid var(--line);display:inline-block;max-width:100%;background:var(--bg)}
+figure.wfig img{display:block;max-width:100%;height:auto;background:#fff}
+figure.wfig figcaption{font-size:.78rem;color:var(--muted);padding:5px 10px;border-top:1px solid var(--line-soft);text-align:center}
+.src{font-size:.75rem;color:var(--muted)}
+.note{border-left:4px solid var(--frame);background:var(--frame-soft);padding:8px 12px;margin:6px 0 14px;font-size:.88rem;max-width:72ch}
+.infobox .pic img{display:block;width:100%;height:auto}
+.infobox .pic{position:relative}
+.infobox .pic .layers{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;font-weight:500}
+.infobox .pic .layers span{background:rgba(0,0,0,.55);color:#fff;padding:2px 8px}
+
+.shots{border:1px dashed var(--frame);background:var(--frame-soft);margin:6px 0 20px;padding:10px 12px 12px;max-width:100%}
+.shots-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+.shots-head b{font-size:.85rem;color:var(--fg)}
+.shots-head .hint{font-size:.78rem;color:var(--muted);flex:1 1 220px;min-width:0}
+.shots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.shot{margin:0;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;cursor:zoom-in;background:var(--code-bg)}
+.shot .cap-in{border:0;border-top:1px solid var(--line-soft);background:var(--bg);color:var(--fg);font:inherit;font-size:.8rem;padding:6px 8px;width:100%}
+.shot .cap-in:focus{outline:2px solid var(--link);outline-offset:-2px}
+.shot figcaption{font-size:.8rem;color:var(--muted);padding:6px 8px;border-top:1px solid var(--line-soft);text-align:center}
+.shot .row{display:flex;justify-content:flex-end;padding:0 6px 6px}
+.btn{font:inherit;font-size:.8rem;border:1px solid var(--frame);background:var(--bg);color:var(--fg);padding:4px 10px;border-radius:3px;cursor:pointer}
+.btn:hover{background:var(--frame);color:var(--frame-fg)}
+.btn.primary{background:var(--frame);color:var(--frame-fg)}
+.btn.danger{border-color:#c0392b;color:#c0392b}
+.btn.ghost{border-color:transparent;color:var(--muted);padding:2px 6px}
+.shots-empty{font-size:.82rem;color:var(--muted);text-align:center;padding:18px 8px;border:1px dashed var(--line)}
+.shots.drag{outline:2px solid var(--link);outline-offset:2px}
+.shots-status{font-size:.78rem;color:var(--muted);margin-top:6px}
+.shots-status.err{color:#c0392b}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:24px 16px;z-index:50}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+.lb-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:16px;font:inherit;background:#fff;color:#111;border:0;padding:6px 12px;border-radius:3px;cursor:pointer}
+.lightbox[hidden]{display:none}
+figure.wfig img{max-height:540px;width:auto}
+.figrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.figrow figure.wfig{margin:8px 0 18px}
+
+.wrap h4{font-size:1rem;margin:18px 0 6px;font-weight:700}
+figure.wfig img{max-height:540px;width:auto}
+.figrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.figrow figure.wfig{margin:8px 0 18px}
+.banner{border:1px solid var(--line);border-left:4px solid var(--todo-fg);background:var(--todo-bg);color:var(--fg);padding:8px 12px;margin:0 0 16px;font-size:.9rem}
+.privtag{color:var(--danger)}
+figure.dgfig{display:block;max-width:680px;padding:10px}
+figure.dgfig svg{display:block;width:100%;height:auto}
+.dgpic{padding:10px;background:var(--bg)!important}
+.lead{align-items:flex-end}
+@media (max-width:820px){.lead{align-items:stretch}}
+svg.dg text.l{text-anchor:start}
+svg.dg text.r{text-anchor:end}
+.dgpic svg{width:100%;height:auto;display:block}
+svg.dg text{font-family:var(--sans);font-size:12.5px;fill:var(--fg);text-anchor:middle}
+svg.dg text.s{font-size:11px;fill:var(--muted)}
+svg.dg text.h{font-size:13px;font-weight:700}
+svg.dg .b0{fill:var(--frame-soft);stroke:var(--frame);stroke-width:1.5}
+svg.dg .b1{fill:var(--bg);stroke:var(--frame);stroke-width:1.5}
+svg.dg .b2{fill:var(--bg);stroke:var(--muted);stroke-width:1.2}
+svg.dg .bx{fill:var(--bg);stroke:var(--danger);stroke-width:1.5}
+svg.dg .ar{fill:none;stroke:var(--muted);stroke-width:1.5}
+svg.dg .ar2{fill:none;stroke:var(--frame);stroke-width:1.5;stroke-dasharray:5 4}
+.key{border-left:4px solid var(--frame);background:var(--frame-soft);padding:8px 12px;margin:4px 0 14px;font-size:.93rem}
+.key b{color:var(--frame);margin-right:8px}
+.summary{border:2px solid var(--frame);margin:14px 0 20px}
+.summary-t{background:var(--frame);color:var(--frame-fg);font-weight:700;padding:6px 12px}
+.summary .tbl{margin:0;padding:8px}
+details.qa{margin:6px 0}
+details.qa summary{cursor:pointer;font-weight:500}
+details.qa > div{border-left:3px solid var(--frame);padding:6px 12px;margin:6px 0 10px}
+svg.dg .tick{stroke-width:1;opacity:.6}
+figure.dgfig.wide{max-width:760px}
+table.r8 td{font-size:.82rem;vertical-align:top;white-space:pre-line}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="doc-head">
+  <h1>SQL과 PostgreSQL</h1>
+  <div class="meta">최근 수정 시각: 2026-11-06 | 분류: 데이터베이스 / SQL / 학습 기록</div>
+</div>
+
+<div class="top-frame">
+  <div class="row">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><ellipse cx="24" cy="12" rx="12" ry="5"/><path d="M12 12v24c0 3 5 5 12 5s12-2 12-5V12"/><path d="M12 24c0 3 5 5 12 5s12-2 12-5"/></g></svg>
+    <div class="names"><b>SQL과 PostgreSQL</b><small>관계형 데이터를 다루는 SQL 언어와 오픈소스 DB PostgreSQL</small></div>
+  </div>
+  <hr>
+  <nav><a href="#at-a-glance">[ 한눈에 보기 ]</a><a href="#s14-2">[ 복습 문제 ]</a><a href="#s15">[ 용어 ]</a><a href="#nav">[ 관련 문서 ]</a></nav>
+</div>
+
+
+<div class="lead">
+  <details class="toc" open>
+    <summary>목차</summary>
+    <ol>
+      <li><a href="#s1"><span class="n">1.</span>개요</a>
+        <ol>
+          <li><a href="#s1-1"><span class="n">1.1.</span>학습의 흐름</a></li>
+          <li><a href="#s1-2"><span class="n">1.2.</span>다룬 내용</a></li>
+        </ol></li>
+      <li><a href="#s2"><span class="n">2.</span>데이터와 데이터베이스</a>
+        <ol>
+          <li><a href="#s2-1"><span class="n">2.1.</span>데이터의 종류</a></li>
+          <li><a href="#s2-2"><span class="n">2.2.</span>DIKW와 분석 과정</a></li>
+          <li><a href="#s2-3"><span class="n">2.3.</span>데이터베이스와 DBMS</a></li>
+          <li><a href="#s2-4"><span class="n">2.4.</span>데이터베이스의 종류</a></li>
+        </ol></li>
+      <li><a href="#s3"><span class="n">3.</span>SQL과 RDBMS</a>
+        <ol>
+          <li><a href="#s3-1"><span class="n">3.1.</span>RDBMS의 구조</a></li>
+          <li><a href="#s3-2"><span class="n">3.2.</span>SQL의 네 가지 분류</a></li>
+          <li><a href="#s3-3"><span class="n">3.3.</span>DBMS별 차이</a></li>
+          <li><a href="#s3-4"><span class="n">3.4.</span>기본 문법</a></li>
+          <li><a href="#s3-5"><span class="n">3.5.</span>정규화와 이름 규칙</a></li>
+        </ol></li>
+      <li><a href="#s4"><span class="n">4.</span>PostgreSQL 소개와 설치</a>
+        <ol>
+          <li><a href="#s4-1"><span class="n">4.1.</span>PostgreSQL이란</a></li>
+          <li><a href="#s4-2"><span class="n">4.2.</span>설치와 접속</a></li>
+          <li><a href="#s4-3"><span class="n">4.3.</span>서버의 객체 구조</a></li>
+          <li><a href="#s4-4"><span class="n">4.4.</span>C#에서 연결하기</a></li>
+          <li><a href="#s4-5"><span class="n">4.5.</span>데이터 형식</a></li>
+          <li><a href="#s4-6"><span class="n">4.6.</span>Python에서 연결하기</a></li>
+        </ol></li>
+      <li><a href="#s5"><span class="n">5.</span>실습 데이터베이스 fms</a>
+        <ol>
+          <li><a href="#s5-1"><span class="n">5.1.</span>업무 흐름과 테이블</a></li>
+          <li><a href="#s5-2"><span class="n">5.2.</span>관계와 제약</a></li>
+          <li><a href="#s5-3"><span class="n">5.3.</span>만들기와 적재</a></li>
+          <li><a href="#s5-4"><span class="n">5.4.</span>제약 조건과 무결성</a></li>
+          <li><a href="#s5-5"><span class="n">5.5.</span>테이블 명세서와 가져오기</a></li>
+        </ol></li>
+      <li><a href="#s6"><span class="n">6.</span>데이터 조회</a>
+        <ol>
+          <li><a href="#s6-1"><span class="n">6.1.</span>기본 조회와 정렬</a></li>
+          <li><a href="#s6-2"><span class="n">6.2.</span>WHERE 조건</a></li>
+          <li><a href="#s6-3"><span class="n">6.3.</span>문자열과 집계</a></li>
+          <li><a href="#s6-4"><span class="n">6.4.</span>변환 함수와 CASE</a></li>
+          <li><a href="#s6-5"><span class="n">6.5.</span>JOIN과 UNION</a></li>
+          <li><a href="#s6-6"><span class="n">6.6.</span>서브쿼리</a></li>
+          <li><a href="#s6-7"><span class="n">6.7.</span>윈도 함수</a></li>
+          <li><a href="#s6-8"><span class="n">6.8.</span>실행 중 걸린 점</a></li>
+          <li><a href="#s6-9"><span class="n">6.9.</span>연산자와 문자열 함수</a></li>
+          <li><a href="#s6-10"><span class="n">6.10.</span>형식 변환과 NULL 처리</a></li>
+        </ol></li>
+      <li><a href="#s7"><span class="n">7.</span>뷰, 피벗, 트랜잭션</a>
+        <ol>
+          <li><a href="#s7-1"><span class="n">7.1.</span>뷰</a></li>
+          <li><a href="#s7-2"><span class="n">7.2.</span>피벗과 언피벗</a></li>
+          <li><a href="#s7-3"><span class="n">7.3.</span>INSERT, DELETE, 트랜잭션</a></li>
+          <li><a href="#s7-4"><span class="n">7.4.</span>뷰를 쓸 때 따져 볼 것</a></li>
+          <li><a href="#s7-5"><span class="n">7.5.</span>SAVEPOINT와 ACID</a></li>
+        </ol></li>
+      <li><a href="#s8"><span class="n">8.</span>함수, 프로시저, 트리거</a>
+        <ol>
+          <li><a href="#s8-1"><span class="n">8.1.</span>함수</a></li>
+          <li><a href="#s8-2"><span class="n">8.2.</span>프로시저와 예외 처리</a></li>
+          <li><a href="#s8-3"><span class="n">8.3.</span>트리거</a></li>
+          <li><a href="#s8-4"><span class="n">8.4.</span>실행 중 걸린 점</a></li>
+          <li><a href="#s8-5"><span class="n">8.5.</span>데이터베이스 객체 정리</a></li>
+          <li><a href="#s8-6"><span class="n">8.6.</span>트리거의 구성 요소</a></li>
+          <li><a href="#s8-7"><span class="n">8.7.</span>잡으로 자동 실행</a></li>
+        </ol></li>
+      <li><a href="#s9"><span class="n">9.</span>인덱스와 실행 계획</a>
+        <ol>
+          <li><a href="#s9-1"><span class="n">9.1.</span>인덱스</a></li>
+          <li><a href="#s9-2"><span class="n">9.2.</span>EXPLAIN으로 확인</a></li>
+          <li><a href="#s9-3"><span class="n">9.3.</span>PostgreSQL의 구조와 SQL 처리 과정</a></li>
+          <li><a href="#s9-4"><span class="n">9.4.</span>스캔 방식과 조인 방식</a></li>
+          <li><a href="#s9-5"><span class="n">9.5.</span>비용 계산과 인덱스를 고르는 기준</a></li>
+        </ol></li>
+      <li><a href="#s10"><span class="n">10.</span>백업과 복원</a>
+        <ol>
+          <li><a href="#s10-1"><span class="n">10.1.</span>pg_dump와 pg_restore</a></li>
+          <li><a href="#s10-2"><span class="n">10.2.</span>DBeaver로 백업과 복원</a></li>
+          <li><a href="#s10-3"><span class="n">10.3.</span>복원 중 걸린 점</a></li>
+        </ol></li>
+      <li><a href="#s11"><span class="n">11.</span>Azure Database for PostgreSQL</a>
+        <ol>
+          <li><a href="#s11-1"><span class="n">11.1.</span>유연한 서버</a></li>
+          <li><a href="#s11-2"><span class="n">11.2.</span>서버 만들기</a></li>
+          <li><a href="#s11-3"><span class="n">11.3.</span>네트워킹과 방화벽</a></li>
+          <li><a href="#s11-4"><span class="n">11.4.</span>연결과 데이터 이전</a></li>
+          <li><a href="#s11-5"><span class="n">11.5.</span>앱과 연결하기</a></li>
+          <li><a href="#s11-6"><span class="n">11.6.</span>Flask 게시판의 구성</a></li>
+        </ol></li>
+      <li><a href="#s12"><span class="n">12.</span>실습 확인: 조류독감 의심 개체</a>
+        <ol>
+          <li><a href="#s12-1"><span class="n">12.1.</span>의심 개체 찾기</a></li>
+          <li><a href="#s12-2"><span class="n">12.2.</span>원인 분석과 Top3</a></li>
+          <li><a href="#s12-3"><span class="n">12.3.</span>종합 실적 뷰와 건강 리포트</a></li>
+        </ol></li>
+      <li><a href="#s13"><span class="n">13.</span>공식 문서로 다시 확인한 것</a></li>
+      <li><a href="#s14"><span class="n">14.</span>복습</a>
+        <ol>
+          <li><a href="#s14-1"><span class="n">14.1.</span>기억할 것</a></li>
+          <li><a href="#s14-2"><span class="n">14.2.</span>복습 문제</a></li>
+        </ol></li>
+      <li><a href="#s15"><span class="n">15.</span>용어 정리</a></li>
+    </ol>
+  </details>
+
+  <aside class="infobox" aria-label="문서 정보">
+    <div class="ib-title"><b>SQL과 PostgreSQL</b><small>PostgreSQL과 Azure | 관계형 데이터베이스</small></div>
+    <div class="pic dgpic">
+      <svg viewBox="0 0 300 150" class="dg" role="img" aria-label="chick_info 테이블이 health_cond와 prod_result 테이블과 연결되는 관계"><rect x="60" y="14" width="180" height="28" rx="4" class="b1"/><text x="150.0" y="32.0" class="t">fms.chick_info</text><rect x="20" y="60" width="120" height="28" rx="4" class="b0"/><text x="80.0" y="78.0" class="t">health_cond</text><rect x="160" y="60" width="120" height="28" rx="4" class="b0"/><text x="220.0" y="78.0" class="t">prod_result</text><path d="M150 42 L80 60" class="ar"/><path d="M150 42 L220 60" class="ar"/><text x="150" y="120" class="s">SELECT ... JOIN ... GROUP BY</text></svg>
+    </div>
+    <div class="cap">테이블에서 조회와 프로그래밍까지</div>
+    <table>
+      <tr><th>분류</th><td>관계형 데이터베이스와 SQL</td></tr>
+      <tr><th>도구</th><td>PostgreSQL 16, pgAdmin, DBeaver, Azure Database for PostgreSQL</td></tr>
+      <tr><th>핵심 개념</th><td>SQL 분류, 조인과 서브쿼리, 뷰, 트랜잭션, PL/pgSQL, 인덱스</td></tr>
+      <tr><th>실습</th><td>농장관리시스템 fms 조회와 가공, 함수와 트리거, Azure로 이전</td></tr>
+      <tr><th>학습 기간</th><td>2026년 6월 30일 ~ 7월 7일</td></tr>
+      <tr><th>출처</th><td>Microsoft Data School (2026.6)</td></tr>
+    </table>
+  </aside>
+</div>
+
+<h2 id="s1"><span class="n">1.</span>개요<a class="edit" href="#s1">[편집]</a></h2>
+<p>데이터와 데이터베이스의 기본 개념에서 시작해 SQL로 조회하고 가공하고, PostgreSQL의 함수와 트리거까지 쓰고, 마지막에 Azure Database for PostgreSQL로 옮기는 흐름이다. 실습 데이터는 육계 사육과 출하를 다루는 농장관리시스템(fms)이고, 6월 30일부터 7월 7일까지 로컬 PostgreSQL과 DBeaver로 진행했다.</p>
+<p>C#과 Azure를 쓰는 개발자 입장에서 SQL과 LINQ, 함수와 메서드, 트리거와 이벤트 핸들러가 어떻게 대응하는지를 곳곳에 붙였다. 이 문서의 SQL은 PostgreSQL 16에서 직접 실행해 동작을 확인한 것이다.</p>
+<div class="summary" id="at-a-glance">
+  <div class="summary-t">한눈에 보기</div>
+  <div class="tbl"><table class="wiki">
+    <tr><th>주제</th><th>기억할 것</th><th>자세히</th></tr>
+    <tr><td>데이터와 DBMS</td><td>정형, 반정형, 비정형. DBMS는 정의, 조작, 제어</td><td><a href="#s2-3">2.3</a></td></tr>
+    <tr><td>SQL 분류</td><td>DDL, DML, DCL, TCL. DBMS마다 세부가 다르다</td><td><a href="#s3-2">3.2</a></td></tr>
+    <tr><td>PostgreSQL</td><td>오픈소스 RDBMS. 서버, 데이터베이스, 스키마, 테이블</td><td><a href="#s4-3">4.3</a></td></tr>
+    <tr><td>제약 조건</td><td>PK는 NOT NULL과 UNIQUE, FK는 참조 무결성, UNIQUE는 NULL 여러 개 허용</td><td><a href="#s5-4">5.4</a></td></tr>
+    <tr><td>fms 데이터</td><td>육계번호로 건강, 생산, 출하를 연결</td><td><a href="#s5-2">5.2</a></td></tr>
+    <tr><td>집계와 실행 순서</td><td>FROM부터 실행, WHERE는 그룹 전, HAVING은 그룹 뒤</td><td><a href="#s6-3">6.3</a></td></tr>
+    <tr><td>JOIN과 서브쿼리</td><td>INNER와 LEFT JOIN, WHERE와 FROM과 SELECT의 서브쿼리</td><td><a href="#s6-5">6.5</a></td></tr>
+    <tr><td>윈도 함수</td><td>ROW_NUMBER로 그룹별 Top N</td><td><a href="#s6-7">6.7</a></td></tr>
+    <tr><td>뷰와 피벗</td><td>뷰는 저장된 SELECT, 피벗은 CASE나 crosstab</td><td><a href="#s7-2">7.2</a></td></tr>
+    <tr><td>트랜잭션</td><td>자동 커밋이면 ROLLBACK은 소용없다</td><td><a href="#s7-3">7.3</a></td></tr>
+    <tr><td>SAVEPOINT</td><td>부분 롤백 지점. 커밋은 마지막 한 번</td><td><a href="#s7-5">7.5</a></td></tr>
+    <tr><td>함수와 트리거</td><td>PL/pgSQL 함수, 프로시저 CALL, 트리거의 NEW와 OLD</td><td><a href="#s8-3">8.3</a></td></tr>
+    <tr><td>인덱스</td><td>EXPLAIN에서 Seq Scan이 Index Scan으로 바뀌는지 확인</td><td><a href="#s9-2">9.2</a></td></tr>
+    <tr><td>SQL 처리 과정</td><td>파서, 분석기, 재작성기, 플래너(비용 기반), 실행기</td><td><a href="#s9-3">9.3</a></td></tr>
+    <tr><td>Python 연결</td><td>psycopg2는 자동 커밋이 아니다. 실패 뒤 rollback()</td><td><a href="#s4-6">4.6</a></td></tr>
+    <tr><td>Azure로 이전</td><td>pg_dump와 pg_restore, 방화벽 규칙, 백업 7일에서 35일</td><td><a href="#s11-4">11.4</a></td></tr>
+  </table></div>
+</div>
+<h3 id="s1-1"><span class="n">1.1.</span>학습의 흐름<a class="edit" href="#s1-1">[편집]</a></h3>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 120" class="dg" role="img" aria-label="데이터 개념, 설치와 접속, 조회와 가공, 프로그래밍, Azure 이전으로 이어지는 학습 흐름"><rect x="8" y="24" width="108" height="52" rx="4" class="b0"/><text x="62.0" y="46.5" class="t">개념</text><text x="62.0" y="61.5" class="s">2, 3장</text><path d="M116 50 L134 50" class="ar"/><path d="M127.0 54.5 L134 50 L127.0 45.5" class="ar"/><text x="62" y="100" class="s">데이터, DBMS, SQL</text><rect x="134" y="24" width="108" height="52" rx="4" class="b1"/><text x="188.0" y="46.5" class="t">설치와 접속</text><text x="188.0" y="61.5" class="s">4장</text><path d="M242 50 L260 50" class="ar"/><path d="M253.0 54.5 L260 50 L253.0 45.5" class="ar"/><text x="188" y="100" class="s">PostgreSQL, DBeaver</text><rect x="260" y="24" width="108" height="52" rx="4" class="b0"/><text x="314.0" y="46.5" class="t">조회와 가공</text><text x="314.0" y="61.5" class="s">5, 6, 7장</text><path d="M368 50 L386 50" class="ar"/><path d="M379.0 54.5 L386 50 L379.0 45.5" class="ar"/><text x="314" y="100" class="s">SELECT, JOIN, 뷰</text><rect x="386" y="24" width="108" height="52" rx="4" class="b1"/><text x="440.0" y="46.5" class="t">프로그래밍</text><text x="440.0" y="61.5" class="s">8, 9장</text><path d="M494 50 L512 50" class="ar"/><path d="M505.0 54.5 L512 50 L505.0 45.5" class="ar"/><text x="440" y="100" class="s">함수, 트리거, 인덱스</text><rect x="512" y="24" width="108" height="52" rx="4" class="b0"/><text x="566.0" y="46.5" class="t">Azure로</text><text x="566.0" y="61.5" class="s">10, 11장</text><text x="566" y="100" class="s">백업, 유연한 서버</text></svg>
+  <figcaption>학습 흐름</figcaption>
+</figure>
+<h3 id="s1-2"><span class="n">1.2.</span>다룬 내용<a class="edit" href="#s1-2">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>장</th><th>내용</th><th>실습</th></tr>
+  <tr><td>2</td><td>데이터의 종류, DIKW, 빅데이터, DBMS의 성질과 분류</td><td>개념 정리</td></tr>
+  <tr><td>3</td><td>RDBMS와 SQL의 네 분류, DBMS별 차이, 기본 문법, 정규화와 이름 규칙</td><td>burgers 테이블</td></tr>
+  <tr><td>4</td><td>PostgreSQL의 역사와 특징, 설치, 접속, 데이터 형식, C#과 Python 연결</td><td>로컬 서버 설치</td></tr>
+  <tr><td>5</td><td>fms 데이터베이스의 구조, 제약 조건, 테이블 명세서와 적재</td><td>CSV 가져오기</td></tr>
+  <tr><td>6</td><td>WHERE, 연산자와 문자열 함수, 집계, 형식 변환, CASE, JOIN, UNION, 서브쿼리, 윈도 함수</td><td>조회 실습</td></tr>
+  <tr><td>7</td><td>뷰와 장단점, 피벗과 언피벗, INSERT와 트랜잭션, SAVEPOINT와 ACID</td><td>종합 실적 뷰</td></tr>
+  <tr><td>8</td><td>SQL 함수, PL/pgSQL, 프로시저, 트리거, 객체 비교, 잡 스케줄링</td><td>이상 탐지와 감사</td></tr>
+  <tr><td>9</td><td>인덱스, 실행 계획, 서버 구조와 SQL 처리 과정, 스캔과 조인 방식</td><td>카드 고객 데이터</td></tr>
+  <tr><td>10</td><td>pg_dump와 pg_restore, DBeaver 백업과 복원</td><td>로컬에서 Azure로 이전</td></tr>
+  <tr><td>11</td><td>Azure Database for PostgreSQL 유연한 서버, Flask 게시판</td><td>서버 만들기와 연결, 웹 앱</td></tr>
+  <tr><td>12</td><td>조류독감 의심 개체 찾기와 종합 실적</td><td>실습 확인</td></tr>
+</table></div>
+<h2 id="s2"><span class="n">2.</span>데이터와 데이터베이스<a class="edit" href="#s2">[편집]</a></h2>
+<div class="key"><b>핵심</b>데이터는 구조에 따라 정형, 반정형, 비정형으로 나뉘고 DBMS는 이 데이터를 안전하게 공유하게 해 준다</div>
+<h3 id="s2-1"><span class="n">2.1.</span>데이터의 종류<a class="edit" href="#s2-1">[편집]</a></h3>
+<p>데이터는 객관적 사실이고 분석의 근거가 된다. 숫자로 이루어진 정량적 데이터와 문자로 이루어진 정성적 데이터로 나누고, 저장 구조로는 다음 셋으로 나눈다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="정형 데이터, 반정형 데이터, 비정형 데이터의 예와 특징"><rect x="14" y="20" width="190" height="70" rx="4" class="b0"/><text x="109.0" y="51.5" class="t">정형 데이터</text><text x="109.0" y="66.5" class="s">표와 RDB, 연산 가능</text><rect x="225" y="20" width="190" height="70" rx="4" class="b1"/><text x="320.0" y="51.5" class="t">반정형 데이터</text><text x="320.0" y="66.5" class="s">JSON, XML, HTML</text><rect x="436" y="20" width="190" height="70" rx="4" class="b2"/><text x="531.0" y="51.5" class="t">비정형 데이터</text><text x="531.0" y="66.5" class="s">영상, 이미지, 음성, 문서</text><text x="109" y="114" class="s">스프레드시트, 테이블</text><text x="320" y="114" class="s">파싱이 필요하다</text><text x="531" y="114" class="s">구조가 정해져 있지 않다</text></svg>
+  <figcaption>구조에 따른 세 가지 데이터</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>종류</th><th>예</th></tr>
+  <tr><td>수치형</td><td>연속형, 이산형</td><td>키와 몸무게(연속형), 사고 건수(이산형)</td></tr>
+  <tr><td>범주형</td><td>순위형, 명목형</td><td>선호도(순위형), 혈액형(명목형)</td></tr>
+</table></div>
+<p>범주형이어도 성별을 1과 0으로 저장하듯 수치처럼 보일 수 있다. 숫자로 계산할 수 있는 값인지 코드인지를 구분해야 한다.</p>
+<h3 id="s2-2"><span class="n">2.2.</span>DIKW와 분석 과정<a class="edit" href="#s2-2">[편집]</a></h3>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 200" class="dg" role="img" aria-label="데이터에서 정보, 지식, 지혜로 올라가는 DIKW 피라미드"><rect x="220.0" y="10" width="200" height="38" rx="4" class="b0"/><text x="320.0" y="33.0" class="t">지혜: 미래를 예측하고 결정</text><rect x="175.0" y="56" width="290" height="38" rx="4" class="b1"/><text x="320.0" y="79.0" class="t">지식: 정보를 일반화한 결론</text><rect x="130.0" y="102" width="380" height="38" rx="4" class="b2"/><text x="320.0" y="125.0" class="t">정보: 데이터를 가공한 규칙</text><rect x="85.0" y="148" width="470" height="38" rx="4" class="b2"/><text x="320.0" y="171.0" class="t">데이터: 가공 전의 순수한 값</text></svg>
+  <figcaption>DIKW 피라미드</figcaption>
+</figure>
+<p>분석은 문제 정의, 데이터 정의, 수집, 전처리, 분석, 시각화, 정보 도출 순서다. 전처리에서는 결측치와 이상치를 다루지 않으면 정확한 분석이 어렵다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 112" class="dg" role="img" aria-label="문제 정의에서 정보 도출까지 이어지는 데이터 분석 과정 일곱 단계"><rect x="6" y="24" width="80" height="40" rx="4" class="b0"/><text x="46.0" y="48.0" class="t">문제 정의</text><path d="M86 44 L96 44" class="ar"/><path d="M89.0 48.5 L96 44 L89.0 39.5" class="ar"/><rect x="96" y="24" width="80" height="40" rx="4" class="b1"/><text x="136.0" y="48.0" class="t">데이터 정의</text><path d="M176 44 L186 44" class="ar"/><path d="M179.0 48.5 L186 44 L179.0 39.5" class="ar"/><rect x="186" y="24" width="80" height="40" rx="4" class="b0"/><text x="226.0" y="48.0" class="t">수집</text><path d="M266 44 L276 44" class="ar"/><path d="M269.0 48.5 L276 44 L269.0 39.5" class="ar"/><rect x="276" y="24" width="80" height="40" rx="4" class="b1"/><text x="316.0" y="48.0" class="t">전처리</text><path d="M356 44 L366 44" class="ar"/><path d="M359.0 48.5 L366 44 L359.0 39.5" class="ar"/><rect x="366" y="24" width="80" height="40" rx="4" class="b0"/><text x="406.0" y="48.0" class="t">분석</text><path d="M446 44 L456 44" class="ar"/><path d="M449.0 48.5 L456 44 L449.0 39.5" class="ar"/><rect x="456" y="24" width="80" height="40" rx="4" class="b1"/><text x="496.0" y="48.0" class="t">시각화</text><path d="M536 44 L546 44" class="ar"/><path d="M539.0 48.5 L546 44 L539.0 39.5" class="ar"/><rect x="546" y="24" width="80" height="40" rx="4" class="b0"/><text x="586.0" y="48.0" class="t">정보 도출</text><text x="320" y="96" class="s">결측치와 이상치는 전처리에서 다루고 시각화는 숫자만으로 보기 어려운 패턴을 드러낸다</text></svg>
+  <figcaption>데이터 분석 과정</figcaption>
+</figure>
+<p>빅데이터는 기존 도구로 다루기 어려운 규모의 정형과 비정형 데이터에서 가치를 뽑는 기술이다. 특징은 양(Volume), 속도(Velocity), 다양성(Variety)의 3V로 요약하고 최근에는 가치와 복잡성을 더한다. 공공데이터 포털, 국가통계포털, 기상자료개방포털, 서울열린데이터광장 같은 곳에서 분석용 데이터를 구할 수 있다.</p>
+<h3 id="s2-3"><span class="n">2.3.</span>데이터베이스와 DBMS<a class="edit" href="#s2-3">[편집]</a></h3>
+<p>데이터베이스는 조직의 여러 사용자가 공유하도록 통합해서 저장한 운영 데이터의 집합이다. 성질은 통합, 공유, 저장, 운영 데이터이고, 특징은 실시간 접근, 계속 변화, 동시 공유, 내용 기반 참조다. 내용 기반 참조는 저장 위치가 아니라 재고량이 1,000개 이상인 제품처럼 내용으로 찾는 것이다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 120" class="dg" role="img" aria-label="계층형, 망형, 관계형으로 발전한 DBMS의 분류와 특징"><rect x="14" y="20" width="190" height="80" rx="4" class="b2"/><text x="109.0" y="49.0" class="t">계층형</text><text x="109.0" y="64.0" class="s">트리, 1:N 관계</text><text x="109.0" y="79.0" class="s">구조 변경이 까다롭다</text><rect x="225" y="20" width="190" height="80" rx="4" class="b2"/><text x="320.0" y="49.0" class="t">망형</text><text x="320.0" y="64.0" class="s">1:1, 1:N, N:M</text><text x="320.0" y="79.0" class="s">포인터가 복잡하다</text><rect x="436" y="20" width="190" height="80" rx="4" class="b0"/><text x="531.0" y="49.0" class="t">관계형</text><text x="531.0" y="64.0" class="s">테이블과 PK, FK</text><text x="531.0" y="79.0" class="s">지금의 주류</text><path d="M204 60 L225 60" class="ar"/><path d="M218.0 64.5 L225 60 L218.0 55.5" class="ar"/><path d="M415 60 L436 60" class="ar"/><path d="M429.0 64.5 L436 60 L429.0 55.5" class="ar"/></svg>
+  <figcaption>DBMS의 분류</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>DBMS의 장점</th><th>DBMS의 단점</th></tr>
+  <tr><td>중복을 통제하고 데이터 독립성을 확보</td><td>비용이 많이 들 수 있다</td></tr>
+  <tr><td>동시 공유, 보안 향상, 무결성 유지, 표준화</td><td>백업과 회복 방법이 복잡할 수 있다</td></tr>
+  <tr><td>장애가 나도 회복할 수 있고 개발 비용이 줄어든다</td><td>중앙 집중 관리의 취약점이 있다</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 96" class="dg" role="img" aria-label="DBMS의 정의 기능, 조작 기능, 제어 기능"><rect x="40" y="20" width="160" height="56" rx="4" class="b0"/><text x="120.0" y="44.5" class="t">정의 기능</text><text x="120.0" y="59.5" class="s">구조를 정의하고 수정</text><rect x="240" y="20" width="160" height="56" rx="4" class="b1"/><text x="320.0" y="44.5" class="t">조작 기능</text><text x="320.0" y="59.5" class="s">삽입, 삭제, 수정, 검색</text><rect x="440" y="20" width="160" height="56" rx="4" class="b2"/><text x="520.0" y="44.5" class="t">제어 기능</text><text x="520.0" y="59.5" class="s">정확하고 안전하게 유지</text></svg>
+  <figcaption>DBMS의 세 가지 기능</figcaption>
+</figure>
+<h3 id="s2-4"><span class="n">2.4.</span>데이터베이스의 종류<a class="edit" href="#s2-4">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>종류</th><th>특징</th><th>제품 예</th></tr>
+  <tr><td>RDB</td><td>행과 열의 테이블. 정형 데이터에 맞고 널리 쓰인다</td><td>Oracle, MySQL, MariaDB, SQL Server, PostgreSQL</td></tr>
+  <tr><td>NoSQL</td><td>RDB의 응답 속도와 처리 효율을 보완. Key-Value, Wide Column, Document, Graph</td><td>MongoDB, Cassandra, Redis, Neo4j</td></tr>
+  <tr><td>RTDB</td><td>센서의 온도, 압력 같은 시계열을 초고속으로 처리</td><td>OSIsoft PI System 같은 제품</td></tr>
+</table></div>
+<h2 id="s3"><span class="n">3.</span>SQL과 RDBMS<a class="edit" href="#s3">[편집]</a></h2>
+<div class="key"><b>핵심</b>SQL은 관계형 데이터베이스를 정의하고 조작하고 제어하는 표준 언어이고 DBMS마다 세부가 다르다</div>
+<h3 id="s3-1"><span class="n">3.1.</span>RDBMS의 구조<a class="edit" href="#s3-1">[편집]</a></h3>
+<p>RDBMS는 데이터를 테이블에 저장하고 테이블 사이의 관계로 데이터를 연결한다. 테이블은 행(레코드)과 열(필드, 속성)로 이루어져 엑셀 시트와 비슷하다. 여러 클라이언트가 같은 서버에 접속해서 쓴다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 190" class="dg" role="img" aria-label="여러 응용 프로그램이 클라이언트 라이브러리로 RDBMS 서버에 접속하고 서버가 테이블 파일을 관리하는 구조"><rect x="14" y="14" width="150" height="46" rx="4" class="b2"/><text x="89.0" y="33.5" class="t">응용 프로그램 1</text><text x="89.0" y="48.5" class="s">DB 클라이언트 라이브러리</text><rect x="14" y="70" width="150" height="46" rx="4" class="b2"/><text x="89.0" y="89.5" class="t">응용 프로그램 2</text><text x="89.0" y="104.5" class="s">DB 클라이언트 라이브러리</text><rect x="14" y="126" width="150" height="46" rx="4" class="b2"/><text x="89.0" y="145.5" class="t">응용 프로그램 3</text><text x="89.0" y="160.5" class="s">DB 클라이언트 라이브러리</text><rect x="240" y="14" width="150" height="158" rx="4" class="b1"/><text x="315.0" y="89.5" class="t">RDBMS 서버</text><text x="315.0" y="104.5" class="s">SQL 처리, 보안, 복구</text><rect x="470" y="40" width="156" height="100" rx="4" class="b0"/><text x="548.0" y="86.5" class="t">테이블 파일</text><text x="548.0" y="101.5" class="s">데이터베이스 파일</text><path d="M164 37 L240 60" class="ar"/><path d="M232.0 62.3 L240 60 L234.6 53.7" class="ar"/><path d="M164 93 L240 82" class="ar"/><path d="M233.7 87.5 L240 82 L232.4 78.5" class="ar"/><path d="M164 149 L240 104" class="ar"/><path d="M236.3 111.4 L240 104 L231.7 103.7" class="ar"/><path d="M390 90 L470 90" class="ar"/><path d="M463.0 94.5 L470 90 L463.0 85.5" class="ar"/></svg>
+  <figcaption>RDBMS의 클라이언트와 서버</figcaption>
+</figure>
+<p>C# 개발자에게는 DbConnection, DbCommand를 쓰는 ADO.NET이 이 클라이언트 라이브러리에 해당한다. PostgreSQL에서는 Npgsql이다.</p>
+<h3 id="s3-2"><span class="n">3.2.</span>SQL의 네 가지 분류<a class="edit" href="#s3-2">[편집]</a></h3>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 134" class="dg" role="img" aria-label="DDL, DML, DCL, TCL 네 분류와 대표 명령"><rect x="8" y="14" width="144" height="52" rx="4" class="b0"/><text x="80.0" y="36.5" class="t">DDL</text><text x="80.0" y="51.5" class="s">구조 정의</text><rect x="8" y="76" width="144" height="44" rx="4" class="b2"/><text x="80.0" y="94.5" class="t">CREATE, ALTER</text><text x="80.0" y="109.5" class="s">DROP</text><path d="M80 66 L80 76" class="ar"/><path d="M75.5 69.0 L80 76 L84.5 69.0" class="ar"/><rect x="166" y="14" width="144" height="52" rx="4" class="b1"/><text x="238.0" y="36.5" class="t">DML</text><text x="238.0" y="51.5" class="s">데이터 조작</text><rect x="166" y="76" width="144" height="44" rx="4" class="b2"/><text x="238.0" y="94.5" class="t">SELECT, INSERT</text><text x="238.0" y="109.5" class="s">UPDATE, DELETE</text><path d="M238 66 L238 76" class="ar"/><path d="M233.5 69.0 L238 76 L242.5 69.0" class="ar"/><rect x="324" y="14" width="144" height="52" rx="4" class="b0"/><text x="396.0" y="36.5" class="t">DCL</text><text x="396.0" y="51.5" class="s">권한 제어</text><rect x="324" y="76" width="144" height="44" rx="4" class="b2"/><text x="396.0" y="94.5" class="t">GRANT</text><text x="396.0" y="109.5" class="s">REVOKE</text><path d="M396 66 L396 76" class="ar"/><path d="M391.5 69.0 L396 76 L400.5 69.0" class="ar"/><rect x="482" y="14" width="144" height="52" rx="4" class="b1"/><text x="554.0" y="36.5" class="t">TCL</text><text x="554.0" y="51.5" class="s">트랜잭션 제어</text><rect x="482" y="76" width="144" height="44" rx="4" class="b2"/><text x="554.0" y="94.5" class="t">COMMIT, ROLLBACK</text><text x="554.0" y="109.5" class="s">SAVEPOINT</text><path d="M554 66 L554 76" class="ar"/><path d="M549.5 69.0 L554 76 L558.5 69.0" class="ar"/></svg>
+  <figcaption>SQL 명령의 네 분류</figcaption>
+</figure>
+<p>쿼리는 흔히 조회하는 SELECT를 뜻하지만 넓게는 네 분류의 명령 모두를 가리킨다. TRUNCATE와 RENAME도 DDL로 분류했다.</p>
+<h3 id="s3-3"><span class="n">3.3.</span>DBMS별 차이<a class="edit" href="#s3-3">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>항목</th><th>PostgreSQL</th><th>MySQL</th><th>Oracle</th><th>SQL Server</th></tr>
+  <tr><td>날짜와 시간</td><td>TIMESTAMP, TIMESTAMPTZ</td><td>DATETIME, TIMESTAMP</td><td>DATE, TIMESTAMP</td><td>DATETIME, DATETIME2</td></tr>
+  <tr><td>문자열 연결</td><td>||, CONCAT</td><td>CONCAT</td><td>||, CONCAT</td><td>+, CONCAT</td></tr>
+  <tr><td>자동 증가</td><td>SERIAL, IDENTITY</td><td>AUTO_INCREMENT</td><td>확인하지 못함</td><td>IDENTITY</td></tr>
+  <tr><td>행 수 제한</td><td>LIMIT, OFFSET</td><td>LIMIT, OFFSET</td><td>OFFSET FETCH</td><td>TOP, OFFSET FETCH</td></tr>
+  <tr><td>JSON</td><td>json, jsonb, ->, ->></td><td>JSON 형식</td><td>JSON 함수</td><td>json 형식과 JSON_VALUE</td></tr>
+</table></div>
+<p>SQL Server는 SQL Server 2025와 Azure SQL Database에서 native json 형식이 정식 제공된다. 기본 SQL은 어느 DBMS든 비슷하고 차이는 확장 기능, 구문, 함수에서 난다.</p>
+<h3 id="s3-4"><span class="n">3.4.</span>기본 문법<a class="edit" href="#s3-4">[편집]</a></h3>
+<p>burgers 테이블로 만들기, 넣기, 조회, 수정, 삭제, 구조 변경, 제거를 한 바퀴 돌린다.</p>
+<pre><code>CREATE TABLE burgers (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL,
+  price INT, gram INT, kcal INT, protein INT
+);
+INSERT INTO burgers (name, price, gram, kcal, protein)
+VALUES ('Cheese Burger', 5000, 150, 300, 20);
+SELECT DISTINCT name FROM burgers WHERE price &gt; 0 ORDER BY name;
+UPDATE burgers SET price = 5500 WHERE name = 'Cheese Burger';
+DELETE FROM burgers WHERE price &gt; 6000;
+ALTER TABLE burgers ADD COLUMN description TEXT;
+DROP TABLE burgers;</code></pre>
+<ul><li>SERIAL은 시퀀스를 붙인 정수로 INSERT에서 id를 생략하면 자동으로 채워진다</li><li>UPDATE와 DELETE에서 WHERE를 빼면 모든 행이 바뀐다</li><li>조인은 FROM 뒤에 테이블을 콤마로 나열하고 WHERE에서 연결하는 방식과 JOIN 구문 방식이 있다</li></ul>
+<h3 id="s3-5"><span class="n">3.5.</span>정규화와 이름 규칙<a class="edit" href="#s3-5">[편집]</a></h3>
+<p>정규화는 같은 사실을 여러 곳에 적지 않도록 테이블을 나누는 일이다. 고객 주소가 주문 행마다 반복되면 주소가 바뀔 때 모든 주문 행을 고쳐야 하고, 하나라도 빠뜨리면 데이터가 서로 어긋난다. 이런 문제를 이상 현상이라고 하고 삽입, 갱신, 삭제 세 가지로 나눈다.</p><div class="tbl"><table class="wiki">
+  <tr><th>이상 현상</th><th>생기는 일</th><th>예</th></tr>
+  <tr><td>삽입 이상</td><td>다른 정보가 없으면 넣고 싶은 정보를 넣지 못한다</td><td>주문이 없는 새 고객을 등록할 수 없음</td></tr>
+  <tr><td>갱신 이상</td><td>같은 값을 여러 행에서 고쳐야 하고 일부만 바뀌면 모순이 생긴다</td><td>주문마다 적힌 고객 주소</td></tr>
+  <tr><td>삭제 이상</td><td>한 정보를 지우면 다른 정보까지 사라진다</td><td>마지막 주문을 지우면 고객 정보도 사라짐</td></tr>
+</table></div><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 170" class="dg" role="img" aria-label="고객 주소가 주문마다 반복되는 테이블을 고객 테이블과 주문 테이블로 나누고 외래 키로 잇는 정규화 과정"><rect x="14" y="40" width="200" height="90" rx="4" class="b2"/><text x="114.0" y="66.5" class="t">주문(고객 정보 포함)</text><text x="114.0" y="81.5" class="s">주문번호, 날짜</text><text x="114.0" y="96.5" class="s">고객이름, 고객주소</text><text x="114.0" y="111.5" class="s">주소가 행마다 반복</text><path d="M216 85 L270 85" class="ar"/><path d="M263.0 89.5 L270 85 L263.0 80.5" class="ar"/><rect x="272" y="20" width="170" height="56" rx="4" class="b0"/><text x="357.0" y="44.5" class="t">customers</text><text x="357.0" y="59.5" class="s">고객번호(PK), 이름, 주소</text><rect x="272" y="100" width="170" height="56" rx="4" class="b1"/><text x="357.0" y="124.5" class="t">orders</text><text x="357.0" y="139.5" class="s">주문번호(PK), 고객번호(FK)</text><path d="M442 128 L470 128 L470 48 L442 48" class="ar2"/><text x="478" y="92" class="s l">외래 키로 참조</text><text x="540" y="112" class="s">주소는 한 곳에만</text></svg>
+  <figcaption>정규화: 반복되는 정보를 떼어 내고 키로 잇는다</figcaption>
+</figure><p>이름은 실무에서 많이 쓰는 규칙을 따랐다. SQL 키워드는 대문자, 테이블과 열 이름은 소문자와 밑줄(snake_case)로 쓴다. PostgreSQL은 따옴표 없는 이름을 소문자로 바꿔 저장하므로 대문자 이름을 만들면 매번 큰따옴표를 붙여야 한다. 예약어를 이름으로 쓰지 않고, 프로젝트 안에서 규칙을 하나로 정해 지킨다.</p><pre><code>CREATE TABLE "UserInfo" (id int);
+SELECT * FROM UserInfo;     -- 오류: relation "userinfo" does not exist
+SELECT * FROM "UserInfo";   -- 큰따옴표를 붙여야 찾는다</code></pre>
+<h2 id="s4"><span class="n">4.</span>PostgreSQL 소개와 설치<a class="edit" href="#s4">[편집]</a></h2>
+<div class="key"><b>핵심</b>PostgreSQL은 오픈소스 RDBMS이고 서버 하나에 데이터베이스, 스키마, 테이블이 계층으로 들어 있다</div>
+<h3 id="s4-1"><span class="n">4.1.</span>PostgreSQL이란<a class="edit" href="#s4-1">[편집]</a></h3>
+<p>PostgreSQL은 소스 코드가 공개된 오픈소스 RDBMS이고 상업적으로도 쓸 수 있다. 전 세계 컨트리뷰터가 관리한다. 특징은 ACID 트랜잭션, 외래 키와 제약과 트리거, 다양한 인덱스, JSON과 XML 같은 다양한 데이터 형식, 사용자 정의 형식, 확장 기능, JDBC와 ODBC와 Python 등 여러 언어와의 연동이다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="버클리의 POSTGRES 프로젝트에서 PostgreSQL이 되기까지의 연표"><rect x="14" y="30" width="140" height="58" rx="4" class="b2"/><text x="84.0" y="55.5" class="t">1986</text><text x="84.0" y="70.5" class="s">POSTGRES 프로젝트 시작</text><rect x="172" y="30" width="140" height="58" rx="4" class="b2"/><text x="242.0" y="55.5" class="t">1993</text><text x="242.0" y="70.5" class="s">프로젝트 공식 종료</text><rect x="330" y="30" width="140" height="58" rx="4" class="b0"/><text x="400.0" y="55.5" class="t">1996</text><text x="400.0" y="70.5" class="s">PostgreSQL로 개명</text><rect x="488" y="30" width="138" height="58" rx="4" class="b1"/><text x="557.0" y="55.5" class="t">이후</text><text x="557.0" y="70.5" class="s">커뮤니티가 유지 관리</text><path d="M154 59 L172 59" class="ar"/><path d="M165.0 63.5 L172 59 L165.0 54.5" class="ar"/><path d="M312 59 L330 59" class="ar"/><path d="M323.0 63.5 L330 59 L323.0 54.5" class="ar"/><path d="M470 59 L488 59" class="ar"/><path d="M481.0 63.5 L488 59 L481.0 54.5" class="ar"/><text x="320" y="116" class="s">이름은 POSTGRES와 SQL의 합성이고 버클리 프로젝트와 이어지도록 버전을 6.0부터 시작했다</text></svg>
+  <figcaption>PostgreSQL의 역사</figcaption>
+</figure>
+<h3 id="s4-2"><span class="n">4.2.</span>설치와 접속<a class="edit" href="#s4-2">[편집]</a></h3>
+<p>postgresql.org에서 Windows용 EDB 설치 프로그램을 받아 설치했다. 구성 요소는 서버, pgAdmin 4, Stack Builder, 명령줄 도구다.</p>
+<div class="flow"><span>설치 프로그램 실행</span><i>→</i><span>구성 요소 선택</span><i>→</i><span>설치 경로, 데이터 경로</span><i>→</i><span>postgres 암호</span><i>→</i><span>포트 5432</span><i>→</i><span>로캘</span><i>→</i><span>설치와 Stack Builder</span></div>
+<ul><li>슈퍼유저 이름은 postgres이고 설치할 때 암호를 정한다</li><li>기본 포트는 5432이고 서비스는 postgresql-x64-버전 이름으로 등록된다</li><li>Stack Builder는 추가 도구와 드라이버를 내려받는 패키지 관리 도구다</li></ul>
+<p>접속 도구는 두 가지를 썼다. pgAdmin은 PostgreSQL 전용 관리 도구이고 DBeaver는 Apache 2 라이선스의 무료 오픈소스로 여러 DBMS를 한 도구에서 다룬다. DBeaver에서는 새 연결을 만들 때 PostgreSQL을 고르고 호스트, 포트, 데이터베이스, 사용자, 암호를 넣고 연결 테스트를 한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 106" class="dg" role="img" aria-label="JDBC 형식의 PostgreSQL 연결 문자열을 호스트, 포트, 데이터베이스로 나눈 구조"><rect x="14" y="20" width="140" height="40" rx="4" class="b2"/><text x="84.0" y="44.0" class="t">jdbc:postgresql://</text><rect x="164" y="20" width="110" height="40" rx="4" class="b0"/><text x="219.0" y="36.5" class="t">호스트</text><text x="219.0" y="51.5" class="s">localhost</text><rect x="284" y="20" width="90" height="40" rx="4" class="b0"/><text x="329.0" y="36.5" class="t">포트</text><text x="329.0" y="51.5" class="s">5432</text><rect x="384" y="20" width="242" height="40" rx="4" class="b0"/><text x="505.0" y="36.5" class="t">데이터베이스</text><text x="505.0" y="51.5" class="s">postgres</text><text x="320" y="90" class="s">인증은 사용자 postgres와 설치 때 정한 암호이고 연결 테스트로 서버 버전을 확인한다</text></svg>
+  <figcaption>DBeaver 연결 설정</figcaption>
+</figure>
+<h3 id="s4-3"><span class="n">4.3.</span>서버의 객체 구조<a class="edit" href="#s4-3">[편집]</a></h3>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 136" class="dg" role="img" aria-label="서버 아래 데이터베이스, 스키마가 있고 스키마 안에 테이블과 뷰, 인덱스, 함수, 시퀀스가 놓이는 계층"><rect x="14" y="14" width="130" height="40" rx="4" class="b1"/><text x="79.0" y="30.5" class="t">서버</text><text x="79.0" y="45.5" class="s">localhost:5432</text><rect x="174" y="14" width="130" height="40" rx="4" class="b1"/><text x="239.0" y="30.5" class="t">데이터베이스</text><text x="239.0" y="45.5" class="s">postgres</text><rect x="334" y="14" width="130" height="40" rx="4" class="b0"/><text x="399.0" y="30.5" class="t">스키마</text><text x="399.0" y="45.5" class="s">public, fms</text><rect x="494" y="14" width="132" height="40" rx="4" class="b0"/><text x="560.0" y="30.5" class="t">테이블</text><text x="560.0" y="45.5" class="s">행과 열</text><path d="M144 34 L174 34" class="ar"/><path d="M167.0 38.5 L174 34 L167.0 29.5" class="ar"/><path d="M304 34 L334 34" class="ar"/><path d="M327.0 38.5 L334 34 L327.0 29.5" class="ar"/><path d="M464 34 L494 34" class="ar"/><path d="M487.0 38.5 L494 34 L487.0 29.5" class="ar"/><rect x="14" y="88" width="100" height="32" rx="4" class="b2"/><text x="64.0" y="108.0" class="t">뷰</text><rect x="118" y="88" width="100" height="32" rx="4" class="b2"/><text x="168.0" y="108.0" class="t">인덱스</text><rect x="222" y="88" width="100" height="32" rx="4" class="b2"/><text x="272.0" y="108.0" class="t">함수와 프로시저</text><rect x="326" y="88" width="100" height="32" rx="4" class="b2"/><text x="376.0" y="108.0" class="t">시퀀스</text><rect x="430" y="88" width="100" height="32" rx="4" class="b2"/><text x="480.0" y="108.0" class="t">트리거 함수</text><rect x="534" y="88" width="100" height="32" rx="4" class="b2"/><text x="584.0" y="108.0" class="t">데이터 형식</text><path d="M399 54 L399 70 L62 70 L62 88" class="ar"/><path d="M399 70 L581 70 L581 88" class="ar"/></svg>
+  <figcaption>서버 객체의 계층</figcaption>
+</figure>
+<p>스키마는 이름 공간이다. 기본은 public이고 실습에서는 fms라는 스키마를 만들어 테이블을 모았다. 스키마 이름을 붙여 fms.chick_info처럼 쓴다. C#의 네임스페이스와 비슷하다.</p>
+<h3 id="s4-4"><span class="n">4.4.</span>C#에서 연결하기<a class="edit" href="#s4-4">[편집]</a></h3>
+<p>C#에서는 Npgsql ADO.NET 공급자를 NuGet으로 설치해서 쓴다. Azure Database for PostgreSQL 문서도 Npgsql을 권장한다.</p>
+<pre><code>using Npgsql;
+
+var cs = "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=...";
+await using var conn = new NpgsqlConnection(cs);
+await conn.OpenAsync();
+await using var cmd = new NpgsqlCommand(
+    "SELECT chick_no, egg_weight FROM fms.chick_info WHERE farm = @farm", conn);
+cmd.Parameters.AddWithValue("farm", "A");
+await using var rd = await cmd.ExecuteReaderAsync();
+while (await rd.ReadAsync())
+    Console.WriteLine($"{rd.GetString(0)} {rd.GetInt16(1)}");</code></pre>
+<p>값은 문자열 연결이 아니라 매개변수로 넘긴다. SQL 삽입 공격을 막고 형식도 맞는다.</p>
+<h3 id="s4-5"><span class="n">4.5.</span>데이터 형식<a class="edit" href="#s4-5">[편집]</a></h3>
+<p>열마다 형식을 정하면 잘못된 값이 들어오지 못하고 저장 공간과 연산 방식이 정해진다. 자주 쓰는 형식은 아래 정도다.</p><div class="tbl"><table class="wiki">
+  <tr><th>분류</th><th>형식</th><th>쓰임과 주의</th></tr>
+  <tr><td>정수</td><td>smallint(2바이트), integer(4바이트), bigint(8바이트)</td><td>범위에 맞춰 고른다. fms의 무게와 호흡수는 smallint</td></tr>
+  <tr><td>자동 번호</td><td>serial, bigserial</td><td>시퀀스를 붙인 정수. 새 표준 방식은 GENERATED AS IDENTITY</td></tr>
+  <tr><td>정확한 소수</td><td>numeric(p, s), decimal</td><td>금액처럼 오차가 없어야 하는 값. 체온은 numeric(3,1)</td></tr>
+  <tr><td>부동 소수</td><td>real(4바이트), double precision(8바이트)</td><td>근사값이다. 0.1+0.2가 0.3과 같지 않다</td></tr>
+  <tr><td>문자</td><td>char(n), varchar(n), text</td><td>char는 남는 자리를 공백으로 채운다. 길이 제한이 필요 없으면 text</td></tr>
+  <tr><td>날짜와 시간</td><td>date, time, timestamp, timestamptz</td><td>timestamptz는 시간대를 함께 다루고 now()가 돌려주는 형식이다</td></tr>
+  <tr><td>그 밖</td><td>boolean, bytea, 배열(int[]), json, jsonb, uuid</td><td>jsonb는 분해해 저장해서 검색과 인덱스에 유리하다</td></tr>
+</table></div><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 150" class="dg" role="img" aria-label="PostgreSQL 데이터 형식을 숫자, 문자, 날짜와 시간, 기타로 나눈 분류도"><rect x="250" y="12" width="140" height="30" rx="4" class="b1"/><text x="320.0" y="31.0" class="t">데이터 형식</text><path d="M320 42 L77 72" class="ar"/><path d="M83.4 66.7 L77 72 L84.5 75.6" class="ar"/><path d="M320 42 L237 72" class="ar"/><path d="M242.1 65.4 L237 72 L245.1 73.9" class="ar"/><path d="M320 42 L403 72" class="ar"/><path d="M394.9 73.9 L403 72 L397.9 65.4" class="ar"/><path d="M320 42 L563 72" class="ar"/><path d="M555.5 75.6 L563 72 L556.6 66.7" class="ar"/><rect x="12" y="72" width="130" height="66" rx="4" class="b0"/><text x="77.0" y="94.0" class="t">숫자</text><text x="77.0" y="109.0" class="s">smallint, integer</text><text x="77.0" y="124.0" class="s">numeric, real</text><rect x="172" y="72" width="130" height="66" rx="4" class="b0"/><text x="237.0" y="94.0" class="t">문자</text><text x="237.0" y="109.0" class="s">char(n), varchar(n)</text><text x="237.0" y="124.0" class="s">text</text><rect x="338" y="72" width="130" height="66" rx="4" class="b0"/><text x="403.0" y="94.0" class="t">날짜와 시간</text><text x="403.0" y="109.0" class="s">date, time</text><text x="403.0" y="124.0" class="s">timestamp(tz)</text><rect x="498" y="72" width="130" height="66" rx="4" class="b2"/><text x="563.0" y="94.0" class="t">그 밖</text><text x="563.0" y="109.0" class="s">boolean, bytea</text><text x="563.0" y="124.0" class="s">배열, jsonb, uuid</text></svg>
+  <figcaption>PostgreSQL 데이터 형식의 분류</figcaption>
+</figure><p>직접 돌려 보니 두 가지가 눈에 띄었다. float8로 0.1과 0.2를 더하면 0.3과 같지 않다고 나오고 numeric으로는 같다고 나온다. char(3)에 A를 넣으면 공백 두 개로 채워지지만 문자열을 이어 붙이거나 length를 구할 때는 뒤 공백이 무시된다.</p><pre><code>SELECT 0.1::float8 + 0.2::float8 = 0.3;   -- false
+SELECT 0.1::numeric + 0.2::numeric = 0.3;  -- true
+SELECT length('A'::char(3));                -- 1</code></pre>
+<h3 id="s4-6"><span class="n">4.6.</span>Python에서 연결하기<a class="edit" href="#s4-6">[편집]</a></h3>
+<p>Python에서는 psycopg2로 연결한다. 연결을 열고, 커서를 만들고, SQL을 실행하고, 쓰기 작업이면 커밋하고, 마지막에 닫는 순서다. 값은 문자열을 이어 붙이지 않고 %s 자리표시자에 튜플로 넘긴다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 120" class="dg" role="img" aria-label="psycopg2로 연결을 열고 커서로 실행한 뒤 커밋 또는 롤백하고 닫는 흐름"><rect x="10" y="40" width="100" height="44" rx="4" class="b1"/><text x="60.0" y="58.5" class="t">connect()</text><text x="60.0" y="73.5" class="s">연결</text><path d="M110 62 L132 62" class="ar"/><path d="M125.0 66.5 L132 62 L125.0 57.5" class="ar"/><rect x="134" y="40" width="100" height="44" rx="4" class="b1"/><text x="184.0" y="58.5" class="t">cursor()</text><text x="184.0" y="73.5" class="s">커서</text><path d="M234 62 L256 62" class="ar"/><path d="M249.0 66.5 L256 62 L249.0 57.5" class="ar"/><rect x="258" y="40" width="110" height="44" rx="4" class="b0"/><text x="313.0" y="58.5" class="t">execute()</text><text x="313.0" y="73.5" class="s">SQL, %s 값</text><path d="M368 62 L390 62" class="ar"/><path d="M383.0 66.5 L390 62 L383.0 57.5" class="ar"/><rect x="392" y="14" width="110" height="40" rx="4" class="b0"/><text x="447.0" y="30.5" class="t">commit()</text><text x="447.0" y="45.5" class="s">성공</text><rect x="392" y="70" width="110" height="40" rx="4" class="b2"/><text x="447.0" y="86.5" class="t">rollback()</text><text x="447.0" y="101.5" class="s">오류</text><path d="M502 34 L526 56" class="ar"/><path d="M517.8 54.6 L526 56 L523.9 48.0" class="ar"/><path d="M502 90 L526 68" class="ar"/><path d="M523.9 76.0 L526 68 L517.8 69.4" class="ar"/><rect x="528" y="40" width="100" height="44" rx="4" class="b1"/><text x="578.0" y="58.5" class="t">close()</text><text x="578.0" y="73.5" class="s">정리</text></svg>
+  <figcaption>psycopg2의 기본 흐름</figcaption>
+</figure><pre><code>import psycopg2
+
+conn = psycopg2.connect(host="localhost", port=5432,
+                        dbname="postgres", user="postgres", password="...")
+cur = conn.cursor()
+try:
+    cur.execute("INSERT INTO fms.master_code VALUES (%s, %s, %s, %s)",
+                ("breeds", "txt", "R1", "Ross"))
+    conn.commit()
+except Exception as e:
+    conn.rollback()          # 롤백하지 않으면 다음 문장이 모두 실패한다
+    print(e)
+finally:
+    cur.close(); conn.close()</code></pre><ul><li>psycopg2의 연결은 기본이 자동 커밋이 아니다. DBeaver와 반대라서 commit()을 부르지 않으면 다른 연결에서 변경이 보이지 않는다</li><li>한 문장이 실패하면 트랜잭션이 실패 상태가 되고 rollback() 전까지 다음 execute()가 InFailedSqlTransaction 오류로 모두 막힌다</li><li>조회 결과는 fetchall()로 받고 열 이름은 cursor.description에서 꺼내 pandas DataFrame을 만든다</li><li>SQLAlchemy의 create_engine으로 엔진을 만들면 pandas.read_sql_query로 쿼리 결과를 바로 DataFrame으로 읽는다</li><li>접속 정보는 코드에 쓰지 않고 .env 파일과 python-dotenv로 환경 변수에서 읽는다</li></ul><pre><code>import pandas as pd
+from sqlalchemy import create_engine
+
+engine = create_engine("postgresql+psycopg2://user:pw@localhost:5432/postgres")
+df = pd.read_sql_query("SELECT * FROM fms.chick_info", engine)</code></pre><p>C#의 Npgsql과 비교하면 connect가 NpgsqlConnection.Open, cursor.execute가 NpgsqlCommand, %s 자리표시자가 매개변수, commit이 트랜잭션의 Commit에 해당한다. 다만 Npgsql은 BeginTransaction을 부르지 않으면 문장마다 자동 커밋이라 기본 동작이 psycopg2와 반대다.</p>
+<h2 id="s5"><span class="n">5.</span>실습 데이터베이스 fms<a class="edit" href="#s5">[편집]</a></h2>
+<div class="key"><b>핵심</b>육계의 사육, 건강, 생산, 출하를 육계번호 하나로 연결한 농장관리시스템이다</div>
+<h3 id="s5-1"><span class="n">5.1.</span>업무 흐름과 테이블<a class="edit" href="#s5-1">[편집]</a></h3>
+<p>fms(Farm Management System) 스키마는 병아리가 부화해서 사육되고, 건강을 점검받고, 생산 검수를 거쳐 고객사로 출하되는 흐름을 담는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 150" class="dg" role="img" aria-label="부화와 사육, 건강 점검, 생산 검수, 출하로 이어지는 흐름과 각 단계의 테이블, 코드와 단위 참조 테이블"><rect x="8" y="20" width="144" height="56" rx="4" class="b0"/><text x="80.0" y="44.5" class="t">부화와 사육</text><text x="80.0" y="59.5" class="s">chick_info + env_cond</text><path d="M152 48 L166 48" class="ar"/><path d="M159.0 52.5 L166 48 L159.0 43.5" class="ar"/><rect x="166" y="20" width="144" height="56" rx="4" class="b1"/><text x="238.0" y="44.5" class="t">건강 점검</text><text x="238.0" y="59.5" class="s">health_cond</text><path d="M310 48 L324 48" class="ar"/><path d="M317.0 52.5 L324 48 L317.0 43.5" class="ar"/><rect x="324" y="20" width="144" height="56" rx="4" class="b0"/><text x="396.0" y="44.5" class="t">생산 검수</text><text x="396.0" y="59.5" class="s">prod_result</text><path d="M468 48 L482 48" class="ar"/><path d="M475.0 52.5 L482 48 L475.0 43.5" class="ar"/><rect x="482" y="20" width="144" height="56" rx="4" class="b1"/><text x="554.0" y="44.5" class="t">출하</text><text x="554.0" y="59.5" class="s">ship_result</text><rect x="8" y="100" width="300" height="34" rx="4" class="b2"/><text x="158.0" y="121.0" class="t">master_code: 코드 값의 뜻</text><rect x="324" y="100" width="300" height="34" rx="4" class="b2"/><text x="474.0" y="121.0" class="t">unit: 열의 단위</text></svg>
+  <figcaption>농장관리시스템의 업무 흐름</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>테이블</th><th>내용</th><th>주요 열</th></tr>
+  <tr><td>chick_info</td><td>육계 기본 정보</td><td>chick_no, breeds, gender, hatchday, egg_weight, vaccination1, vaccination2, farm</td></tr>
+  <tr><td>health_cond</td><td>건강 상태 점검</td><td>chick_no, check_date, weight, body_temp, breath_rate, feed_intake, diarrhea_yn, note</td></tr>
+  <tr><td>prod_result</td><td>생산 실적과 검수</td><td>chick_no, prod_date, raw_weight, disease_yn, size_stand, pass_fail</td></tr>
+  <tr><td>ship_result</td><td>출하 실적</td><td>chick_no, order_no, customer, due_date, arrival_date, destination</td></tr>
+  <tr><td>env_cond</td><td>사육장 환경</td><td>farm, date, temp, humid, light_hr, lux</td></tr>
+  <tr><td>master_code</td><td>코드 테이블</td><td>column_nm, type, code, code_desc</td></tr>
+  <tr><td>unit</td><td>단위 테이블</td><td>column_nm, unit</td></tr>
+</table></div>
+<h3 id="s5-2"><span class="n">5.2.</span>관계와 제약<a class="edit" href="#s5-2">[편집]</a></h3>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 226" class="dg" role="img" aria-label="chick_info의 기본 키를 health_cond, prod_result, ship_result가 외래 키로 참조하고 환경, 코드, 단위 테이블은 값으로 연결되는 관계"><rect x="250" y="14" width="140" height="46" rx="4" class="b0"/><text x="320.0" y="33.5" class="t">chick_info</text><text x="320.0" y="48.5" class="s">PK chick_no</text><rect x="14" y="112" width="190" height="46" rx="4" class="b1"/><text x="109.0" y="131.5" class="t">health_cond</text><text x="109.0" y="146.5" class="s">FK chick_no</text><rect x="224" y="112" width="190" height="46" rx="4" class="b1"/><text x="319.0" y="131.5" class="t">prod_result</text><text x="319.0" y="146.5" class="s">FK chick_no</text><rect x="434" y="112" width="190" height="46" rx="4" class="b1"/><text x="529.0" y="131.5" class="t">ship_result</text><text x="529.0" y="146.5" class="s">FK chick_no</text><path d="M320 60 L320 84 L109 84 L109 112" class="ar"/><path d="M320 84 L319 112" class="ar"/><path d="M320 84 L529 84 L529 112" class="ar"/><rect x="14" y="176" width="190" height="36" rx="4" class="b2"/><text x="109.0" y="198.0" class="t">env_cond: 사육장 farm과 날짜</text><rect x="224" y="176" width="190" height="36" rx="4" class="b2"/><text x="319.0" y="198.0" class="t">master_code: 코드의 뜻</text><rect x="434" y="176" width="192" height="36" rx="4" class="b2"/><text x="530.0" y="198.0" class="t">unit: 열의 단위</text></svg>
+  <figcaption>fms의 관계</figcaption>
+</figure>
+<p>chick_info의 chick_no가 기본 키이고 나머지 세 테이블이 외래 키로 참조한다. 육계번호는 사육장 문자, 연도 두 자리 같은 규칙을 담고 있어서 left와 substring으로 출신 농장과 연도를 뽑는다. 코드 값(품종 C1, 성별 M, 검수 P)은 master_code에서 풀고, 단위(g, ℃, cnt/min)는 unit에서 가져와 붙인다.</p>
+<h3 id="s5-3"><span class="n">5.3.</span>만들기와 적재<a class="edit" href="#s5-3">[편집]</a></h3>
+<p>스키마를 만들고 열마다 형식과 주석을 정한 뒤 CSV를 가져왔다. 형식은 정해진 길이의 코드는 character, 작은 정수는 smallint, 체온은 numeric(3,1), 날짜는 date를 썼다.</p>
+<pre><code>CREATE SCHEMA fms;
+CREATE TABLE fms.chick_info (
+  chick_no   character(8) PRIMARY KEY,
+  breeds     character(2) NOT NULL,
+  gender     character(1) NOT NULL,
+  hatchday   date NOT NULL,
+  egg_weight smallint NOT NULL,
+  farm       character(1) NOT NULL
+);
+COMMENT ON TABLE  fms.chick_info IS '육계정보';
+COMMENT ON COLUMN fms.chick_info.hatchday IS '부화일자';</code></pre>
+<ul><li>DBeaver의 데이터 가져오기로 CSV를 테이블에 넣었다. 한글이 있는 CSV는 인코딩을 맞춘다</li><li>COMMENT ON으로 테이블과 열에 설명을 달면 도구에서 설명이 보인다</li><li>문자열로 들어온 날짜 열은 ALTER TABLE로 date 형식으로 바꾼다</li></ul>
+<h3 id="s5-4"><span class="n">5.4.</span>제약 조건과 무결성<a class="edit" href="#s5-4">[편집]</a></h3>
+<p>무결성은 데이터가 저장되고 바뀌는 동안 정확하고 서로 모순되지 않는 상태를 말한다. 이것을 사람의 주의가 아니라 데이터베이스가 지키게 하는 장치가 제약 조건이다.</p><div class="tbl"><table class="wiki">
+  <tr><th>제약</th><th>하는 일</th><th>fms와 실습의 예</th></tr>
+  <tr><td>NOT NULL</td><td>값을 반드시 넣게 한다</td><td>품종, 성별, 부화일</td></tr>
+  <tr><td>UNIQUE</td><td>같은 값이 두 번 들어오지 못한다. 여러 열에 걸 수 있다</td><td>아이디, 이메일</td></tr>
+  <tr><td>PRIMARY KEY</td><td>NOT NULL과 UNIQUE를 합친 대표 식별자. 테이블에 하나</td><td>chick_no</td></tr>
+  <tr><td>FOREIGN KEY</td><td>다른 테이블의 키에 있는 값만 허용(참조 무결성)</td><td>health_cond.chick_no</td></tr>
+  <tr><td>DEFAULT</td><td>값을 생략하면 넣을 기본값</td><td>등록 시각, 판매 상태</td></tr>
+  <tr><td>CHECK</td><td>조건식을 만족하는 값만 허용</td><td>나이 18 이상, 무게 0 이상</td></tr>
+  <tr><td>EXCLUDE</td><td>지정한 연산자로 비교해 겹치는 두 행을 막는다</td><td>같은 회의실의 겹치는 예약</td></tr>
+</table></div><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 160" class="dg" role="img" aria-label="부모 테이블 customers와 자식 테이블 orders의 관계에서 부모에 없는 고객 번호로 주문을 넣으면 외래 키가 거부하는 모습"><rect x="20" y="30" width="180" height="60" rx="4" class="b0"/><text x="110.0" y="56.5" class="t">customers (부모)</text><text x="110.0" y="71.5" class="s">customer_id PK: 1, 2, 3</text><rect x="330" y="30" width="180" height="60" rx="4" class="b1"/><text x="420.0" y="56.5" class="t">orders (자식)</text><text x="420.0" y="71.5" class="s">customer_id FK</text><path d="M330 60 L202 60" class="ar"/><path d="M209.0 55.5 L202 60 L209.0 64.5" class="ar"/><text x="266" y="52" class="s">참조</text><rect x="330" y="108" width="180" height="40" rx="4" class="bx"/><text x="420.0" y="124.5" class="t">customer_id = 99 입력</text><text x="420.0" y="139.5" class="s">부모에 없음, 거부</text><text x="560" y="64" class="s">1, 2, 3만 허용</text></svg>
+  <figcaption>외래 키와 참조 무결성</figcaption>
+</figure><p>PK는 UNIQUE에 NOT NULL을 더한 것이라는 점, UNIQUE는 NULL을 여러 개 허용한다는 점이 헷갈리기 쉽다. NULL끼리는 같은 값으로 보지 않기 때문이다. EXCLUDE는 UNIQUE를 일반화한 것으로 회의실 번호는 같음(=), 예약 시간은 겹침(&&)으로 비교하면 겹치는 예약을 넣을 때 오류가 난다.</p><pre><code>CREATE EXTENSION btree_gist;   -- 정수 열을 GiST 인덱스에서 = 로 비교하려면 필요
+CREATE TABLE booking (
+  room   int,
+  during tsrange,
+  EXCLUDE USING gist (room WITH =, during WITH &amp;&amp;)
+);
+INSERT INTO booking VALUES (1, '[2025-01-01 10:00, 2025-01-01 11:00)');
+INSERT INTO booking VALUES (1, '[2025-01-01 10:30, 2025-01-01 12:00)');
+-- ERROR: conflicting key value violates exclusion constraint</code></pre><p>실습에서는 user_info와 arrival 테이블을 DBeaver 화면으로 만들고 arrival에 user_info를 참조하는 외래 키를 건 뒤, 일부러 규칙에 어긋나는 값을 넣어 PK, CHECK, FK 오류가 나는 것까지 보았다.</p>
+<h3 id="s5-5"><span class="n">5.5.</span>테이블 명세서와 가져오기<a class="edit" href="#s5-5">[편집]</a></h3>
+<p>테이블을 만들기 전에 테이블 명세서를 쓴다. 테이블마다 용도, 이름, 작성자, 예상 건수 같은 기록과 열마다 이름, 형식, 길이, 키, NULL 허용, 기본값, 설명을 적는 문서다. fms는 7개 테이블을 주제, 핵심 열, 주요 제약으로 요약해 두고 시작했다.</p><div class="tbl"><table class="wiki">
+  <tr><th>방법</th><th>하는 일</th><th>메모</th></tr>
+  <tr><td>화면으로 만들기</td><td>DBeaver나 pgAdmin에서 테이블을 만들고 열, 키, 제약을 입력</td><td>만든 뒤 SQL 탭에서 DDL을 확인할 수 있다</td></tr>
+  <tr><td>SQL로 만들기</td><td>CREATE TABLE IF NOT EXISTS와 COMMENT ON을 스크립트로 실행</td><td>다시 만들 수 있어 기록과 공유에 낫다</td></tr>
+  <tr><td>CSV 가져오기</td><td>테이블 우클릭, 데이터 가져오기에서 파일, 구분자, 헤더, 인코딩, 열 매핑을 정한다</td><td>외래 키 순서대로 부모 테이블부터 넣는다</td></tr>
+</table></div><ul><li>가져오기 설정에는 전송 중 참조 무결성 검사를 끄는 옵션, 트랜잭션 사용, 몇 행마다 커밋할지 정하는 옵션이 있다</li><li>검사를 끄면 자식 테이블을 먼저 넣어도 통과하지만 잘못된 참조가 남을 수 있어 기본값(검사함)으로 두었다</li><li>헤더 위치와 인코딩을 맞추지 않으면 첫 행이 데이터로 들어가거나 한글이 깨진다</li></ul>
+<h2 id="s6"><span class="n">6.</span>데이터 조회<a class="edit" href="#s6">[편집]</a></h2>
+<div class="key"><b>핵심</b>조회는 FROM에서 시작해 WHERE, GROUP BY, HAVING을 거쳐 SELECT와 ORDER BY로 끝난다</div>
+<h3 id="s6-1"><span class="n">6.1.</span>기본 조회와 정렬<a class="edit" href="#s6-1">[편집]</a></h3>
+<pre><code>SELECT chick_no "Number", breeds 품종, hatchday AS "부화 날짜"
+FROM fms.chick_info;                              -- 별칭은 AS 없이도 된다
+
+SELECT chick_no, hatchday, egg_weight
+FROM fms.chick_info
+ORDER BY egg_weight DESC, hatchday ASC, chick_no
+LIMIT 5 OFFSET 1;                                 -- 2번째부터 5건
+
+SELECT count(DISTINCT egg_weight) FROM fms.chick_info;</code></pre>
+<ul><li>별칭에 공백이나 대소문자가 필요하면 큰따옴표로 감싼다</li><li>ORDER BY는 열 여러 개를 쓰고 열마다 ASC와 DESC를 정한다</li><li>LIMIT은 건수, OFFSET은 건너뛸 건수다. C#의 Skip과 Take에 해당한다</li><li>DISTINCT는 중복을 없애고 count와 함께 쓰면 종류 수를 센다</li></ul>
+<h3 id="s6-2"><span class="n">6.2.</span>WHERE 조건<a class="edit" href="#s6-2">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>조건</th><th>예</th><th>메모</th></tr>
+  <tr><td>비교와 논리</td><td>WHERE gender = 'F'  /  egg_weight >= 70 OR egg_weight <= 65</td><td>AND와 OR, 괄호로 묶는다</td></tr>
+  <tr><td>범위</td><td>WHERE egg_weight BETWEEN 65 AND 70</td><td>양 끝을 포함한다</td></tr>
+  <tr><td>목록</td><td>WHERE breeds IN ('C1', 'D1', 'B1')</td><td>OR 여러 개와 같다</td></tr>
+  <tr><td>결측</td><td>WHERE note IS NOT NULL</td><td>NULL은 = 으로 비교하지 못하고 IS를 쓴다</td></tr>
+</table></div>
+<p>smallint 열에 BETWEEN 65 AND 70 대신 문자열 '65'와 '70'을 써도 자동 형변환되어 같은 결과가 나온다. 의도하지 않은 형변환은 인덱스 사용을 막을 수 있어서 형식을 맞춰 쓴다.</p>
+<h3 id="s6-3"><span class="n">6.3.</span>문자열과 집계<a class="edit" href="#s6-3">[편집]</a></h3>
+<pre><code>SELECT chick_no,
+       left(chick_no, 1)               AS 출신농장,
+       '20' || substring(chick_no,2,2) AS 출신년도
+FROM fms.chick_info;
+
+SELECT count(egg_weight), sum(egg_weight), avg(egg_weight),
+       min(egg_weight), max(egg_weight)
+FROM fms.chick_info;
+
+SELECT farm, gender, COUNT(*) AS chick_count, ROUND(AVG(egg_weight), 2) AS avg_weight
+FROM fms.chick_info
+WHERE egg_weight &gt;= 65
+GROUP BY farm, gender
+HAVING COUNT(*) &gt;= 8
+ORDER BY avg_weight DESC;</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 112" class="dg" role="img" aria-label="FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT 순서의 SQL 논리적 실행 순서"><rect x="6" y="24" width="80" height="40" rx="4" class="b0"/><text x="46.0" y="48.0" class="t">FROM</text><path d="M86 44 L96 44" class="ar"/><path d="M89.0 48.5 L96 44 L89.0 39.5" class="ar"/><rect x="96" y="24" width="80" height="40" rx="4" class="b1"/><text x="136.0" y="48.0" class="t">WHERE</text><path d="M176 44 L186 44" class="ar"/><path d="M179.0 48.5 L186 44 L179.0 39.5" class="ar"/><rect x="186" y="24" width="80" height="40" rx="4" class="b1"/><text x="226.0" y="48.0" class="t">GROUP BY</text><path d="M266 44 L276 44" class="ar"/><path d="M269.0 48.5 L276 44 L269.0 39.5" class="ar"/><rect x="276" y="24" width="80" height="40" rx="4" class="b1"/><text x="316.0" y="48.0" class="t">HAVING</text><path d="M356 44 L366 44" class="ar"/><path d="M359.0 48.5 L366 44 L359.0 39.5" class="ar"/><rect x="366" y="24" width="80" height="40" rx="4" class="b0"/><text x="406.0" y="48.0" class="t">SELECT</text><path d="M446 44 L456 44" class="ar"/><path d="M449.0 48.5 L456 44 L449.0 39.5" class="ar"/><rect x="456" y="24" width="80" height="40" rx="4" class="b1"/><text x="496.0" y="48.0" class="t">ORDER BY</text><path d="M536 44 L546 44" class="ar"/><path d="M539.0 48.5 L546 44 L539.0 39.5" class="ar"/><rect x="546" y="24" width="80" height="40" rx="4" class="b1"/><text x="586.0" y="48.0" class="t">LIMIT</text><text x="320" y="96" class="s">작성 순서는 SELECT가 먼저지만 실행은 FROM부터 시작한다</text></svg>
+  <figcaption>SQL의 논리적 실행 순서</figcaption>
+</figure>
+<p>WHERE는 그룹으로 묶기 전에 행을 거르고 HAVING은 묶은 뒤의 그룹을 거른다. ORDER BY에서는 SELECT에서 만든 별칭을 쓸 수 있다.</p>
+<h3 id="s6-4"><span class="n">6.4.</span>변환 함수와 CASE<a class="edit" href="#s6-4">[편집]</a></h3>
+<pre><code>SELECT hatchday, to_char(hatchday, 'Mon') FROM fms.chick_info;
+
+ALTER TABLE fms.chick_info
+  ALTER COLUMN hatchday TYPE date USING hatchday::date;
+
+SELECT chick_no, egg_weight,
+       CASE WHEN egg_weight &gt;= 69 THEN 'L'
+            WHEN egg_weight &gt;= 65 THEN 'M'
+            ELSE 'S' END AS grade
+FROM fms.chick_info;
+
+SELECT chick_no, COALESCE(note, '없음') AS note_text FROM fms.health_cond;</code></pre>
+<ul><li>::는 PostgreSQL의 형변환 연산자이고 CAST(x AS 형식)과 같다</li><li>USING은 열 형식을 바꿀 때 기존 값을 새 형식으로 바꾸는 식이다</li><li>CASE는 위에서부터 처음 맞는 조건을 쓴다. C#의 switch 식이나 삼항 연산자와 비슷하다</li><li>COALESCE는 NULL이면 대신할 값을 준다</li></ul>
+<h3 id="s6-5"><span class="n">6.5.</span>JOIN과 UNION<a class="edit" href="#s6-5">[편집]</a></h3>
+<pre><code>SELECT a.chick_no, a.raw_weight, a.pass_fail, b.order_no, b.customer
+FROM fms.prod_result a
+INNER JOIN fms.ship_result b ON a.chick_no = b.chick_no;
+
+SELECT c.gender, round(avg(p.raw_weight), 1)
+FROM fms.prod_result p JOIN fms.chick_info c ON c.chick_no = p.chick_no
+GROUP BY c.gender;</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 124" class="dg" role="img" aria-label="A와 B에 모두 있는 행을 잇는 INNER JOIN, A 전체를 유지하는 LEFT JOIN, 결과를 위아래로 합치는 UNION"><rect x="20" y="20" width="130" height="60" rx="4" class="b2"/><text x="85.0" y="54.0" class="t">A만 있는 행</text><rect x="160" y="20" width="130" height="60" rx="4" class="b0"/><text x="225.0" y="46.5" class="t">A와 B 모두</text><text x="225.0" y="61.5" class="s">INNER JOIN</text><rect x="300" y="20" width="130" height="60" rx="4" class="b2"/><text x="365.0" y="54.0" class="t">B만 있는 행</text><text x="155" y="106" class="s l">LEFT JOIN은 A 전체에 B를 붙이고 없으면 NULL</text><rect x="450" y="20" width="176" height="60" rx="4" class="b1"/><text x="538.0" y="46.5" class="t">UNION</text><text x="538.0" y="61.5" class="s">결과를 위아래로 합침</text></svg>
+  <figcaption>JOIN과 UNION</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>하는 일</th><th>C# 관점</th></tr>
+  <tr><td>INNER JOIN</td><td>양쪽에 일치하는 행만 가로로 잇는다</td><td>LINQ의 Join</td></tr>
+  <tr><td>LEFT JOIN</td><td>왼쪽은 모두 남기고 없는 쪽은 NULL</td><td>GroupJoin과 DefaultIfEmpty</td></tr>
+  <tr><td>UNION</td><td>결과를 세로로 합치고 중복을 없앤다(UNION ALL은 중복 유지)</td><td>Union과 Concat</td></tr>
+</table></div>
+<p>테이블을 FROM에 콤마로 나열하고 WHERE에서 연결하는 옛 방식도 같은 결과를 내지만 JOIN 구문이 조건의 의도가 분명하다.</p>
+<h3 id="s6-6"><span class="n">6.6.</span>서브쿼리<a class="edit" href="#s6-6">[편집]</a></h3>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 110" class="dg" role="img" aria-label="WHERE, FROM, SELECT 절에서 쓰는 세 가지 서브쿼리"><rect x="14" y="20" width="190" height="70" rx="4" class="b0"/><text x="109.0" y="51.5" class="t">WHERE 서브쿼리</text><text x="109.0" y="66.5" class="s">값 하나를 비교에 사용</text><rect x="225" y="20" width="190" height="70" rx="4" class="b1"/><text x="320.0" y="51.5" class="t">인라인 뷰</text><text x="320.0" y="66.5" class="s">FROM 안의 결과 집합</text><rect x="436" y="20" width="190" height="70" rx="4" class="b2"/><text x="531.0" y="51.5" class="t">스칼라 서브쿼리</text><text x="531.0" y="66.5" class="s">SELECT 안의 값 하나</text></svg>
+  <figcaption>서브쿼리의 위치</figcaption>
+</figure>
+<pre><code>-- 평균보다 무거운 알
+SELECT chick_no, egg_weight FROM fms.chick_info
+WHERE egg_weight &gt; (SELECT avg(egg_weight) FROM fms.chick_info);
+
+-- 스칼라 서브쿼리: 코드의 뜻 붙이기
+SELECT a.chick_no, a.breeds,
+       (SELECT m.code_desc FROM fms.master_code m
+         WHERE m.column_nm = 'breeds' AND m.code = a.breeds) AS 품종
+FROM fms.chick_info a;</code></pre>
+<p>스칼라 서브쿼리는 한 행만 돌려줘야 한다. 코드 테이블에서 뜻을 붙이는 용도로 자주 쓴다.</p>
+<h3 id="s6-7"><span class="n">6.7.</span>윈도 함수<a class="edit" href="#s6-7">[편집]</a></h3>
+<p>ROW_NUMBER() OVER (PARTITION BY 그룹열 ORDER BY 정렬열)는 그룹마다 순번을 매긴다. 품종별로 가장 무거운 닭 세 마리를 뽑을 때 쓴다. GROUP BY와 달리 행이 줄지 않는다.</p>
+<pre><code>SELECT x.*
+FROM (SELECT a.chick_no, a.breeds, b.raw_weight,
+             ROW_NUMBER() OVER (PARTITION BY a.breeds
+                                ORDER BY b.raw_weight DESC) AS rn
+      FROM fms.chick_info a JOIN fms.prod_result b ON a.chick_no = b.chick_no) x
+WHERE x.rn &lt;= 3;</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 158" class="dg" role="img" aria-label="품종별로 그룹을 나눠 무게 내림차순으로 순번을 매기고 순번 3 이하만 남기는 윈도 함수"><rect x="14" y="14" width="190" height="30" rx="4" class="b0"/><text x="109.0" y="33.0" class="t">품종 B1: 무게 내림차순</text><rect x="14" y="54" width="190" height="26" rx="4" class="b2"/><text x="109.0" y="71.0" class="t">rn = 1</text><rect x="14" y="84" width="190" height="26" rx="4" class="b2"/><text x="109.0" y="101.0" class="t">rn = 2</text><rect x="14" y="114" width="190" height="26" rx="4" class="b2"/><text x="109.0" y="131.0" class="t">rn = 3</text><rect x="224" y="14" width="190" height="30" rx="4" class="b1"/><text x="319.0" y="33.0" class="t">품종 C1: 무게 내림차순</text><rect x="224" y="54" width="190" height="26" rx="4" class="b2"/><text x="319.0" y="71.0" class="t">rn = 1</text><rect x="224" y="84" width="190" height="26" rx="4" class="b2"/><text x="319.0" y="101.0" class="t">rn = 2</text><rect x="224" y="114" width="190" height="26" rx="4" class="b2"/><text x="319.0" y="131.0" class="t">rn = 3</text><rect x="434" y="14" width="190" height="30" rx="4" class="b2"/><text x="529.0" y="33.0" class="t">품종 C2: 무게 내림차순</text><rect x="434" y="54" width="190" height="26" rx="4" class="b2"/><text x="529.0" y="71.0" class="t">rn = 1</text><rect x="434" y="84" width="190" height="26" rx="4" class="b2"/><text x="529.0" y="101.0" class="t">rn = 2</text><rect x="434" y="114" width="190" height="26" rx="4" class="b2"/><text x="529.0" y="131.0" class="t">rn = 3</text></svg>
+  <figcaption>그룹별 순번</figcaption>
+</figure>
+<h3 id="s6-8"><span class="n">6.8.</span>실행 중 걸린 점<a class="edit" href="#s6-8">[편집]</a></h3>
+<ul><li>문장 끝에 전각 세미콜론(；)을 쓰면 문장 끝으로 인식되지 않아 뒤 문장과 합쳐져 문법 오류가 난다</li><li>집계 함수와 일반 열을 같이 SELECT하면 일반 열은 GROUP BY에 넣어야 한다</li><li>smallint 열을 문자열 상수와 비교해도 자동 형변환되어 동작한다. 그래도 형식을 맞춰 쓴다</li></ul>
+<h3 id="s6-9"><span class="n">6.9.</span>연산자와 문자열 함수<a class="edit" href="#s6-9">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>연산자</th><th>뜻</th><th>메모</th></tr>
+  <tr><td>=, <> 또는 !=</td><td>같다, 다르다</td><td></td></tr>
+  <tr><td>BETWEEN A AND B</td><td>A 이상 B 이하</td><td>양 끝 포함</td></tr>
+  <tr><td>IN, NOT IN</td><td>목록 안에 있다, 없다</td><td>NOT IN 목록에 NULL이 섞이면 결과가 비어 버린다</td></tr>
+  <tr><td>IS NULL, IS NOT NULL</td><td>값이 없다, 있다</td><td>NULL = NULL은 참이 아니라 NULL</td></tr>
+  <tr><td>LIKE 'A%'</td><td>A로 시작</td><td>% 는 0자 이상, _ 는 정확히 한 글자</td></tr>
+  <tr><td>ILIKE 'a%'</td><td>대소문자 무시 LIKE</td><td>PostgreSQL 전용</td></tr>
+  <tr><td>~ 'A|B', regexp_like(열, 'A|B')</td><td>정규식 일치</td><td>A|B는 A 또는 B가 있으면 참</td></tr>
+  <tr><td>AND, OR, NOT</td><td>논리 연산</td><td>우선순위는 NOT, AND, OR. 섞을 때는 괄호</td></tr>
+</table></div><div class="tbl"><table class="wiki">
+  <tr><th>함수</th><th>하는 일</th></tr>
+  <tr><td>left, right, substring(문자열, 시작, 길이)</td><td>앞, 뒤, 가운데 일부를 자른다</td></tr>
+  <tr><td>length</td><td>글자 수</td></tr>
+  <tr><td>||</td><td>문자열 이어 붙이기</td></tr>
+  <tr><td>upper, lower</td><td>대문자, 소문자로</td></tr>
+  <tr><td>replace(문자열, 찾을 것, 바꿀 것)</td><td>모두 바꾼다</td></tr>
+  <tr><td>regexp_replace(문자열, 패턴, 바꿀 것, 'g')</td><td>정규식으로 바꾼다. 'g'가 없으면 처음 한 곳만</td></tr>
+  <tr><td>trim</td><td>앞뒤 공백 제거</td></tr>
+</table></div><p>replace와 regexp_replace는 이름이 비슷해도 동작이 다르다. replace는 일치하는 곳을 모두 바꾸지만 regexp_replace는 플래그 'g'를 주지 않으면 처음 하나만 바꾼다. 'ABAB'에 패턴 'A|B'를 X로 바꾸면 플래그 없이 XBAB, 'g'를 주면 XXXX가 된다.</p>
+<h3 id="s6-10"><span class="n">6.10.</span>형식 변환과 NULL 처리<a class="edit" href="#s6-10">[편집]</a></h3>
+<p>형식 변환 함수는 템플릿 패턴으로 모양을 정한다. 날짜를 글자로 바꾸는 to_char, 글자를 날짜로 바꾸는 to_date, 글자를 숫자로 바꾸는 to_number를 썼다.</p><div class="tbl"><table class="wiki">
+  <tr><th>패턴</th><th>뜻</th><th>예</th></tr>
+  <tr><td>YYYY</td><td>네 자리 연도</td><td>2025</td></tr>
+  <tr><td>MM, Mon, Month</td><td>월 숫자, 영문 약어, 영문 전체</td><td>04, Apr, April</td></tr>
+  <tr><td>DD</td><td>일</td><td>28</td></tr>
+  <tr><td>Dy, Day</td><td>요일 약어, 전체</td><td>Mon, Monday</td></tr>
+  <tr><td>HH(=HH12), HH24</td><td>12시간제, 24시간제 시</td><td>오후 3시는 03, 15</td></tr>
+  <tr><td>9, D</td><td>숫자 자리, 소수점</td><td>to_char(125.8, '999D9')</td></tr>
+</table></div><pre><code>SELECT to_char(timestamp '2025-04-28 15:00', 'YYYY HH HH24 Mon Dy');  -- 2025 03 15 Apr Mon
+SELECT to_date('05 Dec 2025', 'DD Mon YYYY');                          -- 2025-12-05
+SELECT to_number('125', '999');                                        -- 125
+
+SELECT humid, COALESCE(humid, 60), NULLIF(humid, 60) FROM fms.env_cond;</code></pre><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="COALESCE는 NULL을 기본값으로 바꾸고 NULLIF는 특정 값을 NULL로 바꾸는 반대 방향의 함수"><rect x="20" y="20" width="120" height="36" rx="4" class="b2"/><text x="80.0" y="42.0" class="t">NULL</text><path d="M140 38 L240 38" class="ar"/><path d="M233.0 42.5 L240 38 L233.0 33.5" class="ar"/><rect x="242" y="20" width="150" height="36" rx="4" class="b0"/><text x="317.0" y="42.0" class="t">COALESCE(x, 60)</text><path d="M392 38 L490 38" class="ar"/><path d="M483.0 42.5 L490 38 L483.0 33.5" class="ar"/><rect x="492" y="20" width="120" height="36" rx="4" class="b1"/><text x="552.0" y="42.0" class="t">60</text><rect x="20" y="76" width="120" height="36" rx="4" class="b1"/><text x="80.0" y="98.0" class="t">60</text><path d="M140 94 L240 94" class="ar"/><path d="M233.0 98.5 L240 94 L233.0 89.5" class="ar"/><rect x="242" y="76" width="150" height="36" rx="4" class="b0"/><text x="317.0" y="98.0" class="t">NULLIF(x, 60)</text><path d="M392 94 L490 94" class="ar"/><path d="M483.0 98.5 L490 94 L483.0 89.5" class="ar"/><rect x="492" y="76" width="120" height="36" rx="4" class="b2"/><text x="552.0" y="98.0" class="t">NULL</text></svg>
+  <figcaption>COALESCE와 NULLIF는 방향이 반대</figcaption>
+</figure><p>COALESCE는 결측값을 채울 때, NULLIF는 0으로 나누기를 피하려고 0을 NULL로 바꿀 때 주로 쓴다. 조회 단원 끝의 도전 미션은 상위 5개, 몸무게와 체온 조건, 부화일별 10마리 이상, 농장별 고조도 일수, 노트가 없으면 없음 표시, 평균보다 무거운 알, 합격 여부 분류, 고객사 등급처럼 지금까지의 조건, 집계, CASE, 서브쿼리를 한 번씩 섞어 쓰는 문제였다.</p>
+<h2 id="s7"><span class="n">7.</span>뷰, 피벗, 트랜잭션<a class="edit" href="#s7">[편집]</a></h2>
+<div class="key"><b>핵심</b>뷰는 저장된 조회식이고 트랜잭션은 자동 커밋 상태인지부터 확인해야 한다</div>
+<h3 id="s7-1"><span class="n">7.1.</span>뷰<a class="edit" href="#s7-1">[편집]</a></h3>
+<p>뷰는 SELECT 문에 이름을 붙여 저장한 가상 테이블이다. 데이터는 따로 저장하지 않고 조회할 때마다 식이 실행된다. 복잡한 조인과 코드 변환을 뷰 하나로 감춰 두고 사용자는 단순하게 조회한다.</p>
+<pre><code>CREATE OR REPLACE VIEW fms.breeds_prod(prod_date, breeds_nm, total_sum) AS
+SELECT a.prod_date, m.code_desc, sum(a.raw_weight)
+FROM fms.prod_result a
+JOIN fms.chick_info b ON a.chick_no = b.chick_no
+JOIN fms.master_code m ON b.breeds = m.code
+GROUP BY a.prod_date, m.code_desc;
+
+SELECT * FROM fms.breeds_prod;
+COMMENT ON VIEW fms.breeds_prod IS '품종별 생산실적';</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 96" class="dg" role="img" aria-label="사용자가 뷰를 조회하면 뷰의 저장된 식이 여러 테이블을 조인해 결과를 만드는 구조"><rect x="14" y="20" width="190" height="56" rx="4" class="b2"/><text x="109.0" y="44.5" class="t">사용자</text><text x="109.0" y="59.5" class="s">SELECT * FROM 뷰</text><rect x="225" y="20" width="190" height="56" rx="4" class="b1"/><text x="320.0" y="44.5" class="t">뷰</text><text x="320.0" y="59.5" class="s">저장된 조회식</text><rect x="436" y="20" width="190" height="56" rx="4" class="b0"/><text x="531.0" y="44.5" class="t">테이블 여러 개</text><text x="531.0" y="59.5" class="s">JOIN과 코드 변환</text><path d="M204 48 L225 48" class="ar"/><path d="M218.0 52.5 L225 48 L218.0 43.5" class="ar"/><path d="M415 48 L436 48" class="ar"/><path d="M429.0 52.5 L436 48 L429.0 43.5" class="ar"/></svg>
+  <figcaption>뷰의 동작</figcaption>
+</figure>
+<h3 id="s7-2"><span class="n">7.2.</span>피벗과 언피벗<a class="edit" href="#s7-2">[편집]</a></h3>
+<p>행을 열로 돌리는 피벗은 CASE와 SUM으로 만드는 방법과 tablefunc 확장의 crosstab을 쓰는 방법이 있다. 열을 행으로 돌리는 언피벗은 UNION이나 unnest를 쓴다.</p>
+<pre><code>-- CASE로 피벗
+SELECT hatchday,
+       SUM(CASE WHEN gender='M' THEN 1 ELSE 0 END) AS Male,
+       SUM(CASE WHEN gender='F' THEN 1 ELSE 0 END) AS Female
+FROM fms.chick_info GROUP BY hatchday ORDER BY 1;
+
+-- crosstab 피벗 (확장 설치 필요)
+CREATE EXTENSION tablefunc;
+SELECT * FROM crosstab(
+  'SELECT hatchday, gender, count(chick_no)::int FROM fms.chick_info
+   GROUP BY hatchday, gender ORDER BY hatchday, gender')
+AS pivot_r(hatchday date, "Female" int, "Male" int);
+
+-- 언피벗: unnest 두 개를 나란히
+SELECT chick_no,
+       unnest(ARRAY['body_temp','breath_rate','feed_intake']) AS health,
+       unnest(ARRAY[body_temp, breath_rate, feed_intake])      AS cond
+FROM fms.health_cond;</code></pre>
+<ul><li>crosstab의 결과 열 순서는 원본 쿼리의 정렬 순서와 맞아야 한다. 성별이 F, M 순으로 정렬되면 Female, Male 순으로 선언한다</li><li>CASE 방식은 확장이 없어도 되고 열이 고정일 때 가장 단순하다</li><li>unnest를 SELECT에 나란히 쓰면 배열이 같은 길이로 짝을 지어 풀린다</li></ul>
+<h3 id="s7-3"><span class="n">7.3.</span>INSERT, DELETE, 트랜잭션<a class="edit" href="#s7-3">[편집]</a></h3>
+<p>트랜잭션은 여러 명령을 하나로 묶어 모두 반영하거나 모두 취소하는 단위다. COMMIT은 반영, ROLLBACK은 취소다. 그런데 DBeaver나 psql의 기본은 자동 커밋이라서 BEGIN을 하지 않으면 INSERT가 바로 반영되고 뒤의 ROLLBACK은 아무 일도 하지 않는다. 실행하면 트랜잭션이 없다는 경고만 나온다.</p>
+<pre><code>INSERT INTO fms.master_code(column_nm, type, code, code_desc)
+VALUES ('breeds', 'txt', 'R1', 'Ross');
+ROLLBACK;     -- 경고: 진행 중인 트랜잭션이 없다. INSERT는 이미 반영됨
+
+BEGIN;
+DELETE FROM fms.master_code WHERE code = 'R1';
+ROLLBACK;     -- 삭제 취소, 행은 그대로
+
+BEGIN;
+DELETE FROM fms.master_code WHERE code = 'R1';
+COMMIT;       -- 삭제 반영</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 110" class="dg" role="img" aria-label="문장마다 바로 반영되는 자동 커밋과 BEGIN 이후 COMMIT이나 ROLLBACK을 기다리는 명시적 트랜잭션의 차이"><rect x="14" y="20" width="290" height="70" rx="4" class="b2"/><text x="159.0" y="44.0" class="t">자동 커밋</text><text x="159.0" y="59.0" class="s">문장마다 바로 반영</text><text x="159.0" y="74.0" class="s">ROLLBACK은 소용없다</text><rect x="336" y="20" width="290" height="70" rx="4" class="b0"/><text x="481.0" y="44.0" class="t">BEGIN 이후</text><text x="481.0" y="59.0" class="s">COMMIT 전까지 대기</text><text x="481.0" y="74.0" class="s">ROLLBACK으로 취소</text></svg>
+  <figcaption>자동 커밋과 명시적 트랜잭션</figcaption>
+</figure>
+<p>C#에서는 NpgsqlConnection.BeginTransaction()으로 같은 일을 하고 using 블록 끝에서 Commit을 부르지 않으면 롤백된다.</p>
+<h3 id="s7-4"><span class="n">7.4.</span>뷰를 쓸 때 따져 볼 것<a class="edit" href="#s7-4">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>좋은 점</th><th>따져 볼 점</th></tr>
+  <tr><td>재사용과 단순화</td><td>복잡한 조인과 코드 변환을 한 이름으로 감춘다</td><td>뷰 위에 뷰를 겹치면 실제 쿼리가 무엇인지 보기 어렵다</td></tr>
+  <tr><td>보안</td><td>필요한 열과 행만 보여 준다</td><td>권한은 뷰와 원본 테이블을 함께 설계한다</td></tr>
+  <tr><td>성능</td><td>저장하지 않으므로 항상 최신 값</td><td>조회할 때마다 정의가 실행된다. 결과를 저장하려면 구체화된 뷰와 REFRESH</td></tr>
+  <tr><td>변경</td><td>단순한 뷰(한 테이블, 집계 없음)는 INSERT, UPDATE가 원본에 반영된다</td><td>조인이나 집계가 있는 뷰는 바로 수정할 수 없다</td></tr>
+  <tr><td>제약</td><td>원본 테이블의 제약이 그대로 적용된다</td><td>뷰 자체에는 제약을 걸 수 없다</td></tr>
+</table></div><p>직접 확인해 보니 일반 뷰는 원본에 행을 넣으면 따로 갱신하지 않아도 바로 새 행이 보이고, 테이블 하나를 그대로 보여 주는 뷰에 INSERT하면 원본 테이블에 들어간다. 뷰의 데이터를 맞추는 추가 작업이 필요한 것은 결과를 저장해 두는 구체화된 뷰(MATERIALIZED VIEW)다.</p>
+<h3 id="s7-5"><span class="n">7.5.</span>SAVEPOINT와 ACID<a class="edit" href="#s7-5">[편집]</a></h3>
+<p>트랜잭션은 ACID 네 가지 성질을 지킨다. 원자성은 모두 성공하거나 모두 실패하는 것, 일관성은 끝난 뒤에도 제약이 지켜지는 것, 격리성은 동시에 도는 트랜잭션이 서로의 중간 상태를 보지 않는 것, 지속성은 커밋한 결과가 장애 뒤에도 남는 것이다. 다른 트랜잭션이 같은 행을 고치고 있으면 그 트랜잭션이 끝날 때까지 잠금 때문에 기다린다.</p><p>SAVEPOINT는 트랜잭션 안에 중간 저장점을 찍어 그 지점까지만 되돌리는 기능이다. 저장점으로 롤백해도 트랜잭션은 계속되고 그 앞의 작업은 남는다. 커밋은 여전히 마지막 COMMIT 한 번이다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 150" class="dg" role="img" aria-label="BEGIN 뒤 A 출금, SAVEPOINT, B 입금 순서에서 ROLLBACK TO로 B 입금만 되돌리고 C 입금을 한 뒤 COMMIT하는 시간 축"><path d="M20 70 L620 70" class="ar"/><rect x="20" y="50" width="70" height="40" rx="4" class="b1"/><text x="55.0" y="74.0" class="t">BEGIN</text><rect x="105" y="50" width="90" height="40" rx="4" class="b0"/><text x="150.0" y="74.0" class="t">A 출금</text><rect x="210" y="50" width="100" height="40" rx="4" class="b1"/><text x="260.0" y="74.0" class="t">SAVEPOINT s1</text><rect x="325" y="50" width="90" height="40" rx="4" class="bx"/><text x="370.0" y="74.0" class="t">B 입금</text><rect x="430" y="50" width="90" height="40" rx="4" class="b0"/><text x="475.0" y="74.0" class="t">C 입금</text><rect x="535" y="50" width="85" height="40" rx="4" class="b1"/><text x="577.5" y="74.0" class="t">COMMIT</text><path d="M370 92 Q320 130 262 92" class="ar2"/><text x="316" y="136" class="s">ROLLBACK TO s1: B 입금만 취소</text></svg>
+  <figcaption>SAVEPOINT로 일부만 되돌리기</figcaption>
+</figure><pre><code>BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE name = 'A';
+SAVEPOINT s1;
+UPDATE accounts SET balance = balance + 100 WHERE name = 'B';
+ROLLBACK TO s1;          -- B 입금만 취소, A 출금은 남음
+UPDATE accounts SET balance = balance + 100 WHERE name = 'C';
+COMMIT;</code></pre><ul><li>저장점으로 돌아가면 그 뒤에 만든 저장점도 함께 없어진다</li><li>필요 없는 저장점은 RELEASE SAVEPOINT로 지운다</li><li>DBeaver에서는 WHERE 없는 DELETE를 실행하면 위험한 쿼리라는 확인 창이 뜬다. 자동 커밋을 끄고 작업하면 실수해도 ROLLBACK할 수 있다</li></ul>
+<h2 id="s8"><span class="n">8.</span>함수, 프로시저, 트리거<a class="edit" href="#s8">[편집]</a></h2>
+<div class="key"><b>핵심</b>PL/pgSQL로 서버 안에 로직을 두고 트리거로 데이터 변경에 자동으로 반응시킨다</div>
+<h3 id="s8-1"><span class="n">8.1.</span>함수<a class="edit" href="#s8-1">[편집]</a></h3>
+<p>함수는 SQL로 쓰는 방식과 PL/pgSQL로 쓰는 방식이 있다. 한 줄 SELECT면 SQL 함수로 충분하고 변수와 분기가 필요하면 PL/pgSQL을 쓴다.</p>
+<pre><code>-- SQL 함수
+CREATE OR REPLACE FUNCTION fms.add_num(x integer, y integer) RETURNS integer
+AS $$ select x + y; $$ LANGUAGE SQL;
+
+-- 인수 이름이 열 이름과 같을 때는 함수이름.인수 로 구분
+CREATE OR REPLACE FUNCTION fms.get_chickinfo(chick_no varchar) RETURNS integer
+AS $$ select egg_weight from fms.chick_info
+      where chick_info.chick_no = get_chickinfo.chick_no; $$ LANGUAGE SQL;
+
+-- PL/pgSQL: 분기
+CREATE OR REPLACE FUNCTION fms.health_status(body_temp numeric) RETURNS text
+AS $$
+begin
+  if body_temp &gt;= 43.0 then return '위험';
+  elseif body_temp &gt;= 41.0 then return '주의';
+  else return '정상';
+  end if;
+end;
+$$ LANGUAGE plpgsql;</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>요소</th><th>쓰임</th><th>C# 관점</th></tr>
+  <tr><td>RETURNS 형식</td><td>반환 형식을 선언</td><td>메서드의 반환 형식</td></tr>
+  <tr><td>DECLARE와 SELECT INTO</td><td>변수를 선언하고 조회 결과를 담는다</td><td>지역 변수와 대입</td></tr>
+  <tr><td>IF, ELSIF, ELSE</td><td>분기. PostgreSQL은 ELSIF와 ELSEIF 둘 다 허용한다</td><td>if else</td></tr>
+  <tr><td>RETURNS TABLE</td><td>여러 행과 열을 돌려준다</td><td>IEnumerable<T></td></tr>
+  <tr><td>DEFAULT 인수</td><td>인수를 생략하면 기본값</td><td>선택적 매개변수</td></tr>
+</table></div>
+<pre><code>CREATE OR REPLACE FUNCTION fms.chick_age_days(
+  p_chick_no varchar, p_date date DEFAULT CURRENT_DATE) RETURNS integer
+AS $$
+declare v_hatchday date;
+begin
+  select hatchday into v_hatchday from fms.chick_info where chick_no = p_chick_no;
+  return p_date - v_hatchday;
+end;
+$$ LANGUAGE plpgsql;
+
+SELECT fms.chick_age_days('A2300009', DATE '2023-02-01');</code></pre>
+<h3 id="s8-2"><span class="n">8.2.</span>프로시저와 예외 처리<a class="edit" href="#s8-2">[편집]</a></h3>
+<p>프로시저는 값을 돌려주는 대신 CALL로 실행하고 OUT 인수로 결과를 받는다. 예외는 RAISE EXCEPTION으로 일으키고 EXCEPTION WHEN OTHERS 블록에서 받는다. 예외 블록이 있는 블록은 내부적으로 서브트랜잭션이라서 오류가 나면 그 블록 안에서 한 변경이 취소된다.</p>
+<pre><code>CREATE OR REPLACE PROCEDURE fms.process_shipment(
+  IN p_chick_no varchar, IN p_ship_date date, IN p_customer varchar)
+LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM 1 FROM fms.prod_result WHERE chick_no = p_chick_no AND pass_fail = 'P';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION '검수 불합격이거나 없는 육계번호: %', p_chick_no;
+  END IF;
+  INSERT INTO fms.ship_result (chick_no, order_no, customer, due_date, destination)
+  VALUES (p_chick_no, 'N001', p_customer, p_ship_date, '안양');
+EXCEPTION WHEN OTHERS THEN
+  RAISE LOG 'UNEXPECTED ERROR: %', SQLERRM;
+  RAISE;
+END; $$;
+
+CALL fms.process_shipment('B2300020', DATE '2023-02-06', 'TESTCO');</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>함수</th><th>프로시저</th></tr>
+  <tr><td>호출</td><td>SELECT에서 식처럼</td><td>CALL 문</td></tr>
+  <tr><td>반환</td><td>RETURNS로 값이나 테이블</td><td>OUT 인수</td></tr>
+  <tr><td>쓰임</td><td>계산과 조회에 이용</td><td>여러 단계의 업무 처리</td></tr>
+</table></div>
+<h3 id="s8-3"><span class="n">8.3.</span>트리거<a class="edit" href="#s8-3">[편집]</a></h3>
+<p>트리거는 INSERT, UPDATE, DELETE 같은 이벤트에 자동으로 실행되는 함수다. 트리거 함수는 RETURNS trigger이고 NEW와 OLD로 바뀐 행을 보고 TG_OP로 어떤 이벤트인지 안다. C#의 이벤트 핸들러와 비슷하다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 146" class="dg" role="img" aria-label="환경 기록의 INSERT가 이상 탐지 트리거를, 건강 점검의 UPDATE가 감사 트리거를 실행해 각각 이상 테이블과 감사 테이블에 기록하는 흐름"><rect x="14" y="14" width="170" height="46" rx="4" class="b2"/><text x="99.0" y="33.5" class="t">INSERT</text><text x="99.0" y="48.5" class="s">env_cond에 환경 기록</text><rect x="215" y="14" width="190" height="46" rx="4" class="b1"/><text x="310.0" y="33.5" class="t">트리거 함수</text><text x="310.0" y="48.5" class="s">detect_env_abnomaly</text><rect x="436" y="14" width="190" height="46" rx="4" class="b0"/><text x="531.0" y="33.5" class="t">env_anomaly</text><text x="531.0" y="48.5" class="s">습도가 범위를 벗어나면 기록</text><path d="M184 37 L215 37" class="ar"/><path d="M208.0 41.5 L215 37 L208.0 32.5" class="ar"/><path d="M405 37 L436 37" class="ar"/><path d="M429.0 41.5 L436 37 L429.0 32.5" class="ar"/><rect x="14" y="84" width="170" height="46" rx="4" class="b2"/><text x="99.0" y="103.5" class="t">UPDATE</text><text x="99.0" y="118.5" class="s">health_cond 체온 수정</text><rect x="215" y="84" width="190" height="46" rx="4" class="b1"/><text x="310.0" y="103.5" class="t">트리거 함수</text><text x="310.0" y="118.5" class="s">log_health_changes</text><rect x="436" y="84" width="190" height="46" rx="4" class="b0"/><text x="531.0" y="103.5" class="t">health_cond_audit</text><text x="531.0" y="118.5" class="s">이전 값과 새 값 기록</text><path d="M184 107 L215 107" class="ar"/><path d="M208.0 111.5 L215 107 L208.0 102.5" class="ar"/><path d="M405 107 L436 107" class="ar"/><path d="M429.0 111.5 L436 107 L429.0 102.5" class="ar"/></svg>
+  <figcaption>이상 탐지와 감사 트리거</figcaption>
+</figure>
+<pre><code>CREATE OR REPLACE FUNCTION fms.detect_env_abnomaly() RETURNS trigger
+LANGUAGE plpgsql AS $$
+begin
+  if new.humid &gt; 75 or new.humid &lt; 55 then
+    insert into fms.env_anomaly(farm, check_date, temp, humid, reason)
+    values (NEW.farm, NEW.date, NEW.temp, NEW.humid,
+            case when new.humid &gt; 75 then '습도 과다' else '습도 부족' end);
+  end if;
+  return NEW;
+end; $$;
+
+CREATE TRIGGER env_abnomaly_trigger
+AFTER INSERT ON fms.env_cond
+FOR EACH ROW EXECUTE FUNCTION fms.detect_env_abnomaly();</code></pre>
+<ul><li>AFTER 트리거는 변경이 끝난 뒤, BEFORE 트리거는 변경 전에 실행되고 NEW를 고쳐 값을 바꿀 수 있다</li><li>FOR EACH ROW는 행마다, FOR EACH STATEMENT는 문장마다 한 번 실행한다</li><li>트리거 안에서 다른 테이블을 바꾸면 흐름이 눈에 안 보여서 디버깅이 어렵다. 감사와 이상 기록처럼 부수 효과로 한정한다</li></ul>
+<h3 id="s8-4"><span class="n">8.4.</span>실행 중 걸린 점<a class="edit" href="#s8-4">[편집]</a></h3>
+<ul><li>PL/pgSQL 함수 안의 열 이름 오타(prod_data)는 CREATE FUNCTION 때는 통과하고 호출할 때 column does not exist 오류가 난다. 만들고 바로 한 번 호출해 본다</li><li>코드로 조회하는 함수는 없는 값이면 NULL을 돌려준다. 호출 쪽에서 NULL을 처리한다</li><li>EXCEPTION 블록이 있는 블록 안에서 COMMIT을 부르면 cannot commit while a subtransaction is active 오류가 난다. 예외를 삼키면 그 블록 안의 변경은 취소된다</li></ul>
+<h3 id="s8-5"><span class="n">8.5.</span>데이터베이스 객체 정리<a class="edit" href="#s8-5">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>객체</th><th>하는 일</th></tr>
+  <tr><td>테이블</td><td>데이터를 행과 열로 저장하는 기본 단위</td></tr>
+  <tr><td>뷰</td><td>저장된 SELECT. 가상 테이블</td></tr>
+  <tr><td>인덱스</td><td>검색을 빠르게 하는 정렬된 보조 구조</td></tr>
+  <tr><td>시퀀스</td><td>고유 번호 생성기. serial과 IDENTITY가 내부에서 쓴다</td></tr>
+  <tr><td>함수</td><td>값이나 테이블을 돌려주는 코드. SELECT 안에서 부른다</td></tr>
+  <tr><td>프로시저</td><td>CALL로 실행하는 업무 단위. 안에서 COMMIT과 ROLLBACK을 쓸 수 있다</td></tr>
+  <tr><td>트리거</td><td>데이터 변경 이벤트에 자동으로 실행되는 함수</td></tr>
+</table></div><div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>뷰</th><th>함수</th><th>프로시저</th></tr>
+  <tr><td>매개변수</td><td>없음</td><td>있음</td><td>있음</td></tr>
+  <tr><td>호출</td><td>SELECT * FROM 뷰</td><td>SELECT * FROM 함수(값)</td><td>CALL 프로시저(값)</td></tr>
+  <tr><td>반환</td><td>고정된 열의 행</td><td>값 또는 테이블</td><td>없어도 됨(OUT 인수)</td></tr>
+  <tr><td>트랜잭션 제어</td><td>해당 없음</td><td>안에서 불가</td><td>안에서 가능</td></tr>
+  <tr><td>쓰임</td><td>자주 쓰는 조회를 이름으로</td><td>조건이 바뀌는 조회, 계산</td><td>여러 단계를 묶은 처리</td></tr>
+</table></div><p>뷰를 매개변수가 있는 함수로 바꾸는 연습을 했다. 농장별 출하 요약 뷰는 모든 농장을 보여 주고 WHERE로 거르지만, RETURNS TABLE 함수로 바꾸면 농장 코드를 인수로 받아 SELECT * FROM 함수('A')처럼 쓴다. 뷰도 조회할 때 정의가 원본 쿼리에 펼쳐지므로 원본 테이블의 인덱스를 그대로 쓴다.</p>
+<h3 id="s8-6"><span class="n">8.6.</span>트리거의 구성 요소<a class="edit" href="#s8-6">[편집]</a></h3>
+<p>트리거는 언제, 무엇을 할 때, 몇 번 실행할지로 정의한다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 170" class="dg" role="img" aria-label="트리거의 세 요소인 시점 BEFORE AFTER INSTEAD OF, 이벤트 INSERT UPDATE DELETE, 레벨 FOR EACH ROW와 STATEMENT, 그리고 OLD와 NEW 변수"><rect x="10" y="20" width="190" height="100" rx="4" class="b0"/><text x="105.0" y="51.5" class="t">시점(언제)</text><text x="105.0" y="66.5" class="s">BEFORE: 저장 전, 검증과 보정</text><text x="105.0" y="81.5" class="s">AFTER: 저장 후, 감사 기록</text><text x="105.0" y="96.5" class="s">INSTEAD OF: 뷰 대신 실행</text><rect x="225" y="20" width="190" height="100" rx="4" class="b0"/><text x="320.0" y="51.5" class="t">이벤트(무엇을 할 때)</text><text x="320.0" y="66.5" class="s">INSERT</text><text x="320.0" y="81.5" class="s">UPDATE</text><text x="320.0" y="96.5" class="s">DELETE</text><rect x="440" y="20" width="190" height="100" rx="4" class="b0"/><text x="535.0" y="51.5" class="t">레벨(몇 번)</text><text x="535.0" y="66.5" class="s">FOR EACH ROW: 행마다</text><text x="535.0" y="81.5" class="s">FOR EACH STATEMENT:</text><text x="535.0" y="96.5" class="s">문장마다 한 번</text><rect x="80" y="132" width="480" height="30" rx="4" class="b1"/><text x="320.0" y="151.0" class="t">NEW: 바뀐 뒤 행(INSERT, UPDATE)  OLD: 바뀌기 전 행(UPDATE, DELETE)</text></svg>
+  <figcaption>트리거의 구성 요소</figcaption>
+</figure><ul><li>UPDATE로 100행을 바꾸면 FOR EACH ROW 트리거는 100번, FOR EACH STATEMENT 트리거는 한 번 실행된다</li><li>BEFORE 트리거는 NEW를 고쳐 저장될 값을 바꿀 수 있다. 예를 들어 소문자로 들어온 아이디를 대문자로 바꾼다</li><li>건강 상태 테이블에 AFTER UPDATE 트리거를 걸어 바뀌기 전과 후의 체온을 감사 테이블에 남겼다</li><li>데이터베이스의 트리거 목록은 information_schema.triggers에서 조회한다</li></ul>
+<h3 id="s8-7"><span class="n">8.7.</span>잡으로 자동 실행<a class="edit" href="#s8-7">[편집]</a></h3>
+<p>잡은 쿼리, 함수, 프로시저를 정해진 시각이나 주기에 자동으로 실행하는 것이다. 정기 집계, 오래된 데이터 삭제, 백업 같은 반복 작업에 쓴다. 실습에서는 품종별 생산량 뷰를 테이블에 쌓는 프로시저를 만들고 이것을 주기적으로 실행했다.</p><div class="tbl"><table class="wiki">
+  <tr><th>도구</th><th>방식</th><th>관리</th></tr>
+  <tr><td>pg_cron</td><td>확장. 데이터베이스 안에서 cron 식으로 예약</td><td>cron.job, cron.job_run_details 테이블</td></tr>
+  <tr><td>pgAgent</td><td>별도 서비스로 동작하는 스케줄러. Stack Builder로 설치</td><td>pgAdmin 화면에서 잡, 단계, 일정 등록</td></tr>
+</table></div><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 120" class="dg" role="img" aria-label="예약 시각이 되면 스케줄러가 프로시저를 호출하고 프로시저가 뷰의 결과를 집계 테이블에 쌓는 흐름"><rect x="10" y="36" width="120" height="48" rx="4" class="b2"/><text x="70.0" y="56.5" class="t">매일 02:00</text><text x="70.0" y="71.5" class="s">cron 식</text><path d="M130 60 L160 60" class="ar"/><path d="M153.0 64.5 L160 60 L153.0 55.5" class="ar"/><rect x="162" y="36" width="140" height="48" rx="4" class="b1"/><text x="232.0" y="56.5" class="t">스케줄러</text><text x="232.0" y="71.5" class="s">pg_cron, pgAgent</text><path d="M302 60 L332 60" class="ar"/><path d="M325.0 64.5 L332 60 L325.0 55.5" class="ar"/><rect x="334" y="36" width="140" height="48" rx="4" class="b0"/><text x="404.0" y="56.5" class="t">CALL 프로시저</text><text x="404.0" y="71.5" class="s">breeds_prod_proc</text><path d="M474 60 L504 60" class="ar"/><path d="M497.0 64.5 L504 60 L497.0 55.5" class="ar"/><rect x="506" y="36" width="124" height="48" rx="4" class="b1"/><text x="568.0" y="56.5" class="t">집계 테이블</text><text x="568.0" y="71.5" class="s">저장 시각과 함께</text></svg>
+  <figcaption>잡으로 프로시저를 주기 실행</figcaption>
+</figure><pre><code>-- pg_cron: 매일 새벽 2시에 프로시저 실행
+SELECT cron.schedule('breeds_prod_job', '0 2 * * *', 'CALL fms.breeds_prod_proc()');
+SELECT * FROM cron.job;
+SELECT cron.unschedule('breeds_prod_job');</code></pre><p>Azure Database for PostgreSQL 유연한 서버에서 pg_cron을 쓰려면 shared_preload_libraries에 pg_cron을 넣어 서버를 다시 시작하고 azure.extensions 허용 목록에도 올려야 한다. pg_cron은 같은 잡을 동시에 두 번 돌리지 않고 앞 실행이 끝나면 다음 실행을 시작한다.</p>
+<h2 id="s9"><span class="n">9.</span>인덱스와 실행 계획<a class="edit" href="#s9">[편집]</a></h2>
+<div class="key"><b>핵심</b>인덱스는 조건 열로 행을 빨리 찾게 하고 EXPLAIN으로 실제로 쓰이는지 확인한다</div>
+<h3 id="s9-1"><span class="n">9.1.</span>인덱스<a class="edit" href="#s9-1">[편집]</a></h3>
+<p>인덱스는 열의 값과 행 위치를 정렬해 둔 별도 구조다. 책의 색인처럼 전체를 읽지 않고 찾는다. 대신 INSERT, UPDATE 때 인덱스도 갱신하므로 쓰기가 느려지고 저장 공간을 더 쓴다. fms에는 prod_result와 ship_result의 chick_no에 B-tree 인덱스를 만들어 조인이 빨라지게 했다. 기본 키와 UNIQUE 제약은 인덱스가 자동으로 만들어진다.</p>
+<pre><code>CREATE INDEX prod_result_chick_no_idx ON fms.prod_result USING btree (chick_no);
+CREATE INDEX ship_result_chick_no_idx ON fms.ship_result USING btree (chick_no);</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>인덱스 유형</th><th>잘 맞는 곳</th></tr>
+  <tr><td>B-tree</td><td>같음, 범위, 정렬. 기본값</td></tr>
+  <tr><td>Hash</td><td>같음 비교</td></tr>
+  <tr><td>GIN</td><td>배열, JSON, 전문 검색 같은 여러 값을 가진 열</td></tr>
+  <tr><td>GiST</td><td>공간, 범위 같은 특수 데이터</td></tr>
+</table></div>
+<h3 id="s9-2"><span class="n">9.2.</span>EXPLAIN으로 확인<a class="edit" href="#s9-2">[편집]</a></h3>
+<p>카드 고객 1만 건(client_no, age, gender, edu, marital, card_type)을 테이블에 넣고 같은 조건의 실행 계획을 인덱스 전과 후로 비교했다. 인덱스가 없을 때는 전체를 읽는 Seq Scan이고, client_no에 인덱스를 만들면 같은 조건이 Index Scan으로 바뀐다. 인덱스가 없는 열(card_type)로 조건을 걸면 여전히 Seq Scan이다.</p>
+<pre><code>CREATE TABLE client (client_no int, age int, gender char(1),
+                     edu text, marital text, card_type text);
+\copy client FROM 'index.csv' WITH (FORMAT csv, HEADER true)
+ANALYZE client;
+
+EXPLAIN SELECT * FROM client WHERE client_no = 5000;   -- Seq Scan on client
+CREATE INDEX client_no_idx ON client (client_no);
+EXPLAIN SELECT * FROM client WHERE client_no = 5000;   -- Index Scan using client_no_idx
+EXPLAIN SELECT * FROM client WHERE card_type = 'Blue'; -- Seq Scan (인덱스 없음)</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 140" class="dg" role="img" aria-label="인덱스가 없을 때 전체를 읽는 Seq Scan과 인덱스를 만든 뒤 조건에 맞는 행만 찾는 Index Scan의 실행 계획 비교"><rect x="14" y="20" width="290" height="100" rx="4" class="b2"/><text x="159.0" y="66.5" class="t">인덱스 없음</text><text x="159.0" y="81.5" class="s">Seq Scan</text><text x="159" y="100" class="s">1만 행을 처음부터 끝까지 읽는다</text><rect x="336" y="20" width="290" height="100" rx="4" class="b0"/><text x="481.0" y="66.5" class="t">client_no 인덱스</text><text x="481.0" y="81.5" class="s">Index Scan</text><text x="481" y="100" class="s">조건에 맞는 행만 찾아간다</text><path d="M304 70 L336 70" class="ar"/><path d="M329.0 74.5 L336 70 L329.0 65.5" class="ar"/></svg>
+  <figcaption>인덱스 전후의 실행 계획</figcaption>
+</figure>
+<ul><li>EXPLAIN은 계획만 보여 주고 EXPLAIN ANALYZE는 실제로 실행해서 소요 시간과 행 수를 보여 준다</li><li>값이 거의 한 가지로 쏠린 열(이 데이터의 card_type은 대부분이 한 값)은 인덱스를 만들어도 효과가 작고 옵티마이저가 쓰지 않을 수 있다</li><li>통계가 오래되면 계획이 틀어진다. 대량 적재 뒤에는 ANALYZE를 실행한다</li></ul>
+<p>EXPLAIN을 읽는 감각은 C#의 프로파일러와 닮았다. 느린 쿼리를 추측하지 않고 계획에서 Seq Scan이 큰 테이블에 걸려 있는지부터 본다. 파티셔닝과 캐시를 이용한 대용량 관리는 개요만 다뤘다.</p>
+<h3 id="s9-3"><span class="n">9.3.</span>PostgreSQL의 구조와 SQL 처리 과정<a class="edit" href="#s9-3">[편집]</a></h3>
+<p>PostgreSQL은 클라이언트와 서버 구조다. 앱은 JDBC, psycopg2, Npgsql 같은 클라이언트 라이브러리로 서버에 접속한다. 서버의 메인 프로세스(postmaster)가 접속 요청을 받아 인증하고 연결마다 백엔드 프로세스를 하나씩 띄우며, 그 백엔드가 그 연결의 쿼리를 처리한다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 170" class="dg" role="img" aria-label="클라이언트 세 개가 postmaster에 접속하면 연결마다 백엔드 프로세스가 생기고 공유 메모리와 데이터 파일을 함께 쓰는 구조"><rect x="10" y="20" width="120" height="34" rx="4" class="b2"/><text x="70.0" y="41.0" class="t">앱 1</text><rect x="10" y="66" width="120" height="34" rx="4" class="b2"/><text x="70.0" y="87.0" class="t">앱 2</text><rect x="10" y="112" width="120" height="34" rx="4" class="b2"/><text x="70.0" y="133.0" class="t">앱 3</text><path d="M130 37 L196 75" class="ar"/><path d="M187.7 75.4 L196 75 L192.2 67.6" class="ar"/><path d="M130 83 L196 83" class="ar"/><path d="M189.0 87.5 L196 83 L189.0 78.5" class="ar"/><path d="M130 129 L196 91" class="ar"/><path d="M192.2 98.4 L196 91 L187.7 90.6" class="ar"/><rect x="198" y="60" width="110" height="46" rx="4" class="b1"/><text x="253.0" y="79.5" class="t">postmaster</text><text x="253.0" y="94.5" class="s">접속과 인증</text><path d="M308 70 L352 37" class="ar"/><path d="M349.1 44.8 L352 37 L343.7 37.6" class="ar"/><path d="M308 83 L352 83" class="ar"/><path d="M345.0 87.5 L352 83 L345.0 78.5" class="ar"/><path d="M308 96 L352 129" class="ar"/><path d="M343.7 128.4 L352 129 L349.1 121.2" class="ar"/><rect x="354" y="20" width="110" height="34" rx="4" class="b0"/><text x="409.0" y="41.0" class="t">백엔드 1</text><rect x="354" y="66" width="110" height="34" rx="4" class="b0"/><text x="409.0" y="87.0" class="t">백엔드 2</text><rect x="354" y="112" width="110" height="34" rx="4" class="b0"/><text x="409.0" y="133.0" class="t">백엔드 3</text><path d="M464 83 L494 83" class="ar"/><path d="M487.0 87.5 L494 83 L487.0 78.5" class="ar"/><rect x="496" y="40" width="134" height="86" rx="4" class="b1"/><text x="563.0" y="72.0" class="t">공유 메모리</text><text x="563.0" y="87.0" class="s">데이터 파일</text><text x="563.0" y="102.0" class="s">WAL</text></svg>
+  <figcaption>연결마다 백엔드 프로세스가 생긴다</figcaption>
+</figure><div class="tbl"><table class="wiki">
+  <tr><th>데이터 디렉터리의 파일</th><th>역할</th></tr>
+  <tr><td>PG_VERSION</td><td>주 버전 번호</td></tr>
+  <tr><td>postgresql.conf</td><td>서버 설정 매개변수</td></tr>
+  <tr><td>postgresql.auto.conf</td><td>ALTER SYSTEM으로 바꾼 설정</td></tr>
+  <tr><td>pg_hba.conf</td><td>클라이언트 인증 규칙(어디서 누가 어떤 방식으로)</td></tr>
+  <tr><td>pg_ident.conf</td><td>운영체제 사용자와 DB 사용자의 이름 대응</td></tr>
+  <tr><td>postmaster.opts</td><td>서버를 마지막으로 시작할 때의 명령줄 옵션</td></tr>
+  <tr><td>base 디렉터리</td><td>데이터베이스마다 하위 폴더에 테이블과 인덱스 파일</td></tr>
+</table></div><p>클러스터 하나에 데이터베이스가 여러 개 있고(template0, template1, postgres와 사용자 DB), 데이터베이스 안에 스키마, 스키마 안에 테이블과 인덱스가 있다. 4.3절의 객체 계층이 파일로는 이렇게 놓인다.</p><p>SQL 한 문장은 다섯 단계를 거친다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="SQL 문장이 파서, 분석기, 재작성기, 플래너, 실행기를 차례로 거쳐 결과가 되는 처리 과정"><rect x="4" y="30" width="116" height="50" rx="4" class="b1"/><text x="62.0" y="51.5" class="t">파서</text><text x="62.0" y="66.5" class="s">문법 검사, 파스 트리</text><path d="M120 55 L132 55" class="ar"/><path d="M125.0 59.5 L132 55 L125.0 50.5" class="ar"/><rect x="132" y="30" width="116" height="50" rx="4" class="b1"/><text x="190.0" y="51.5" class="t">분석기</text><text x="190.0" y="66.5" class="s">의미 분석, 쿼리 트리</text><path d="M248 55 L260 55" class="ar"/><path d="M253.0 59.5 L260 55 L253.0 50.5" class="ar"/><rect x="260" y="30" width="116" height="50" rx="4" class="b1"/><text x="318.0" y="51.5" class="t">재작성기</text><text x="318.0" y="66.5" class="s">뷰와 규칙 펼침</text><path d="M376 55 L388 55" class="ar"/><path d="M381.0 59.5 L388 55 L381.0 50.5" class="ar"/><rect x="388" y="30" width="116" height="50" rx="4" class="b0"/><text x="446.0" y="51.5" class="t">플래너</text><text x="446.0" y="66.5" class="s">가장 싼 계획 선택</text><path d="M504 55 L516 55" class="ar"/><path d="M509.0 59.5 L516 55 L509.0 50.5" class="ar"/><rect x="516" y="30" width="120" height="50" rx="4" class="b1"/><text x="576.0" y="51.5" class="t">실행기</text><text x="576.0" y="66.5" class="s">계획대로 읽고 반환</text><text x="320" y="112" class="s">뷰가 재작성기에서 원본 쿼리로 펼쳐지므로 원본 인덱스를 쓸 수 있다</text></svg>
+  <figcaption>SQL 처리 과정</figcaption>
+</figure><p>플래너는 쓸 수 있는 인덱스, 테이블 크기, 열의 고유값 개수 같은 통계, 메모리 설정을 보고 후보 계획마다 비용을 계산해 가장 싼 것을 고른다. PostgreSQL의 플래너는 비용 기반(CBO)이다. 규칙 기반(RBO)은 다른 DBMS의 옛 방식으로 비교 삼아 배웠다.</p>
+<h3 id="s9-4"><span class="n">9.4.</span>스캔 방식과 조인 방식<a class="edit" href="#s9-4">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>스캔 방식</th><th>읽는 방법</th><th>맞는 경우</th></tr>
+  <tr><td>Seq Scan</td><td>테이블을 처음부터 끝까지 읽는다</td><td>작은 테이블, 결과가 많은 조건</td></tr>
+  <tr><td>Index Scan</td><td>인덱스로 행 위치를 찾아 그 행만 읽는다</td><td>결과가 적은 조건</td></tr>
+  <tr><td>Index Only Scan</td><td>필요한 열이 모두 인덱스에 있어 테이블을 읽지 않는다</td><td>인덱스 열만 조회</td></tr>
+  <tr><td>Bitmap Index Scan + Bitmap Heap Scan</td><td>인덱스로 해당 페이지의 비트맵을 만들고 페이지 순서대로 읽는다</td><td>결과가 중간쯤이거나 조건이 여러 개</td></tr>
+  <tr><td>Parallel Seq Scan</td><td>여러 작업 프로세스가 나눠 읽는다</td><td>큰 테이블 전체 읽기</td></tr>
+</table></div><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 150" class="dg" role="img" aria-label="Seq Scan은 모든 페이지를 읽고 Index Scan은 인덱스에서 찾은 행만 읽으며 Bitmap Scan은 비트맵으로 모은 페이지를 순서대로 읽는 비교"><rect x="10" y="20" width="190" height="110" rx="4" class="b2"/><text x="105.0" y="64.0" class="t">Seq Scan</text><text x="105.0" y="79.0" class="s">1 2 3 4 5 6 7 8 페이지</text><text x="105.0" y="94.0" class="s">전부 읽음</text><rect x="225" y="20" width="190" height="110" rx="4" class="b0"/><text x="320.0" y="64.0" class="t">Index Scan</text><text x="320.0" y="79.0" class="s">인덱스 → 행 위치</text><text x="320.0" y="94.0" class="s">해당 행만 읽음</text><rect x="440" y="20" width="190" height="110" rx="4" class="b1"/><text x="535.0" y="64.0" class="t">Bitmap Scan</text><text x="535.0" y="79.0" class="s">인덱스 → 페이지 비트맵</text><text x="535.0" y="94.0" class="s">페이지 순서대로 읽음</text></svg>
+  <figcaption>스캔 방식 비교</figcaption>
+</figure><p>조인도 방식이 셋이다. Nested Loop은 바깥 행마다 안쪽을 찾고(안쪽에 인덱스가 있고 행이 적을 때), Hash Join은 한쪽으로 해시 테이블을 만들어 다른 쪽을 대 보고(같음 조인, 큰 테이블), Merge Join은 두 쪽을 정렬해 나란히 맞춘다. 해시 테이블은 키를 해시 함수로 고정 길이 값으로 바꿔 위치를 바로 찾는 구조라 데이터가 많아도 찾는 시간이 거의 일정하다. 생산 실적과 출하 실적의 조인은 실행 계획에서 Hash Join으로 나왔다.</p><div class="tbl"><table class="wiki">
+  <tr><th>EXPLAIN 옵션</th><th>보여 주는 것</th><th>기본값</th></tr>
+  <tr><td>ANALYZE</td><td>실제로 실행해 실제 시간과 행 수</td><td>끔</td></tr>
+  <tr><td>VERBOSE</td><td>출력 열 목록 같은 상세 정보</td><td>끔</td></tr>
+  <tr><td>COSTS</td><td>시작 비용과 전체 비용, 예상 행 수, 행 너비</td><td>켬</td></tr>
+  <tr><td>BUFFERS</td><td>공유 버퍼 적중 같은 버퍼 사용량</td><td>끔</td></tr>
+  <tr><td>FORMAT</td><td>TEXT, XML, JSON, YAML</td><td>TEXT</td></tr>
+</table></div><p>FORMAT JSON으로 뽑은 계획은 pgAdmin의 그래픽 분석이나 계획 시각화 사이트에 넣어 노드별 시간을 그림으로 볼 수 있다.</p>
+<h3 id="s9-5"><span class="n">9.5.</span>비용 계산과 인덱스를 고르는 기준<a class="edit" href="#s9-5">[편집]</a></h3>
+<p>실행 계획의 cost는 비용 상수로 계산한 상대값이다. 같은 열 구조로 합성 데이터 1만 행을 넣어 보니 테이블이 74페이지였고, Seq Scan 비용은 페이지마다 seq_page_cost 1.0, 행마다 cpu_tuple_cost 0.01을 더한 174였다.</p><pre><code>EXPLAIN SELECT * FROM bank;
+-- Seq Scan on bank  (cost=0.00..174.00 rows=10000 width=30)
+-- 74 페이지 × 1.0 + 10000 행 × 0.01 = 74 + 100 = 174</code></pre><p>인덱스를 만들지 정할 때 본 기준은 아래와 같다.</p><ul><li>조건으로 걸렀을 때 남는 행의 비율(분포도)이 낮은 열. 수업에서는 10~15퍼센트 이내를 기준으로 삼았다</li><li>WHERE, JOIN, ORDER BY, GROUP BY에 자주 나오는 열</li><li>INSERT, UPDATE, DELETE가 자주 일어나지 않는 열. 바뀔 때마다 인덱스도 고쳐야 한다</li><li>여러 열을 함께 조건으로 쓰면 결합 인덱스. 같음 조건 열을 앞에, 범위 조건 열을 뒤에 둔다</li><li>작은 테이블은 Seq Scan이 더 싸서 인덱스를 만들어도 쓰이지 않는다</li></ul><p>성별과 나이로 거르는 조건에 (gender, age) 결합 인덱스를 만들자 계획이 Seq Scan에서 Bitmap Heap Scan으로 바뀌었다. 성별 하나만으로는 값이 두 가지라 거르는 효과가 작지만 나이 범위와 함께 쓰면 남는 행이 몇 개로 줄기 때문이다.</p><pre><code>CREATE INDEX bank_idx ON bank USING btree (gender, age);
+EXPLAIN ANALYZE SELECT * FROM bank WHERE gender = 'F' AND age BETWEEN 66 AND 67;
+-- Bitmap Heap Scan on bank
+--   -&gt;  Bitmap Index Scan on bank_idx</code></pre>
+<h2 id="s10"><span class="n">10.</span>백업과 복원<a class="edit" href="#s10">[편집]</a></h2>
+<div class="key"><b>핵심</b>pg_dump로 논리 백업을 만들고 pg_restore로 복원하며 소유자 역할과 확장 때문에 오류가 날 수 있다</div>
+<h3 id="s10-1"><span class="n">10.1.</span>pg_dump와 pg_restore<a class="edit" href="#s10-1">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>도구</th><th>하는 일</th><th>메모</th></tr>
+  <tr><td>pg_dump</td><td>데이터베이스 하나를 파일로 내보낸다</td><td>한 번에 데이터베이스 하나만 가능</td></tr>
+  <tr><td>pg_restore</td><td>사용자 지정, 디렉터리, tar 형식의 덤프를 복원</td><td>일반 SQL 텍스트 덤프는 psql로 복원</td></tr>
+  <tr><td>pg_dumpall</td><td>역할과 사용자까지 함께</td><td>서버 전체를 옮길 때</td></tr>
+  <tr><td>PITR</td><td>특정 시점으로 복구</td><td>로그를 이용한 시점 복구</td></tr>
+</table></div>
+<p>덤프 형식은 일반 텍스트(기본), 사용자 지정, 디렉터리, tar가 있다. 사용자 지정과 디렉터리 형식은 pg_restore로 복원하고 디렉터리 형식은 여러 코어로 병렬 처리할 수 있다. 7월 7일 실습의 dump-postgres-날짜.sql 파일도 이름은 sql이지만 사용자 지정 형식의 바이너리여서 텍스트 편집기가 아니라 pg_restore로 읽어야 한다.</p>
+<pre><code>pg_dump  --format=c --file=dump-postgres.sql --host=localhost --username=postgres postgres
+pg_restore --verbose --host=서버이름.postgres.database.azure.com --port=5432 \
+           --username=azureuser --dbname=postgres --format=c dump-postgres.sql</code></pre>
+<h3 id="s10-2"><span class="n">10.2.</span>DBeaver로 백업과 복원<a class="edit" href="#s10-2">[편집]</a></h3>
+<div class="flow"><span>개체 우클릭, 도구</span><i>→</i><span>백업</span><i>→</i><span>내보낼 스키마와 테이블 선택</span><i>→</i><span>형식과 인코딩, 출력 폴더</span><i>→</i><span>시작</span></div>
+<div class="flow"><span>대상 데이터베이스 우클릭, 도구</span><i>→</i><span>복원</span><i>→</i><span>백업 파일 선택</span><i>→</i><span>복원 설정</span><i>→</i><span>시작</span></div>
+<ul><li>백업 설정에서 형식(Custom)과 인코딩(UTF-8), 출력 폴더, 파일 이름 패턴을 정한다</li><li>복원 때는 데이터베이스를 손상할 수 있다는 확인창이 뜬다</li><li>내부적으로 pg_dump와 pg_restore 명령이 실행되고 진행 로그에 명령이 그대로 보인다</li></ul>
+<h3 id="s10-3"><span class="n">10.3.</span>복원 중 걸린 점<a class="edit" href="#s10-3">[편집]</a></h3>
+<ul><li>원본의 소유자 역할(postgres)이 대상 서버에 없으면 ALTER SCHEMA OWNER TO에서 role does not exist 오류가 나고 그 문장만 실패한다. 오류 로그를 파일로 남기고 확인한다</li><li>대상 서버의 도구 버전이 서버의 주 버전 이상이어야 한다</li><li>확장이 들어 있는 덤프는 대상에서 확장을 허용 목록에 올린 뒤 복원한다</li></ul>
+<p>백업과 복원에 필요한 권한은 보안 항목과 이어진다. 사용자와 역할은 CREATE USER와 CREATE ROLE로 만들고 GRANT와 REVOKE로 권한을 주고 회수한다. 접근 제어는 pg_hba.conf로 하고 통신은 SSL로 암호화한다.</p>
+<h2 id="s11"><span class="n">11.</span>Azure Database for PostgreSQL<a class="edit" href="#s11">[편집]</a></h2>
+<div class="key"><b>핵심</b>로컬 PostgreSQL을 완전 관리형 서비스로 옮기면 패치와 백업과 고가용성을 Azure가 맡는다</div>
+<h3 id="s11-1"><span class="n">11.1.</span>유연한 서버<a class="edit" href="#s11-1">[편집]</a></h3>
+<p>Azure Database for PostgreSQL 유연한 서버는 완전 관리형 PostgreSQL이다. 데이터베이스 엔진을 클라이언트 계층과 가까이 두어 지연을 줄일 수 있고, 단일 가용성 영역이나 여러 영역에 걸친 고가용성을 고를 수 있고, 서버 중지와 시작과 버스터블 계층으로 비용을 조절한다. 여러 주 버전의 커뮤니티 PostgreSQL을 지원한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 212" class="dg" role="img" aria-label="두 가용성 영역에 주 서버와 대기 서버를 두고 동기 복제하며 백업은 영역 중복 스토리지에 보관하는 영역 중복 고가용성 구조"><rect x="14" y="14" width="290" height="180" rx="4" class="b2"/><text x="30" y="34" class="h l">가용성 영역 1</text><rect x="30" y="46" width="258" height="80" rx="4" class="b0"/><text x="159.0" y="75.0" class="t">주 서버(유연한 서버)</text><text x="159.0" y="90.0" class="s">Linux VM의 PostgreSQL</text><text x="159.0" y="105.0" class="s">Premium 디스크: 데이터, WAL</text><rect x="30" y="136" width="258" height="46" rx="4" class="b2"/><text x="159.0" y="155.5" class="t">일일 백업과 WAL 보관</text><text x="159.0" y="170.5" class="s">영역 중복 스토리지</text><rect x="336" y="14" width="290" height="180" rx="4" class="b2"/><text x="352" y="34" class="h l">가용성 영역 2</text><rect x="352" y="46" width="258" height="80" rx="4" class="b1"/><text x="481.0" y="82.5" class="t">대기 서버(HA 사용 시)</text><text x="481.0" y="97.5" class="s">같은 구성, 자동 장애 조치</text><rect x="352" y="136" width="258" height="46" rx="4" class="b2"/><text x="481.0" y="155.5" class="t">영역마다 로컬 중복 스토리지</text><text x="481.0" y="170.5" class="s">데이터 사본 세 개</text><path d="M288 86 L352 86" class="ar"/><path d="M345.0 90.5 L352 86 L345.0 81.5" class="ar"/><text x="320" y="78" class="s">동기 복제</text></svg>
+  <figcaption>영역 중복 고가용성 구조</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>항목</th><th>내용</th></tr>
+  <tr><td>컴퓨트 계층</td><td>Burstable, General Purpose, Memory Optimized. 버스터블은 개발과 낮은 동시성용이고 고가용성을 지원하지 않는다</td></tr>
+  <tr><td>고가용성</td><td>같은 영역 또는 영역 중복. 영역 중복은 대기 서버에 동기 복제하고 장애 조치가 자동이다</td></tr>
+  <tr><td>중지와 시작</td><td>중지하면 컴퓨트 요금이 멈춘다. 중지 상태는 최대 7일 유지된다</td></tr>
+  <tr><td>백업</td><td>자동 백업. 보존 기간 기본 7일, 최대 35일. 지정 시점 복원</td></tr>
+</table></div>
+<h3 id="s11-2"><span class="n">11.2.</span>서버 만들기<a class="edit" href="#s11-2">[편집]</a></h3>
+<div class="flow"><span>Azure Database for PostgreSQL 유연한 서버 만들기</span><i>→</i><span>기본</span><i>→</i><span>네트워킹</span><i>→</i><span>보안</span><i>→</i><span>검토 + 만들기</span><i>→</i><span>배포 완료</span></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>탭</th><th>정하는 것</th><th>실습에서 고른 값</th></tr>
+  <tr><td>기본</td><td>구독, 리소스 그룹, 서버 이름, 지역, PostgreSQL 버전, 워크로드 유형, 컴퓨트와 스토리지, 가용성 영역, 고가용성, 인증 방법, 관리자 계정</td><td>지역 Korea Central, 버전 16, 개발 용도, Burstable B1ms, 고가용성 사용 안 함</td></tr>
+  <tr><td>네트워킹</td><td>공용 액세스 또는 프라이빗 액세스, 방화벽 규칙</td><td>공용 액세스, 현재 클라이언트 IP 추가</td></tr>
+  <tr><td>보안</td><td>데이터 암호화 키</td><td>서비스 관리형 키</td></tr>
+</table></div>
+<ul><li>인증 방법은 PostgreSQL 인증만, Microsoft Entra 인증만, 둘 다 중에서 고른다</li><li>관리자 이름은 영문자로 시작하고 문자, 숫자, 밑줄만 쓴다. admin, root, guest 같은 예약어와 pg_로 시작하는 이름은 쓸 수 없다. 암호는 8자에서 128자이고 대문자, 소문자, 숫자, 기호 중 세 가지 이상을 포함한다</li><li>서버 이름은 전역에서 유일해야 하고 접속 주소는 서버이름.postgres.database.azure.com이다</li></ul>
+<h3 id="s11-3"><span class="n">11.3.</span>네트워킹과 방화벽<a class="edit" href="#s11-3">[편집]</a></h3>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 136" class="dg" role="img" aria-label="허용 IP 방화벽 규칙을 쓰는 공용 액세스와 VNet 통합으로 공용 엔드포인트가 없는 프라이빗 액세스의 비교"><rect x="14" y="20" width="290" height="76" rx="4" class="b0"/><text x="159.0" y="54.5" class="t">공용 액세스</text><text x="159.0" y="69.5" class="s">허용한 IP만 공용 엔드포인트로 접속</text><rect x="336" y="20" width="290" height="76" rx="4" class="b1"/><text x="481.0" y="54.5" class="t">프라이빗 액세스</text><text x="481.0" y="69.5" class="s">VNet 통합, 공용 엔드포인트 없음</text><text x="159" y="120" class="s">기본은 모든 접근 차단, 방화벽 규칙으로 허용</text><text x="481" y="120" class="s">같은 네트워크의 호스트만 접속</text></svg>
+  <figcaption>네트워킹의 두 방식</figcaption>
+</figure>
+<ul><li>공용 액세스에서 기본은 아무 IP도 허용되지 않아서 클라이언트 IP를 규칙에 추가해야 한다</li><li>현재 클라이언트 IP 추가 단추는 규칙 이름을 ClientIPAddress 날짜 형식으로 만들어 준다</li><li>Azure 서비스 허용 체크는 시작과 끝이 0.0.0.0인 규칙을 만든다. 다른 고객의 구독에서 오는 연결까지 허용하므로 계정 권한으로 제한한다</li><li>로컬 PC에서 접속하려면 아웃바운드 TCP 5432가 열려 있어야 한다</li></ul>
+<h3 id="s11-4"><span class="n">11.4.</span>연결과 데이터 이전<a class="edit" href="#s11-4">[편집]</a></h3>
+<p>서버 개요에서 서버 이름과 관리자 로그인 이름을 확인하고 DBeaver에 그대로 넣어 연결했다. 서버에는 azure_maintenance, azure_sys, postgres 같은 시스템 데이터베이스가 기본으로 있고 사용자 데이터베이스는 따로 만든다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 96" class="dg" role="img" aria-label="로컬 PostgreSQL을 pg_dump로 내보내 pg_restore로 Azure 서버에 복원한 뒤 DBeaver로 확인하는 데이터 이전 흐름"><rect x="14" y="20" width="150" height="56" rx="4" class="b2"/><text x="89.0" y="44.5" class="t">로컬 PostgreSQL</text><text x="89.0" y="59.5" class="s">board, fms 스키마</text><rect x="194" y="20" width="130" height="56" rx="4" class="b1"/><text x="259.0" y="44.5" class="t">pg_dump</text><text x="259.0" y="59.5" class="s">사용자 지정 형식</text><rect x="354" y="20" width="130" height="56" rx="4" class="b1"/><text x="419.0" y="44.5" class="t">pg_restore</text><text x="419.0" y="59.5" class="s">Azure 서버로</text><rect x="514" y="20" width="112" height="56" rx="4" class="b0"/><text x="570.0" y="44.5" class="t">Azure 서버</text><text x="570.0" y="59.5" class="s">DBeaver로 확인</text><path d="M164 48 L194 48" class="ar"/><path d="M187.0 52.5 L194 48 L187.0 43.5" class="ar"/><path d="M324 48 L354 48" class="ar"/><path d="M347.0 52.5 L354 48 L347.0 43.5" class="ar"/><path d="M484 48 L514 48" class="ar"/><path d="M507.0 52.5 L514 48 L507.0 43.5" class="ar"/></svg>
+  <figcaption>로컬에서 Azure로 옮기는 흐름</figcaption>
+</figure>
+<ul><li>복원 후 DBeaver에서 스키마의 테이블과 ER 다이어그램으로 이전이 됐는지 본다</li><li>확장(tablefunc 등)은 azure.extensions 허용 목록에 올린 뒤에야 CREATE EXTENSION이 된다. 허용하지 않으면 허용 목록 오류가 난다</li><li>일반 텍스트 덤프는 psql로, 사용자 지정과 디렉터리 형식은 pg_restore로 복원한다</li></ul>
+<h3 id="s11-5"><span class="n">11.5.</span>앱과 연결하기<a class="edit" href="#s11-5">[편집]</a></h3>
+<p>마지막 실습은 웹 앱이 서버의 데이터를 읽고 쓰는 것을 확인하는 것이었다. 게시판(글 목록, 글쓰기, 조회수, 좋아요)은 board 스키마의 posts, comments, likes 테이블을 쓰고, 통합 결과 화면은 fms의 종합 실적 뷰를 보여 주며 육계번호를 누르면 건강 판별 함수의 결과를 알림으로 띄운다. C#이라면 같은 구조를 ASP.NET Core와 Npgsql로 만들 수 있고, 암호 대신 관리 ID로 Microsoft Entra 인증을 쓰는 방법도 있다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 96" class="dg" role="img" aria-label="브라우저에서 웹 앱을 거쳐 Azure PostgreSQL의 테이블, 뷰, 함수를 호출하는 구조"><rect x="14" y="20" width="140" height="56" rx="4" class="b2"/><text x="84.0" y="44.5" class="t">브라우저</text><text x="84.0" y="59.5" class="s">게시판, 통합 결과</text><rect x="184" y="20" width="140" height="56" rx="4" class="b1"/><text x="254.0" y="44.5" class="t">웹 앱</text><text x="254.0" y="59.5" class="s">SQL 실행</text><rect x="354" y="20" width="140" height="56" rx="4" class="b0"/><text x="424.0" y="44.5" class="t">Azure PostgreSQL</text><text x="424.0" y="59.5" class="s">board, fms</text><rect x="524" y="20" width="102" height="56" rx="4" class="b2"/><text x="575.0" y="44.5" class="t">함수와 뷰</text><text x="575.0" y="59.5" class="s">건강 판별</text><path d="M154 48 L184 48" class="ar"/><path d="M177.0 52.5 L184 48 L177.0 43.5" class="ar"/><path d="M324 48 L354 48" class="ar"/><path d="M347.0 52.5 L354 48 L347.0 43.5" class="ar"/><path d="M494 48 L524 48" class="ar"/><path d="M517.0 52.5 L524 48 L517.0 43.5" class="ar"/></svg>
+  <figcaption>웹 앱과 데이터베이스의 구조</figcaption>
+</figure>
+<h3 id="s11-6"><span class="n">11.6.</span>Flask 게시판의 구성<a class="edit" href="#s11-6">[편집]</a></h3>
+<p>앱 개발은 Python 가상 환경에 Flask를 설치하고 PostgreSQL에 연결하는 게시판을 만드는 것이었다. 데이터의 기본 조작인 CRUD(Create, Read, Update, Delete)를 화면 하나하나에 대응시킨다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 150" class="dg" role="img" aria-label="브라우저 요청이 Flask 라우트로 가서 psycopg2로 board 스키마를 조회하고 템플릿으로 HTML을 만들어 돌려주는 구조"><rect x="10" y="50" width="100" height="44" rx="4" class="b2"/><text x="60.0" y="68.5" class="t">브라우저</text><text x="60.0" y="83.5" class="s">/, /post/1</text><path d="M110 72 L140 72" class="ar"/><path d="M133.0 76.5 L140 72 L133.0 67.5" class="ar"/><rect x="142" y="30" width="150" height="84" rx="4" class="b1"/><text x="217.0" y="61.0" class="t">Flask app.py</text><text x="217.0" y="76.0" class="s">@app.route</text><text x="217.0" y="91.0" class="s">함수마다 연결 열기</text><path d="M292 60 L330 60" class="ar"/><path d="M323.0 64.5 L330 60 L323.0 55.5" class="ar"/><rect x="332" y="30" width="140" height="60" rx="4" class="b0"/><text x="402.0" y="49.0" class="t">PostgreSQL</text><text x="402.0" y="64.0" class="s">board.posts</text><text x="402.0" y="79.0" class="s">comments, likes</text><path d="M217 114 L217 130" class="ar"/><path d="M212.5 123.0 L217 130 L221.5 123.0" class="ar"/><rect x="142" y="126" width="150" height="20" rx="4" class="b2"/><text x="217.0" y="140.0" class="t">templates/*.html</text><rect x="500" y="30" width="130" height="60" rx="4" class="b2"/><text x="565.0" y="49.0" class="t">.env</text><text x="565.0" y="64.0" class="s">DB_HOST, DB_USER</text><text x="565.0" y="79.0" class="s">DB_PASSWORD</text><path d="M500 60 L474 60" class="ar2"/><path d="M481.0 55.5 L474 60 L481.0 64.5" class="ar2"/></svg>
+  <figcaption>Flask 게시판의 구조</figcaption>
+</figure><ul><li>가상 환경은 python -m venv로 만들고 Scripts의 activate로 들어간 뒤 pip install flask를 한다. 프로젝트마다 패키지 버전을 따로 둔다</li><li>flask run은 개발 서버라 운영 배포에는 쓰지 않는다. FLASK_DEBUG를 켜면 코드를 고칠 때 자동으로 다시 시작한다</li><li>라우트는 주소와 함수를 잇는 것이다. 목록, 글쓰기, 글 보기, 좋아요가 각각 라우트 하나다</li><li>DictCursor를 쓰면 행을 열 이름으로 꺼낼 수 있어 템플릿에 넘기기 쉽다</li><li>comments의 post_id는 posts(id)를 참조하고 ON DELETE CASCADE라서 글을 지우면 댓글도 함께 지워진다</li><li>접속 정보는 .env에 두고 python-dotenv의 load_dotenv로 읽는다. .env는 저장소에 올리지 않는다</li></ul><p>이어서 농장관리시스템 메뉴를 붙여 종합 실적 뷰를 표로 보여 주고 육계번호를 누르면 상세 정보와 건강 판별 함수의 결과를 보여 주는 화면을 만들었다. 같은 구조를 C#으로 옮기면 Flask 라우트가 ASP.NET Core의 Minimal API 엔드포인트, 템플릿이 Razor 페이지, psycopg2가 Npgsql에 해당한다.</p>
+<h2 id="s12"><span class="n">12.</span>실습 확인: 조류독감 의심 개체<a class="edit" href="#s12">[편집]</a></h2>
+<div class="key"><b>핵심</b>체온, 호흡수, 사료섭취량으로 의심 개체를 찾고 원인과 종합 실적까지 SQL로 정리한다</div>
+<h3 id="s12-1"><span class="n">12.1.</span>의심 개체 찾기<a class="edit" href="#s12-1">[편집]</a></h3>
+<p>조류인플루엔자는 닭에서 사료섭취가 줄고 급사로 이어지는 질병이다. 수업에서는 체온이 41.7도 보다 높거나, 호흡수가 70보다 크거나, 사료섭취량이 100보다 작은 개체를 건강 정보의 모든 열과 백신 접종 여부와 함께 뽑았다.</p>
+<pre><code>SELECT h.*, c.vaccination1, c.vaccination2
+FROM fms.health_cond h
+JOIN fms.chick_info c ON c.chick_no = h.chick_no
+WHERE h.body_temp &gt; 41.7 OR h.breath_rate &gt; 70 OR h.feed_intake &lt; 100
+ORDER BY h.body_temp DESC;</code></pre>
+<h3 id="s12-2"><span class="n">12.2.</span>원인 분석과 Top3<a class="edit" href="#s12-2">[편집]</a></h3>
+<p>건강이 나빠진 외부 원인은 환경 기록(온도, 습도, 점등 시간, 조도)과 같은 날짜의 건강 기록을 나란히 놓고 본다. 결측(NULL)이 있는 날과 습도가 튄 날을 먼저 찾는다. 품종별 Top3는 6장의 윈도 함수 쿼리다.</p>
+<pre><code>SELECT e.farm, e.date, e.temp, e.humid, count(h.chick_no) AS n,
+       round(avg(h.body_temp), 2) AS avg_temp
+FROM fms.env_cond e
+LEFT JOIN fms.chick_info c ON c.farm = e.farm
+LEFT JOIN fms.health_cond h ON h.chick_no = c.chick_no AND h.check_date = e.date
+GROUP BY e.farm, e.date, e.temp, e.humid
+ORDER BY e.farm, e.date;</code></pre>
+<h3 id="s12-3"><span class="n">12.3.</span>종합 실적 뷰와 건강 리포트<a class="edit" href="#s12-3">[편집]</a></h3>
+<p>종합 실적은 chick_info에 건강, 생산, 출하를 LEFT JOIN하고, 코드(품종, 호수, 검수)는 master_code에서 풀고, 단위는 unit에서 가져와 값 뒤에 붙인다. 이 쿼리를 뷰로 저장하면 종합 실적을 단순 조회로 볼 수 있다. 건강 리포트는 최근 검사일의 개체를 판별 함수로 돌려 테이블에 쌓는 프로시저다.</p>
+<pre><code>CREATE OR REPLACE FUNCTION fms.detect_unhealthy_chick(chick_id text) RETURNS boolean
+LANGUAGE plpgsql AS $$
+DECLARE temp_check numeric; feed_check numeric;
+BEGIN
+  SELECT body_temp, feed_intake INTO temp_check, feed_check
+  FROM fms.health_cond WHERE chick_no = chick_id
+  ORDER BY check_date DESC LIMIT 1;
+  RETURN (temp_check &gt; 41.7 OR feed_check &lt; 100);
+END; $$;
+
+CREATE OR REPLACE PROCEDURE fms.generate_health_report() LANGUAGE plpgsql AS $$
+BEGIN
+  TRUNCATE fms.health_report;
+  INSERT INTO fms.health_report
+  SELECT h.chick_no, h.check_date, h.body_temp, h.feed_intake,
+         fms.detect_unhealthy_chick(h.chick_no)
+  FROM fms.health_cond h
+  WHERE h.check_date = (SELECT max(check_date) FROM fms.health_cond);
+END; $$;
+
+CALL fms.generate_health_report();</code></pre>
+<ul><li>판별 기준값(41.7, 100)은 코드에 박지 말고 설정 테이블로 빼면 바꾸기 쉽다</li><li>프로시저가 매번 TRUNCATE하면 이력이 남지 않는다. 날짜를 키로 쌓을지 정한다</li><li>종합 실적 뷰는 검사일을 상수로 걸어 두었다. 날짜를 인수로 받는 함수로 바꾸면 재사용할 수 있다</li></ul>
+<h2 id="s13"><span class="n">13.</span>공식 문서로 다시 확인한 것<a class="edit" href="#s13">[편집]</a></h2>
+<p>공부하다 설명이 서로 달랐거나 바뀔 수 있는 곳이다. 기준은 Microsoft Learn(2026-11-05 기준)이고, SQL 동작은 PostgreSQL 16.15에서 직접 실행한 결과다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>항목</th><th>확인한 내용</th><th>메모</th></tr>
+  <tr><td>SQL Server의 JSON</td><td>native json 형식이 SQL Server 2025, Azure SQL Database, Azure SQL Managed Instance에서 정식 제공된다. 문자열 열에 JSON을 저장하는 방식은 이전 버전에서 계속 쓴다</td><td>DBMS 비교표의 JSON 행</td></tr>
+  <tr><td>전각 세미콜론</td><td>문장 끝에 전각 세미콜론(；)을 쓰면 문장 끝으로 인식되지 않고 뒤 문장과 합쳐져 문법 오류가 난다</td><td>복사해 온 SQL에서 자주 생긴다</td></tr>
+  <tr><td>문자열과 숫자 비교</td><td>smallint 열을 BETWEEN '65' AND '70'처럼 문자열 상수로 비교해도 자동 형변환되어 결과가 같다</td><td>의도하지 않은 형변환은 피한다</td></tr>
+  <tr><td>자동 커밋</td><td>자동 커밋 상태에서 INSERT 뒤 ROLLBACK은 트랜잭션이 없다는 경고만 내고 INSERT는 이미 반영되어 있다. BEGIN으로 시작해야 취소할 수 있다</td><td>DBeaver와 psql의 기본 동작</td></tr>
+  <tr><td>함수 속 열 이름 오타</td><td>PL/pgSQL 함수는 만들 때 열 이름을 검사하지 않고 호출할 때 column does not exist 오류가 난다</td><td>만든 뒤 바로 호출해 본다</td></tr>
+  <tr><td>예외 블록 안의 COMMIT</td><td>EXCEPTION 블록이 있는 블록에서 COMMIT을 부르면 cannot commit while a subtransaction is active 오류가 나고, 예외를 삼키면 그 블록의 변경이 취소된다</td><td>프로시저의 트랜잭션 제어</td></tr>
+  <tr><td>인덱스와 실행 계획</td><td>인덱스가 없는 열의 조건은 Seq Scan, 인덱스를 만든 열의 같음 조건은 Index Scan으로 바뀐다</td><td>1만 건 데이터로 직접 실행</td></tr>
+  <tr><td>덤프 형식</td><td>일반 텍스트 덤프는 psql로, 사용자 지정, 디렉터리, tar 형식은 pg_restore로 복원한다. pg_dump는 한 번에 데이터베이스 하나만 내보낸다</td><td>디렉터리 형식은 병렬 처리 가능</td></tr>
+  <tr><td>도구 버전</td><td>pg_dump, pg_restore, psql은 원본 또는 대상 서버의 주 버전과 같거나 높아야 한다</td><td>낮은 버전은 이전이 실패할 수 있다</td></tr>
+  <tr><td>유연한 서버의 백업</td><td>자동 백업 기본 보존 7일, 최대 35일. 백업 파일은 내보낼 수 없고 pg_dump와 pg_restore로 따로 백업한다. 개별 데이터베이스만 복원하는 기능은 없다</td><td>전체 서버를 새 서버로 복원</td></tr>
+  <tr><td>컴퓨트 계층</td><td>Burstable, General Purpose, Memory Optimized의 세 계층이고 버스터블은 고가용성을 지원하지 않는다</td><td>개발용은 버스터블</td></tr>
+  <tr><td>중지와 시작</td><td>서버를 중지하면 컴퓨트 요금이 멈추고 중지 상태는 최대 7일 유지된다</td><td>개발과 테스트의 비용 절감</td></tr>
+  <tr><td>방화벽</td><td>공용 액세스에서는 기본으로 모든 접근이 차단되고 허용 IP 규칙이 필요하다. Azure 서비스 허용은 0.0.0.0 규칙이고 다른 고객의 구독에서 오는 연결도 허용한다</td><td>프라이빗 액세스는 공용 엔드포인트가 없다</td></tr>
+  <tr><td>관리자 계정 규칙</td><td>관리자 이름은 영문자로 시작하고 문자, 숫자, 밑줄만 쓰며 admin, root, guest와 pg_ 접두사는 쓸 수 없다. 암호는 8자에서 128자이고 네 종류 중 세 가지 이상</td><td>인증은 PostgreSQL, Entra, 둘 다</td></tr>
+  <tr><td>확장</td><td>확장은 azure.extensions 허용 목록에 올린 뒤 CREATE EXTENSION을 실행한다. tablefunc는 지원 목록에 있다</td><td>허용하지 않으면 오류</td></tr>
+  <tr><td>ANSI SQL 준수 비율</td><td>공식 PostgreSQL 사이트에 접속할 수 없어 준수 비율 수치는 확인하지 못해 쓰지 않았다</td><td>표준을 폭넓게 지원한다고만 이해</td></tr>
+  <tr><td>UNIQUE와 NULL</td><td>UNIQUE 열에는 NULL이 여러 번 들어간다. NULL끼리는 같다고 보지 않는다</td><td>PK는 NULL 자체를 막는다</td></tr>
+  <tr><td>기본 키가 없는 테이블</td><td>PostgreSQL은 기본 키 없는 테이블도 만들 수 있고 같은 행이 두 번 들어간다</td><td>실무 규칙으로는 모든 테이블에 PK</td></tr>
+  <tr><td>EXCLUDE</td><td>겹침을 막는 제약이다. 정수 열과 범위 열을 함께 쓰려면 btree_gist 확장이 필요하다</td><td>회의실 예약 예</td></tr>
+  <tr><td>regexp_like와 regexp_replace</td><td>패턴 'A|B'는 A 또는 B 중 하나가 있으면 참이다. regexp_replace는 'g' 플래그가 없으면 처음 한 곳만 바꾼다</td><td>PostgreSQL 15부터 regexp_like 제공</td></tr>
+  <tr><td>HH 패턴</td><td>HH는 12시간제(HH12)와 같고 24시간제는 HH24다</td><td>오후 3시는 03과 15</td></tr>
+  <tr><td>뷰의 갱신</td><td>일반 뷰는 조회할 때마다 정의가 실행되어 원본 변경이 바로 보이고, 단순한 뷰는 INSERT가 원본에 반영된다. 결과를 저장하는 것은 구체화된 뷰이고 REFRESH가 필요하다</td><td>7.4절</td></tr>
+  <tr><td>SAVEPOINT</td><td>저장점은 부분 롤백 지점이고 커밋을 나누지 않는다. 롤백 뒤에도 트랜잭션이 이어지고 커밋은 마지막 한 번이다</td><td>7.5절</td></tr>
+  <tr><td>플래너</td><td>PostgreSQL의 플래너는 통계와 비용 상수로 계획을 고르는 비용 기반이다. Seq Scan 비용은 페이지 수 × seq_page_cost + 행 수 × cpu_tuple_cost로 계산된다</td><td>9.5절</td></tr>
+  <tr><td>psycopg2의 커밋</td><td>psycopg2 연결의 기본은 자동 커밋이 아니다. 실패한 문장 뒤에는 rollback() 전까지 다음 문장이 InFailedSqlTransaction으로 막힌다</td><td>4.6절</td></tr>
+  <tr><td>pg_cron</td><td>유연한 서버에서 pg_cron은 shared_preload_libraries와 허용 목록에 넣고 다시 시작해야 쓸 수 있다. 같은 잡은 동시에 두 번 돌지 않는다</td><td>8.7절</td></tr>
+</table></div>
+<div class="note">Azure의 메뉴와 가격, 지원 버전은 자주 바뀐다. 수업 때 화면과 문서 화면이 달라도 서버, 방화벽, 인증, 백업의 개념은 그대로다. 비용 수치는 변하는 값이라 문서에 적지 않았다.</div>
+<h2 id="s14"><span class="n">14.</span>복습<a class="edit" href="#s14">[편집]</a></h2>
+<h3 id="s14-1"><span class="n">14.1.</span>기억할 것<a class="edit" href="#s14-1">[편집]</a></h3>
+<ul><li><b>정형 데이터는 표, 반정형은 JSON, 비정형은 영상과 문서다.</b> DBMS는 데이터를 통합해서 공유하게 하고 정의, 조작, 제어 기능을 한다.</li><li><b>SQL은 DDL, DML, DCL, TCL로 나뉜다.</b> DBMS마다 날짜 형식, 문자열 연결, 자동 증가, 행 수 제한이 다르다.</li><li><b>실행은 FROM에서 시작한다.</b> WHERE는 그룹 전에, HAVING은 그룹 뒤에 거르고 ORDER BY는 SELECT의 별칭을 쓸 수 있다.</li><li><b>뷰는 저장된 SELECT이고 서브쿼리는 WHERE, FROM, SELECT 어디에나 올 수 있다.</b> 그룹별 순위는 ROW_NUMBER() OVER(PARTITION BY ...)다.</li><li><b>자동 커밋이면 ROLLBACK은 소용없다.</b> BEGIN으로 시작해야 취소할 수 있다.</li><li><b>함수는 값을 돌려주고 프로시저는 CALL로 실행한다.</b> 트리거는 NEW와 OLD로 변경된 행을 보고 반응한다.</li><li><b>인덱스는 조건 열로 행을 빨리 찾게 한다.</b> EXPLAIN에서 Seq Scan이 Index Scan으로 바뀌는지 확인한다.</li><li><b>Azure에서는 방화벽 규칙, 인증 방법, 백업 보존 기간, 고가용성을 정한다.</b> 로컬에서 옮길 때는 pg_dump와 pg_restore다.</li></ul>
+<h3 id="s14-2"><span class="n">14.2.</span>복습 문제<a class="edit" href="#s14-2">[편집]</a></h3>
+<p>질문을 누르면 답이 펼쳐진다.</p>
+<details class="fold qa"><summary>Q1. 정형, 반정형, 비정형 데이터는 어떻게 다를까?</summary><div>정형은 표처럼 정해진 구조라 연산이 가능하고 RDB에 저장된다. 반정형은 JSON, XML, HTML처럼 구조가 유연하고 스키마를 함께 가진 파일로 파싱이 필요하다. 비정형은 영상, 이미지, 음성, 문서처럼 구조가 없다.</div></details>
+<details class="fold qa"><summary>Q2. DBMS의 세 가지 기능은 무엇일까?</summary><div>정의 기능(구조를 정의하고 수정), 조작 기능(삽입, 삭제, 수정, 검색), 제어 기능(데이터를 정확하고 안전하게 유지)이다.</div></details>
+<details class="fold qa"><summary>Q3. DDL, DML, DCL, TCL은 각각 무엇이고 대표 명령은?</summary><div>DDL은 구조 정의(CREATE, ALTER, DROP), DML은 데이터 조작(SELECT, INSERT, UPDATE, DELETE), DCL은 권한(GRANT, REVOKE), TCL은 트랜잭션(COMMIT, ROLLBACK, SAVEPOINT)이다.</div></details>
+<details class="fold qa"><summary>Q4. WHERE와 HAVING은 언제 거르고 어떻게 다를까?</summary><div>WHERE는 그룹으로 묶기 전에 행을 거르고, HAVING은 GROUP BY로 묶은 뒤의 집계 결과를 거른다. 집계 함수 조건은 HAVING에 쓴다.</div></details>
+<details class="fold qa"><summary>Q5. INNER JOIN과 LEFT JOIN의 차이는?</summary><div>INNER JOIN은 양쪽에 일치하는 행만 남기고, LEFT JOIN은 왼쪽 테이블의 행을 모두 남기고 오른쪽에 없는 값은 NULL로 채운다.</div></details>
+<details class="fold qa"><summary>Q6. 품종별로 가장 무거운 닭 세 마리를 뽑는 쿼리는 어떻게 만들까?</summary><div>ROW_NUMBER() OVER (PARTITION BY 품종 ORDER BY 무게 DESC)로 순번을 매긴 인라인 뷰를 만들고 바깥에서 순번이 3 이하인 행만 조회한다.</div></details>
+<details class="fold qa"><summary>Q7. 자동 커밋 상태에서 INSERT 뒤 ROLLBACK을 하면 어떻게 될까?</summary><div>트랜잭션이 진행 중이 아니라는 경고만 나오고 INSERT는 이미 반영되어 있다. BEGIN으로 트랜잭션을 시작한 뒤에 ROLLBACK을 해야 취소된다.</div></details>
+<details class="fold qa"><summary>Q8. 함수와 프로시저의 차이는?</summary><div>함수는 SELECT 안에서 식처럼 부르고 RETURNS로 값이나 테이블을 돌려준다. 프로시저는 CALL로 실행하고 OUT 인수로 결과를 받으며 여러 단계의 업무 처리에 쓴다.</div></details>
+<details class="fold qa"><summary>Q9. 트리거는 언제 실행되고 어떤 정보를 볼 수 있을까?</summary><div>INSERT, UPDATE, DELETE 같은 이벤트에 자동으로 실행된다. 트리거 함수는 RETURNS trigger이고 NEW와 OLD로 바뀐 행을, TG_OP로 이벤트 종류를 본다.</div></details>
+<details class="fold qa"><summary>Q10. EXPLAIN에서 Seq Scan과 Index Scan은 무엇이 다를까?</summary><div>Seq Scan은 테이블 전체를 읽고 Index Scan은 인덱스로 조건에 맞는 행만 찾아간다. 인덱스를 만든 열의 같음 조건은 Index Scan으로 바뀌지만 인덱스가 없거나 값이 한쪽으로 쏠린 열은 Seq Scan일 수 있다.</div></details>
+<details class="fold qa"><summary>Q11. 로컬 PostgreSQL의 데이터를 Azure로 옮기는 방법은?</summary><div>pg_dump로 사용자 지정이나 디렉터리 형식 덤프를 만들고 pg_restore로 Azure 서버의 데이터베이스에 복원한다. 서버의 방화벽에서 내 IP를 허용하고 확장이 있으면 허용 목록에 올리고 도구 버전을 서버의 주 버전 이상으로 맞춘다.</div></details>
+<details class="fold qa"><summary>Q12. Azure Database for PostgreSQL 유연한 서버에서 방화벽의 기본 동작과 주의점은?</summary><div>공용 액세스에서는 기본으로 모든 접근이 차단되어 허용 IP 규칙을 추가해야 한다. Azure 서비스 허용 체크는 0.0.0.0 규칙이라 다른 고객의 구독에서 오는 연결도 허용하므로 계정 권한으로 제한해야 한다. 프라이빗 액세스는 공용 엔드포인트가 없다.</div></details>
+<details class="fold qa"><summary>Q13. 자동 백업의 보존 기간과 복원 방식은?</summary><div>기본 7일이고 최대 35일이다. 지정 시점으로 새 서버에 복원하며 개별 데이터베이스나 테이블만 복원하는 기능은 없다. 백업 파일은 내보낼 수 없어서 따로 보관하려면 pg_dump를 쓴다.</div></details>
+<details class="fold qa"><summary>Q14. UNIQUE와 PRIMARY KEY의 차이는?</summary><div>PRIMARY KEY는 NOT NULL과 UNIQUE를 합친 대표 식별자로 테이블에 하나다. UNIQUE는 여러 열에 걸 수 있고 NULL을 여러 번 허용한다.</div></details>
+<details class="fold qa"><summary>Q15. SAVEPOINT로 롤백하면 트랜잭션은 어떻게 될까?</summary><div>저장점 뒤의 작업만 취소되고 트랜잭션은 계속된다. 그 앞의 작업은 남아 있고 마지막 COMMIT에서 함께 반영된다.</div></details>
+<details class="fold qa"><summary>Q16. psycopg2에서 INSERT가 실패한 뒤 SELECT도 실패하는 이유는?</summary><div>연결의 기본이 자동 커밋이 아니라서 실패한 트랜잭션이 열린 채로 남는다. rollback()을 불러야 다음 문장을 실행할 수 있다.</div></details>
+<details class="fold qa"><summary>Q17. SQL 한 문장이 처리되는 다섯 단계는?</summary><div>파서(문법과 파스 트리), 분석기(의미 분석과 쿼리 트리), 재작성기(뷰와 규칙 펼침), 플래너(비용이 가장 작은 계획 선택), 실행기(계획대로 실행)다.</div></details>
+<details class="fold qa"><summary>Q18. 결합 인덱스 (gender, age)가 gender 하나짜리 인덱스보다 나은 경우는?</summary><div>gender는 값이 두 가지라 혼자서는 거르는 효과가 작다. gender 같음 조건과 age 범위 조건을 함께 쓰면 남는 행이 크게 줄어 Bitmap Index Scan으로 바뀐다.</div></details>
+<h2 id="s15"><span class="n">15.</span>용어 정리<a class="edit" href="#s15">[편집]</a></h2>
+<div class="tbl"><table class="wiki">
+  <tr><th>용어</th><th>뜻</th></tr>
+  <tr><td>정형, 반정형, 비정형 데이터</td><td>표 / JSON, XML 같은 유연한 구조 / 영상, 이미지 같은 구조 없음</td></tr>
+  <tr><td>DIKW</td><td>데이터, 정보, 지식, 지혜의 피라미드</td></tr>
+  <tr><td>3V</td><td>양, 속도, 다양성</td></tr>
+  <tr><td>DBMS</td><td>데이터베이스 관리 시스템</td></tr>
+  <tr><td>RDBMS</td><td>테이블과 관계로 데이터를 다루는 DBMS</td></tr>
+  <tr><td>기본 키 / 외래 키</td><td>행을 식별하는 고유 키 / 다른 테이블의 기본 키를 참조하는 열</td></tr>
+  <tr><td>SQL</td><td>관계형 데이터베이스의 표준 질의 언어</td></tr>
+  <tr><td>DDL, DML, DCL, TCL</td><td>정의, 조작, 제어, 트랜잭션 제어 언어</td></tr>
+  <tr><td>스키마</td><td>데이터베이스 안의 이름 공간</td></tr>
+  <tr><td>뷰</td><td>이름을 붙여 저장한 SELECT</td></tr>
+  <tr><td>서브쿼리</td><td>다른 쿼리 안에 들어간 쿼리</td></tr>
+  <tr><td>윈도 함수</td><td>행을 줄이지 않고 그룹별 순번이나 집계를 계산하는 함수</td></tr>
+  <tr><td>피벗 / 언피벗</td><td>행을 열로 / 열을 행으로 돌리기</td></tr>
+  <tr><td>트랜잭션</td><td>모두 반영하거나 모두 취소하는 작업 단위</td></tr>
+  <tr><td>자동 커밋</td><td>문장마다 바로 반영하는 모드</td></tr>
+  <tr><td>ACID</td><td>원자성, 일관성, 격리성, 지속성</td></tr>
+  <tr><td>PL/pgSQL</td><td>PostgreSQL의 절차형 언어</td></tr>
+  <tr><td>함수 / 프로시저</td><td>값을 돌려주는 루틴 / CALL로 실행하는 루틴</td></tr>
+  <tr><td>트리거</td><td>데이터 변경에 자동 실행되는 함수</td></tr>
+  <tr><td>NEW, OLD, TG_OP</td><td>변경 후 행, 변경 전 행, 이벤트 종류</td></tr>
+  <tr><td>인덱스</td><td>열 값으로 행을 빨리 찾게 하는 구조</td></tr>
+  <tr><td>Seq Scan / Index Scan</td><td>전체 읽기 / 인덱스로 찾기</td></tr>
+  <tr><td>EXPLAIN</td><td>쿼리 실행 계획을 보여 주는 명령</td></tr>
+  <tr><td>pg_dump / pg_restore</td><td>데이터베이스 내보내기 / 덤프 복원 도구</td></tr>
+  <tr><td>PITR</td><td>지정 시점 복구</td></tr>
+  <tr><td>유연한 서버</td><td>Azure Database for PostgreSQL의 배포 모델</td></tr>
+  <tr><td>가용성 영역</td><td>한 지역 안의 물리적으로 분리된 위치</td></tr>
+  <tr><td>방화벽 규칙</td><td>접속을 허용할 IP 범위</td></tr>
+  <tr><td>Npgsql</td><td>PostgreSQL용 ADO.NET 공급자</td></tr>
+  <tr><td>정규화, 이상 현상</td><td>중복을 줄이도록 테이블을 나누는 일 / 중복 때문에 생기는 삽입, 갱신, 삭제 문제</td></tr>
+  <tr><td>참조 무결성</td><td>외래 키 값이 부모 테이블의 키에 반드시 있어야 한다는 규칙</td></tr>
+  <tr><td>EXCLUDE 제약</td><td>지정한 연산자로 비교해 겹치는 행을 막는 제약</td></tr>
+  <tr><td>SAVEPOINT</td><td>트랜잭션 안의 부분 롤백 지점</td></tr>
+  <tr><td>ACID</td><td>원자성, 일관성, 격리성, 지속성</td></tr>
+  <tr><td>postmaster, 백엔드 프로세스</td><td>접속을 받는 메인 프로세스 / 연결마다 쿼리를 처리하는 프로세스</td></tr>
+  <tr><td>플래너(옵티마이저)</td><td>비용을 계산해 실행 계획을 고르는 단계</td></tr>
+  <tr><td>Bitmap Heap Scan</td><td>인덱스로 만든 페이지 비트맵을 따라 테이블을 읽는 방식</td></tr>
+  <tr><td>pg_cron, pgAgent</td><td>PostgreSQL 잡 스케줄러 / 별도 서비스형 스케줄러</td></tr>
+  <tr><td>psycopg2</td><td>Python용 PostgreSQL 드라이버</td></tr>
+</table></div>
+
+<div class="navbox" id="nav">
+  <div class="t">Microsoft Data School 학습 기록 둘러보기</div>
+  <div class="r"><b>기초</b><div><a href="../cloud-basics/index.html">클라우드 기초</a> | <a href="../python-data-analysis/index.html">Python 데이터 분석</a> | <a href="../power-bi/index.html">Power BI</a> | <a href="../power-platform/index.html">Power Platform</a> | <span class="cur">SQL과 PostgreSQL</span> | <a href="../wordpress-stable-diffusion/index.html">WordPress와 Stable Diffusion</a></div></div>
+  <div class="r"><b>프로그래밍</b><div><a href="../csharp/index.html">C#</a></div></div>
+  <div class="r"><b>데이터베이스</b><div><a href="../azure-sql-database/index.html">Azure SQL Database</a> | <a href="../sql-server-vm/index.html">SQL Server on VM</a> | <a href="../json-graph-db/index.html">JSON과 그래프 DB</a></div></div>
+  <div class="r"><b>파이프라인과 ML</b><div><a href="../azure-ml-designer/index.html">Azure ML 디자이너</a> | <a href="../realtime-pipeline/index.html">실시간 데이터 파이프라인</a> | <a href="../azure-data-factory/index.html">Azure Data Factory</a></div></div>
+  <div class="r"><b>AI</b><div><a href="../azure-openai-rag/index.html">Azure OpenAI와 RAG</a> | <a href="../azure-ai-services/index.html">Azure AI 서비스</a></div></div>
+  <div class="r"><b>레이크하우스</b><div><a href="../azure-databricks/index.html">Azure Databricks</a> | <a href="../microsoft-fabric/index.html">Microsoft Fabric</a></div></div>
+  <div class="r"><b>보안</b><div><a href="../cloud-security/index.html">클라우드 보안</a></div></div>
+</div>
+
+</div>
+</body>
+</html>

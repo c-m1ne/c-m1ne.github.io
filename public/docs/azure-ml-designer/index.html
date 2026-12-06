@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure ML 디자이너</title>
+<style>
+/* 나무위키 문서 레이아웃: 상단 틀 → 목차 + 우측 인포박스 → 번호 매긴 문단 → 둘러보기 틀 */
+:root{
+  --bg:#ffffff; --side:#f3f3f3; --fg:#212529; --muted:#6c757d; --line:#cccccc; --line-soft:#e5e5e5;
+  --link:#0078d4; --frame:#0078d4; --frame-fg:#ffffff; --frame-soft:#eff6fc;
+  --brick:#b5452e; --mortar:#e4dcd4; --quote-bar:#0078d4; --code-bg:#f5f5f5;
+  --todo-bg:#fff4c2; --danger:#b3261e; --todo-fg:#6b5300; --ok:#2e7d32;
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1f2023; --side:#17181a; --fg:#dddddd; --muted:#9aa0a6; --line:#44474c; --line-soft:#35373b;
+  --link:#2899f5; --frame:#005a9e; --frame-fg:#ffffff; --frame-soft:#10273d;
+  --brick:#c25a42; --mortar:#3a3532; --quote-bar:#2899f5; --code-bg:#2a2b2e;
+  --todo-bg:#4a3f12; --todo-fg:#ffe48a; --ok:#7cc47f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1f2023; --side:#17181a; --fg:#dddddd; --muted:#9aa0a6; --line:#44474c; --line-soft:#35373b;
+  --link:#2899f5; --frame:#005a9e; --frame-fg:#ffffff; --frame-soft:#10273d;
+  --brick:#c25a42; --mortar:#3a3532; --quote-bar:#2899f5; --code-bg:#2a2b2e;
+  --todo-bg:#4a3f12; --todo-fg:#ffe48a; --ok:#7cc47f; color-scheme:dark}
+
+body{background:var(--side);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.75}
+.wrap{max-width:1040px;margin:0 auto;background:var(--bg);border-inline:1px solid var(--line);padding-block:20px 48px;padding-inline:24px;min-height:100vh}
+@media (max-width:640px){.wrap{padding-inline:16px;border-inline:0}}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:3px}
+
+/* 문서 제목줄 */
+.doc-head{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px}
+.doc-head h1{margin:0;font-size:1.9rem;font-weight:700;letter-spacing:-.01em}
+.doc-head .meta{color:var(--muted);font-size:.8rem}
+
+/* 상단 틀 */
+.top-frame{max-width:700px;margin:0 auto 24px;background:var(--frame);color:var(--frame-fg);border-radius:6px;padding:14px 20px 12px;text-align:center}
+.top-frame .row{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
+.top-frame .mark{width:64px;height:40px;flex:none}
+.top-frame .names{border-left:1px solid rgba(255,255,255,.7);padding-left:16px;text-align:left}
+.top-frame .names b{display:block;font-size:1.1rem}
+.top-frame .names small{font-weight:700;font-size:.85rem}
+.top-frame hr{border:0;border-top:1px solid rgba(255,255,255,.7);margin:12px 16px 8px}
+.top-frame nav{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;font-size:.85rem;font-weight:700}
+.top-frame nav a{color:var(--frame-fg)}
+
+/* 목차 + 인포박스 */
+.lead{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap-reverse;margin-bottom:8px}
+.toc{border:1px solid var(--line);padding:10px 16px 12px;min-width:220px;font-size:.92rem;flex:0 1 260px}
+.toc summary{font-size:1.05rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.toc summary::-webkit-details-marker{display:none}
+.toc summary::after{content:"⌄";color:var(--muted)}
+.toc ol{list-style:none;margin:8px 0 0;padding:0}
+.toc ol ol{padding-left:22px;margin:0}
+.toc li{line-height:1.7}
+.toc .n{color:var(--link);margin-right:4px}
+.toc a{color:var(--fg)}
+
+.infobox{flex:0 1 460px;min-width:0;border:2px solid var(--frame);font-size:.88rem;width:100%;max-width:460px;margin-left:auto}
+.infobox .ib-title{background:var(--frame);color:var(--frame-fg);text-align:center;padding:8px 6px}
+.infobox .ib-title b{font-size:1.15rem;display:block}
+.infobox .ib-title small{font-weight:700}
+.infobox .pic{border-bottom:1px solid var(--line);background:var(--mortar)}
+.infobox .pic svg{display:block;width:100%;height:auto}
+.infobox .cap{font-size:.75rem;color:var(--muted);text-align:center;padding:4px;background:var(--bg);border-bottom:1px solid var(--line)}
+.infobox table{width:100%;border-collapse:collapse}
+.infobox th{background:var(--frame);color:var(--frame-fg);width:96px;font-weight:700;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.6);text-align:center}
+.infobox td{padding:7px 10px;border-bottom:1px solid var(--line-soft);word-break:keep-all}
+.infobox tr:last-child th,.infobox tr:last-child td{border-bottom:0}
+
+/* 문단 */
+h2{font-size:1.6rem;font-weight:700;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+h3{font-size:1.25rem;font-weight:700;margin:24px 0 8px;display:flex;gap:8px;align-items:baseline}
+h2 .n,h3 .n{color:var(--link)}
+h2 .edit,h3 .edit{margin-left:auto;font-size:.75rem;font-weight:700;color:var(--link)}
+p{margin:0 0 12px;max-width:72ch}
+ul{margin:0 0 12px;padding-left:22px} li{margin:2px 0}
+
+.quote{display:inline-block;max-width:520px;border:2px solid var(--quote-bar);border-left:20px solid var(--quote-bar);padding:14px 18px 8px;font-size:.88rem;margin:4px 0 16px}
+.quote p{margin-bottom:10px}
+.quote .by{border-top:1px solid var(--line);padding-top:6px;font-style:italic;font-size:.8rem;color:var(--muted)}
+
+.tbl{overflow-x:auto;margin:6px 0 16px}
+table.wiki{border-collapse:collapse;font-size:.88rem;min-width:520px}
+table.wiki th{background:var(--frame);color:var(--frame-fg);padding:6px 10px;border:1px solid var(--line);font-weight:700;white-space:nowrap}
+table.wiki td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+table.wiki td:first-child{font-weight:500;white-space:nowrap}
+
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px;font-size:.85rem}
+.flow span{border:1px solid var(--line);padding:3px 10px;border-radius:3px;background:var(--frame-soft)}
+.flow i{color:var(--muted);font-style:normal}
+
+.todo{background:var(--todo-bg);color:var(--todo-fg);padding:0 5px;border-radius:2px;font-size:.88em;font-weight:500}
+sup a{font-size:.75em}
+.fold{border:1px solid var(--line);margin:8px 0 14px}
+.fold summary{background:var(--frame-soft);padding:6px 12px;cursor:pointer;font-weight:500;font-size:.9rem}
+.fold > div{padding:10px 14px}
+pre{font-family:var(--mono);font-size:.8rem;background:var(--code-bg);padding:10px 12px;overflow-x:auto;margin:6px 0 10px;line-height:1.55}
+
+.footnotes{border-top:1px solid var(--line);margin-top:30px;padding-top:10px;font-size:.8rem;color:var(--muted)}
+.footnotes ol{padding-left:22px}
+.navbox{margin-top:24px;border:2px solid var(--frame);font-size:.86rem}
+.navbox .t{background:var(--frame);color:var(--frame-fg);text-align:center;font-weight:700;padding:6px}
+.navbox .r{display:grid;grid-template-columns:110px 1fr;border-top:1px solid var(--line-soft)}
+.navbox .r b{background:var(--frame-soft);padding:6px 10px;text-align:center}
+.navbox .r div{padding:6px 10px;min-width:0}
+.navbox .cur{font-weight:700;color:var(--fg)}
+@media (max-width:520px){.navbox .r{grid-template-columns:1fr}.lead{flex-direction:column-reverse;align-items:stretch}.toc{flex-basis:auto}}
+
+figure.wfig{margin:8px 0 18px;border:1px solid var(--line);display:inline-block;max-width:100%;background:var(--bg)}
+figure.wfig img{display:block;max-width:100%;height:auto;background:#fff}
+figure.wfig figcaption{font-size:.78rem;color:var(--muted);padding:5px 10px;border-top:1px solid var(--line-soft);text-align:center}
+.src{font-size:.75rem;color:var(--muted)}
+.note{border-left:4px solid var(--frame);background:var(--frame-soft);padding:8px 12px;margin:6px 0 14px;font-size:.88rem;max-width:72ch}
+.infobox .pic img{display:block;width:100%;height:auto}
+.infobox .pic{position:relative}
+.infobox .pic .layers{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;font-weight:500}
+.infobox .pic .layers span{background:rgba(0,0,0,.55);color:#fff;padding:2px 8px}
+
+.shots{border:1px dashed var(--frame);background:var(--frame-soft);margin:6px 0 20px;padding:10px 12px 12px;max-width:100%}
+.shots-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+.shots-head b{font-size:.85rem;color:var(--fg)}
+.shots-head .hint{font-size:.78rem;color:var(--muted);flex:1 1 220px;min-width:0}
+.shots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.shot{margin:0;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;cursor:zoom-in;background:var(--code-bg)}
+.shot .cap-in{border:0;border-top:1px solid var(--line-soft);background:var(--bg);color:var(--fg);font:inherit;font-size:.8rem;padding:6px 8px;width:100%}
+.shot .cap-in:focus{outline:2px solid var(--link);outline-offset:-2px}
+.shot figcaption{font-size:.8rem;color:var(--muted);padding:6px 8px;border-top:1px solid var(--line-soft);text-align:center}
+.shot .row{display:flex;justify-content:flex-end;padding:0 6px 6px}
+.btn{font:inherit;font-size:.8rem;border:1px solid var(--frame);background:var(--bg);color:var(--fg);padding:4px 10px;border-radius:3px;cursor:pointer}
+.btn:hover{background:var(--frame);color:var(--frame-fg)}
+.btn.primary{background:var(--frame);color:var(--frame-fg)}
+.btn.danger{border-color:#c0392b;color:#c0392b}
+.btn.ghost{border-color:transparent;color:var(--muted);padding:2px 6px}
+.shots-empty{font-size:.82rem;color:var(--muted);text-align:center;padding:18px 8px;border:1px dashed var(--line)}
+.shots.drag{outline:2px solid var(--link);outline-offset:2px}
+.shots-status{font-size:.78rem;color:var(--muted);margin-top:6px}
+.shots-status.err{color:#c0392b}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:24px 16px;z-index:50}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+.lb-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:16px;font:inherit;background:#fff;color:#111;border:0;padding:6px 12px;border-radius:3px;cursor:pointer}
+.lightbox[hidden]{display:none}
+figure.wfig img{max-height:540px;width:auto}
+.figrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.figrow figure.wfig{margin:8px 0 18px}
+
+.wrap h4{font-size:1rem;margin:18px 0 6px;font-weight:700}
+figure.wfig img{max-height:540px;width:auto}
+.figrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.figrow figure.wfig{margin:8px 0 18px}
+.banner{border:1px solid var(--line);border-left:4px solid var(--todo-fg);background:var(--todo-bg);color:var(--fg);padding:8px 12px;margin:0 0 16px;font-size:.9rem}
+.privtag{color:var(--danger)}
+figure.dgfig{display:block;max-width:680px;padding:10px}
+figure.dgfig svg{display:block;width:100%;height:auto}
+.dgpic{padding:10px;background:var(--bg)!important}
+.lead{align-items:flex-end}
+@media (max-width:820px){.lead{align-items:stretch}}
+svg.dg text.l{text-anchor:start}
+svg.dg text.r{text-anchor:end}
+.dgpic svg{width:100%;height:auto;display:block}
+svg.dg text{font-family:var(--sans);font-size:12.5px;fill:var(--fg);text-anchor:middle}
+svg.dg text.s{font-size:11px;fill:var(--muted)}
+svg.dg text.h{font-size:13px;font-weight:700}
+svg.dg .b0{fill:var(--frame-soft);stroke:var(--frame);stroke-width:1.5}
+svg.dg .b1{fill:var(--bg);stroke:var(--frame);stroke-width:1.5}
+svg.dg .b2{fill:var(--bg);stroke:var(--muted);stroke-width:1.2}
+svg.dg .bx{fill:var(--bg);stroke:var(--danger);stroke-width:1.5}
+svg.dg .ar{fill:none;stroke:var(--muted);stroke-width:1.5}
+svg.dg .ar2{fill:none;stroke:var(--frame);stroke-width:1.5;stroke-dasharray:5 4}
+.key{border-left:4px solid var(--frame);background:var(--frame-soft);padding:8px 12px;margin:4px 0 14px;font-size:.93rem}
+.key b{color:var(--frame);margin-right:8px}
+.summary{border:2px solid var(--frame);margin:14px 0 20px}
+.summary-t{background:var(--frame);color:var(--frame-fg);font-weight:700;padding:6px 12px}
+.summary .tbl{margin:0;padding:8px}
+details.qa{margin:6px 0}
+details.qa summary{cursor:pointer;font-weight:500}
+details.qa > div{border-left:3px solid var(--frame);padding:6px 12px;margin:6px 0 10px}
+svg.dg .tick{stroke-width:1;opacity:.6}
+figure.dgfig.wide{max-width:760px}
+table.r8 td{font-size:.82rem;vertical-align:top;white-space:pre-line}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="doc-head">
+  <h1>Azure ML 디자이너</h1>
+  <div class="meta">최근 수정 시각: 2026-11-06 | 분류: 머신러닝 / Azure / 학습 기록</div>
+</div>
+
+<div class="top-frame">
+  <div class="row">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><circle cx="10" cy="14" r="4"/><circle cx="10" cy="34" r="4"/><circle cx="24" cy="24" r="4"/><circle cx="38" cy="24" r="4"/><path d="M14 14L20 22M14 34L20 26M28 24H34"/></g></svg>
+    <div class="names"><b>Azure ML 디자이너</b><small>코드 없이 끌어다 놓아 머신러닝 모델을 만드는 Azure Machine Learning 도구</small></div>
+  </div>
+  <hr>
+  <nav><a href="#at-a-glance">[ 한눈에 보기 ]</a><a href="#s11-2">[ 복습 문제 ]</a><a href="#s12">[ 용어 ]</a><a href="#nav">[ 관련 문서 ]</a></nav>
+</div>
+
+
+<div class="lead">
+  <details class="toc" open>
+    <summary>목차</summary>
+    <ol>
+      <li><a href="#s1"><span class="n">1.</span>개요</a>
+        <ol>
+          <li><a href="#s1-1"><span class="n">1.1.</span>학습의 흐름</a></li>
+          <li><a href="#s1-2"><span class="n">1.2.</span>다룬 내용</a></li>
+        </ol></li>
+      <li><a href="#s2"><span class="n">2.</span>통계와 머신러닝 기초</a>
+        <ol>
+          <li><a href="#s2-1"><span class="n">2.1.</span>모집단과 표본</a></li>
+          <li><a href="#s2-2"><span class="n">2.2.</span>기술 통계</a></li>
+          <li><a href="#s2-3"><span class="n">2.3.</span>확률과 분포</a></li>
+          <li><a href="#s2-4"><span class="n">2.4.</span>추정과 가설 검정</a></li>
+          <li><a href="#s2-5"><span class="n">2.5.</span>상관분석</a></li>
+          <li><a href="#s2-6"><span class="n">2.6.</span>머신러닝의 종류와 절차</a></li>
+          <li><a href="#s2-7"><span class="n">2.7.</span>AI, 머신러닝, 딥러닝</a></li>
+        </ol></li>
+      <li><a href="#s3"><span class="n">3.</span>Azure Machine Learning 준비</a>
+        <ol>
+          <li><a href="#s3-1"><span class="n">3.1.</span>작업 영역과 스튜디오</a></li>
+          <li><a href="#s3-2"><span class="n">3.2.</span>데이터 등록</a></li>
+          <li><a href="#s3-3"><span class="n">3.3.</span>컴퓨트</a></li>
+          <li><a href="#s3-4"><span class="n">3.4.</span>파이프라인과 잡</a></li>
+        </ol></li>
+      <li><a href="#s4"><span class="n">4.</span>데이터 준비</a>
+        <ol>
+          <li><a href="#s4-1"><span class="n">4.1.</span>데이터 이해</a></li>
+          <li><a href="#s4-2"><span class="n">4.2.</span>열 이름과 특성 선택</a></li>
+          <li><a href="#s4-3"><span class="n">4.3.</span>누락값 처리</a></li>
+          <li><a href="#s4-4"><span class="n">4.4.</span>범주형 변환</a></li>
+          <li><a href="#s4-5"><span class="n">4.5.</span>정규화</a></li>
+          <li><a href="#s4-6"><span class="n">4.6.</span>데이터 분리</a></li>
+          <li><a href="#s4-7"><span class="n">4.7.</span>데이터의 종류와 인코딩</a></li>
+          <li><a href="#s4-8"><span class="n">4.8.</span>특성 선택과 카이제곱</a></li>
+          <li><a href="#s4-9"><span class="n">4.9.</span>로켓 발사 데이터 준비</a></li>
+        </ol></li>
+      <li><a href="#s5"><span class="n">5.</span>분류 모델</a>
+        <ol>
+          <li><a href="#s5-1"><span class="n">5.1.</span>기본 파이프라인</a></li>
+          <li><a href="#s5-2"><span class="n">5.2.</span>평가: 오차 행렬</a></li>
+          <li><a href="#s5-3"><span class="n">5.3.</span>랜덤 포레스트: 개인 수입 예측</a></li>
+          <li><a href="#s5-4"><span class="n">5.4.</span>부스팅: 개인 수입 예측과 고객 이탈</a></li>
+          <li><a href="#s5-5"><span class="n">5.5.</span>로지스틱 회귀와 층화 추출: 대출 자격</a></li>
+          <li><a href="#s5-6"><span class="n">5.6.</span>불균형 데이터와 SMOTE: 고객 이탈</a></li>
+          <li><a href="#s5-7"><span class="n">5.7.</span>SVM과 비용 민감 학습: 신용 위험</a></li>
+          <li><a href="#s5-8"><span class="n">5.8.</span>교차 검증: 개인 수입 예측</a></li>
+          <li><a href="#s5-9"><span class="n">5.9.</span>분류 알고리즘 비교</a></li>
+          <li><a href="#s5-10"><span class="n">5.10.</span>의사 결정 나무와 지니 불순도</a></li>
+        </ol></li>
+      <li><a href="#s6"><span class="n">6.</span>회귀 모델</a>
+        <ol>
+          <li><a href="#s6-1"><span class="n">6.1.</span>선형 회귀: 자동차 가격</a></li>
+          <li><a href="#s6-2"><span class="n">6.2.</span>평가 지표</a></li>
+          <li><a href="#s6-3"><span class="n">6.3.</span>최소제곱법과 경사하강법, 특성 중요도</a></li>
+          <li><a href="#s6-4"><span class="n">6.4.</span>회귀 트리: 알고리즘 세 가지 비교</a></li>
+          <li><a href="#s6-5"><span class="n">6.5.</span>과대적합과 규제</a></li>
+        </ol></li>
+      <li><a href="#s7"><span class="n">7.</span>군집 모델</a>
+        <ol>
+          <li><a href="#s7-1"><span class="n">7.1.</span>K-means: 펭귄 군집화</a></li>
+          <li><a href="#s7-2"><span class="n">7.2.</span>군집 평가와 분류 비교</a></li>
+          <li><a href="#s7-3"><span class="n">7.3.</span>PCA와 실루엣: 프로야구 군집</a></li>
+          <li><a href="#s7-4"><span class="n">7.4.</span>군집을 더 보기: 차원 축소, DBSCAN, 엘보</a></li>
+        </ol></li>
+      <li><a href="#s8"><span class="n">8.</span>추론 파이프라인과 배포</a>
+        <ol>
+          <li><a href="#s8-1"><span class="n">8.1.</span>추론 파이프라인 만들기</a></li>
+          <li><a href="#s8-2"><span class="n">8.2.</span>배포와 엔드포인트</a></li>
+          <li><a href="#s8-3"><span class="n">8.3.</span>비용과 정리</a></li>
+        </ol></li>
+      <li><a href="#s9"><span class="n">9.</span>C#으로 옮겨 보기</a></li>
+      <li><a href="#s10"><span class="n">10.</span>공식 문서로 다시 확인한 것</a></li>
+      <li><a href="#s11"><span class="n">11.</span>복습</a>
+        <ol>
+          <li><a href="#s11-1"><span class="n">11.1.</span>기억할 것</a></li>
+          <li><a href="#s11-2"><span class="n">11.2.</span>복습 문제</a></li>
+        </ol></li>
+      <li><a href="#s12"><span class="n">12.</span>용어 정리</a></li>
+    </ol>
+  </details>
+
+  <aside class="infobox" aria-label="문서 정보">
+    <div class="ib-title"><b>Azure ML 디자이너</b><small>Azure Machine Learning | 노코드 모델링</small></div>
+    <div class="pic dgpic">
+      <svg viewBox="0 0 300 130" class="dg" role="img" aria-label="데이터, 준비, 모델, 평가 컴포넌트를 선으로 이은 파이프라인"><rect x="8" y="40" width="56" height="34" rx="4" class="b1"/><text x="36.0" y="61.0" class="t">데이터</text><rect x="88" y="40" width="56" height="34" rx="4" class="b0"/><text x="116.0" y="61.0" class="t">준비</text><rect x="168" y="40" width="56" height="34" rx="4" class="b0"/><text x="196.0" y="61.0" class="t">모델</text><rect x="248" y="40" width="44" height="34" rx="4" class="b1"/><text x="270.0" y="61.0" class="t">평가</text><path d="M64 57 L88 57" class="ar"/><path d="M81.0 61.5 L88 57 L81.0 52.5" class="ar"/><path d="M144 57 L168 57" class="ar"/><path d="M161.0 61.5 L168 57 L161.0 52.5" class="ar"/><path d="M224 57 L248 57" class="ar"/><path d="M241.0 61.5 L248 57 L241.0 52.5" class="ar"/><text x="150" y="112" class="s">끌어다 놓고 선으로 잇는다</text></svg>
+    </div>
+    <div class="cap">데이터에서 평가까지 파이프라인으로</div>
+    <table>
+      <tr><th>분류</th><td>머신러닝과 Azure Machine Learning</td></tr>
+      <tr><th>도구</th><td>Azure Machine Learning 스튜디오 디자이너, 컴퓨트 인스턴스</td></tr>
+      <tr><th>핵심 개념</th><td>컴포넌트와 파이프라인, 데이터 준비, 분류, 회귀, 군집, 평가 지표, 추론 파이프라인</td></tr>
+      <tr><th>실습</th><td>개인 수입, 대출, 고객 이탈, 신용 위험, 자동차 가격, 펭귄, 붓꽃, 프로야구 등</td></tr>
+      <tr><th>학습 기간</th><td>2026년 7월 8일 ~ 7월 13일</td></tr>
+      <tr><th>출처</th><td>Microsoft Data School (2026.7)</td></tr>
+    </table>
+  </aside>
+</div>
+
+<h2 id="s1"><span class="n">1.</span>개요<a class="edit" href="#s1">[편집]</a></h2>
+<p>통계 기초와 머신러닝의 개념에서 시작해, Azure Machine Learning 스튜디오의 디자이너로 분류, 회귀, 군집 모델을 코드 없이 만들고 평가하는 흐름이다. 작업 영역을 만들고 데이터를 등록하고 컴퓨트를 켠 뒤, 컴포넌트를 캔버스에 끌어다 놓고 선으로 이어 파이프라인을 만든다. 2026년 7월 8일부터 13일까지 수업 실습 열네 가지와 개인 실습 세 가지를 했다.</p>
+<p>C#과 Azure를 쓰는 개발자 입장에서 디자이너의 컴포넌트가 ML.NET의 메서드와 어떻게 대응하는지를 9장에 따로 붙였다. 수치 예시는 직접 계산한 결과와 맞춰 보았다.</p>
+<div class="summary" id="at-a-glance">
+  <div class="summary-t">한눈에 보기</div>
+  <div class="tbl"><table class="wiki">
+    <tr><th>주제</th><th>기억할 것</th><th>자세히</th></tr>
+    <tr><td>통계 기초</td><td>표본으로 모수를 추정하고, 가설 검정에는 1종과 2종 오류가 있다</td><td><a href="#s2-4">2.4</a></td></tr>
+    <tr><td>머신러닝의 종류</td><td>지도(회귀, 분류), 비지도(군집), 문제 정의에서 평가까지 5단계</td><td><a href="#s2-6">2.6</a></td></tr>
+    <tr><td>작업 영역과 컴퓨트</td><td>리소스 그룹 안에 작업 영역, 컴퓨트는 쓰고 나면 중지</td><td><a href="#s3-1">3.1</a></td></tr>
+    <tr><td>파이프라인과 잡</td><td>초안을 제출하면 잡이 되고 초록은 완료</td><td><a href="#s3-4">3.4</a></td></tr>
+    <tr><td>데이터 준비</td><td>결측 처리, 지시자 열, 정규화, 70 대 30 분리</td><td><a href="#s4">4</a></td></tr>
+    <tr><td>분류 평가</td><td>오차 행렬, 정밀도와 재현율, 임곗값</td><td><a href="#s5-2">5.2</a></td></tr>
+    <tr><td>특성 선택</td><td>필터(카이제곱), 래퍼, 임베디드. 테스트에는 같은 열을 Apply Transformation</td><td><a href="#s4-8">4.8</a></td></tr>
+    <tr><td>의사 결정 나무</td><td>지니 불순도가 가장 많이 줄어드는 질문, 깊이 제한으로 과대적합 방지</td><td><a href="#s5-10">5.10</a></td></tr>
+    <tr><td>앙상블</td><td>랜덤 포레스트는 병렬, 부스팅은 순차로 보완</td><td><a href="#s5-4">5.4</a></td></tr>
+    <tr><td>불균형과 비용</td><td>SMOTE는 학습 데이터에만, 틀린 비용이 다르면 비용 민감 학습</td><td><a href="#s5-6">5.6</a></td></tr>
+    <tr><td>교차 검증</td><td>폴드를 돌려 평균, 디자이너 기본은 10 폴드</td><td><a href="#s5-8">5.8</a></td></tr>
+    <tr><td>회귀 지표</td><td>MAE, RMSE, R², 이상치에 대한 민감도가 다르다</td><td><a href="#s6-2">6.2</a></td></tr>
+    <tr><td>군집</td><td>K-means는 MinMax 정규화 후 분리도와 응집도로 평가</td><td><a href="#s7-1">7.1</a></td></tr>
+    <tr><td>규제</td><td>λ가 크면 과소적합, 작으면 과대적합. L1은 계수를 0으로</td><td><a href="#s6-5">6.5</a></td></tr>
+    <tr><td>추론과 배포</td><td>저장한 변환으로 추론 파이프라인, 클래식은 v2 엔드포인트 불가</td><td><a href="#s8-1">8.1</a></td></tr>
+  </table></div>
+</div>
+<h3 id="s1-1"><span class="n">1.1.</span>학습의 흐름<a class="edit" href="#s1-1">[편집]</a></h3>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 120" class="dg" role="img" aria-label="통계와 머신러닝 기초, Azure 준비, 데이터 준비, 모델링, 추론 파이프라인으로 이어지는 학습 흐름"><rect x="8" y="24" width="108" height="52" rx="4" class="b0"/><text x="62.0" y="46.5" class="t">기초</text><text x="62.0" y="61.5" class="s">2장</text><path d="M116 50 L134 50" class="ar"/><path d="M127.0 54.5 L134 50 L127.0 45.5" class="ar"/><text x="62" y="100" class="s">통계, 머신러닝 5단계</text><rect x="134" y="24" width="108" height="52" rx="4" class="b1"/><text x="188.0" y="46.5" class="t">준비</text><text x="188.0" y="61.5" class="s">3장</text><path d="M242 50 L260 50" class="ar"/><path d="M253.0 54.5 L260 50 L253.0 45.5" class="ar"/><text x="188" y="100" class="s">작업 영역, 데이터, 컴퓨트</text><rect x="260" y="24" width="108" height="52" rx="4" class="b0"/><text x="314.0" y="46.5" class="t">데이터 준비</text><text x="314.0" y="61.5" class="s">4장</text><path d="M368 50 L386 50" class="ar"/><path d="M379.0 54.5 L386 50 L379.0 45.5" class="ar"/><text x="314" y="100" class="s">결측, 변환, 분리</text><rect x="386" y="24" width="108" height="52" rx="4" class="b1"/><text x="440.0" y="46.5" class="t">모델링</text><text x="440.0" y="61.5" class="s">5, 6, 7장</text><path d="M494 50 L512 50" class="ar"/><path d="M505.0 54.5 L512 50 L505.0 45.5" class="ar"/><text x="440" y="100" class="s">분류, 회귀, 군집</text><rect x="512" y="24" width="108" height="52" rx="4" class="b0"/><text x="566.0" y="46.5" class="t">배포</text><text x="566.0" y="61.5" class="s">8장</text><text x="566" y="100" class="s">추론 파이프라인</text></svg>
+  <figcaption>학습 흐름</figcaption>
+</figure>
+<h3 id="s1-2"><span class="n">1.2.</span>다룬 내용<a class="edit" href="#s1-2">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>장</th><th>내용</th><th>실습</th></tr>
+  <tr><td>2</td><td>통계의 기본 개념, 머신러닝의 종류와 5단계 절차, AI와 딥러닝과의 관계</td><td>개념 정리</td></tr>
+  <tr><td>3</td><td>작업 영역과 스튜디오, 데이터 등록, 컴퓨트, 파이프라인과 잡</td><td>로켓 발사 예측 입문</td></tr>
+  <tr><td>4</td><td>컬럼 선택, 누락값, 범주형 변환, 정규화, 데이터 분리, 데이터 종류, 특성 선택, 로켓 발사 데이터</td><td>개인 수입 예측의 데이터 준비</td></tr>
+  <tr><td>5</td><td>랜덤 포레스트, 부스팅, 로지스틱 회귀, SMOTE, SVM, 교차 검증, 의사 결정 나무</td><td>개인 수입, 대출 자격, 고객 이탈, 신용 위험</td></tr>
+  <tr><td>6</td><td>선형 회귀, 회귀 트리, 평가 지표, 특성 중요도, 과대적합과 규제</td><td>자동차 가격, 자전거 대여, 의료비</td></tr>
+  <tr><td>7</td><td>K-means, 정규화, 군집 평가, PCA와 실루엣, DBSCAN과 엘보</td><td>펭귄, 붓꽃, 프로야구</td></tr>
+  <tr><td>8</td><td>추론 파이프라인과 엔드포인트, 비용 정리</td><td>펭귄 군집 추론</td></tr>
+  <tr><td>개인 실습</td><td>의료비 예측(회귀), 버섯 분류, 와인 분류와 회귀</td><td>혼자 구성해 보기</td></tr>
+</table></div>
+<div class="note">디자이너의 컴포넌트는 두 종류다. 수업에서 쓴 것은 미리 만들어 둔 클래식 컴포넌트(v1)이고, 새 프로젝트에는 직접 만드는 사용자 지정 컴포넌트(v2)를 권한다. 둘은 한 파이프라인에서 섞어 쓸 수 없다. 자세한 내용은 10장에 정리했다.</div>
+<h2 id="s2"><span class="n">2.</span>통계와 머신러닝 기초<a class="edit" href="#s2">[편집]</a></h2>
+<div class="key"><b>핵심</b>통계는 불확실한 데이터에서 근거를 뽑는 도구이고, 머신러닝은 규칙을 사람이 쓰는 대신 데이터에서 찾아내는 방식이다</div>
+<h3 id="s2-1"><span class="n">2.1.</span>모집단과 표본<a class="edit" href="#s2-1">[편집]</a></h3>
+<p>모집단 전체를 조사하는 것이 전수조사이고, 일부를 뽑아 조사하는 것이 표본조사다. 표본으로 계산한 값이 통계량이고, 이 값으로 모집단의 모수를 추정한다. 모평균은 μ, 표본평균은 x̄로 쓴다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 142" class="dg" role="img" aria-label="모집단에서 표본을 추출하고 표본의 통계량으로 모수를 추정하는 관계와 세 가지 확률적 추출 방법"><rect x="14" y="30" width="130" height="60" rx="4" class="b0"/><text x="79.0" y="56.5" class="t">모집단</text><text x="79.0" y="71.5" class="s">모수 μ, σ²</text><rect x="250" y="30" width="130" height="60" rx="4" class="b1"/><text x="315.0" y="56.5" class="t">표본</text><text x="315.0" y="71.5" class="s">통계량 x̄, S²</text><path d="M144 50 L250 50" class="ar"/><path d="M243.0 54.5 L250 50 L243.0 45.5" class="ar"/><text x="197" y="42" class="s">표본 추출</text><path d="M250 74 L144 74" class="ar2"/><path d="M151.0 69.5 L144 74 L151.0 78.5" class="ar2"/><text x="197" y="94" class="s">추정</text><rect x="440" y="14" width="180" height="28" rx="4" class="b2"/><text x="530.0" y="32.0" class="t">무작위 추출</text><rect x="440" y="48" width="180" height="28" rx="4" class="b2"/><text x="530.0" y="66.0" class="t">체계적 추출</text><rect x="440" y="82" width="180" height="28" rx="4" class="b2"/><text x="530.0" y="100.0" class="t">층화 추출</text><text x="530" y="128" class="s">확률적 표본 추출</text></svg>
+  <figcaption>모집단, 표본, 추출 방법</figcaption>
+</figure>
+<p>층화 추출은 모집단을 특성별 하위 집단으로 나누고 집단 크기에 비례해 뽑는 방법이다. 5.4절의 데이터 분리에서 다시 나온다.</p>
+<h3 id="s2-2"><span class="n">2.2.</span>기술 통계<a class="edit" href="#s2-2">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>지표</th><th>기억할 점</th></tr>
+  <tr><td>중심</td><td>평균, 중앙값, 최빈값, 가중평균, 조화평균</td><td>평균은 이상치에 민감하고 중앙값은 덜 민감하다. 범주형은 최빈값</td></tr>
+  <tr><td>산포</td><td>범위, 분산, 표준편차, 사분위수 범위(IQR)</td><td>범위는 극단값에 민감하고 IQR은 가운데 50퍼센트의 폭</td></tr>
+  <tr><td>모양</td><td>왜도, 첨도</td><td>왜도는 비대칭, 첨도는 뾰족함과 꼬리의 두께</td></tr>
+</table></div>
+<p>가중평균은 5천원짜리 8개와 9천원짜리 2개의 평균 구매값 (5000×8 + 9000×2) / 10 = 5800처럼 값마다 중요도가 다를 때 쓴다. 조화평균은 {1, 2, 3}이면 3 / (1 + 1/2 + 1/3) ≈ 1.636이고 비율이나 속도 데이터에 쓴다. 직접 계산해 맞았다.</p>
+<p>분산과 표준편차는 모집단 기준이면 N으로 나눈다. {1, 2, 3, 4, 5}의 분산은 N으로 나누면 2.0이고 N-1로 나누는 표본분산은 2.5다. 라이브러리마다 기본값이 달라서 확인해야 한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 150" class="dg" role="img" aria-label="꼬리가 오른쪽으로 긴 양의 왜도, 좌우 대칭, 꼬리가 왼쪽으로 긴 음의 왜도 분포"><path d="M14 100 C34 100 40 24 70 24 C108 24 130 100 186 100" class="ar"/><text x="100" y="122" class="h">양의 왜도</text><text x="100" y="138" class="s">평균이 중앙값보다 크다</text><path d="M232 100 C260 100 275 24 320 24 C365 24 380 100 408 100" class="ar"/><text x="320" y="122" class="h">대칭</text><text x="320" y="138" class="s">평균과 중앙값이 같다</text><path d="M452 100 C508 100 530 24 568 24 C598 24 604 100 626 100" class="ar"/><text x="540" y="122" class="h">음의 왜도</text><text x="540" y="138" class="s">평균이 중앙값보다 작다</text></svg>
+  <figcaption>왜도에 따른 분포의 모양</figcaption>
+</figure>
+<p>양의 왜도의 예는 급여나 주택 가격이고 음의 왜도의 예는 시험 점수다. 첨도가 3보다 크면 정규분포보다 뾰족하고 꼬리가 두꺼워 극단값이 더 자주 나온다.</p>
+<h3 id="s2-3"><span class="n">2.3.</span>확률과 분포<a class="edit" href="#s2-3">[편집]</a></h3>
+<p>확률은 0에서 1 사이의 값이고 두 사건의 합집합은 P(A∪B) = P(A) + P(B) - P(A∩B)다. 독립이면 P(A∩B) = P(A)P(B)다. 확률변수가 셀 수 있으면 이산, 구간 전체면 연속이고 이산은 확률질량함수, 연속은 확률밀도함수로 나타낸다. 연속 분포에서 확률은 구간 아래의 면적이다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>분포</th><th>종류</th><th>쓰임</th><th>예</th></tr>
+  <tr><td>베르누이</td><td>이산</td><td>성공 또는 실패 한 번</td><td>동전 던지기, 제품 검수</td></tr>
+  <tr><td>이항</td><td>이산</td><td>독립 시행 n번의 성공 횟수, 평균 np</td><td>동전을 20번 던져 앞면이 나온 횟수</td></tr>
+  <tr><td>푸아송</td><td>이산</td><td>단위 시간의 사건 횟수</td><td>콜센터의 시간당 전화 수</td></tr>
+  <tr><td>정규</td><td>연속</td><td>종 모양 대칭</td><td>키, 시험 점수</td></tr>
+  <tr><td>지수</td><td>연속</td><td>사건 사이의 시간</td><td>다음 전화까지의 대기 시간</td></tr>
+  <tr><td>카이제곱</td><td>연속</td><td>분산 추정, 적합도 검정</td><td>관찰 빈도가 기대와 맞는지</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 212" class="dg" role="img" aria-label="정규분포에서 평균 중심의 표준편차 1배, 2배, 3배 범위에 값이 들어가는 비율"><g transform="translate(100 0)"><path d="M20 120 C90 120 120 20 220 20 C320 20 350 120 420 120" class="ar"/><rect x="150" y="130" width="140" height="22" rx="4" class="b0"/><text x="220.0" y="145.0" class="t">μ ± σ: 약 68%</text><rect x="90" y="156" width="260" height="22" rx="4" class="b1"/><text x="220.0" y="171.0" class="t">μ ± 2σ: 약 95%</text><rect x="40" y="182" width="360" height="22" rx="4" class="b2"/><text x="220.0" y="197.0" class="t">μ ± 3σ: 약 99.7%</text><text x="220" y="12" class="s">μ</text></g></svg>
+  <figcaption>정규분포의 68, 95, 99.7 규칙</figcaption>
+</figure>
+<h3 id="s2-4"><span class="n">2.4.</span>추정과 가설 검정<a class="edit" href="#s2-4">[편집]</a></h3>
+<p>점추정은 표본평균이 50이면 모평균도 50이라고 하나의 값으로 말하는 것이고, 구간추정은 모수가 들어 있다고 보는 구간(신뢰구간)과 그 구간을 믿는 수준(신뢰수준)으로 말한다. 신뢰수준은 90, 95, 99퍼센트를 자주 쓰고 유의수준 α는 1에서 신뢰수준을 뺀 값이다. 신뢰구간이 넓을수록 모수를 포함할 가능성이 커진다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 100" class="dg" role="img" aria-label="가설을 세우고 유의수준을 정하고 검정통계량을 계산해 귀무가설의 기각 여부를 정하는 네 단계"><rect x="8" y="14" width="140" height="40" rx="4" class="b0"/><text x="78.0" y="38.0" class="t">가설 수립</text><path d="M148 34 L166 34" class="ar"/><path d="M159.0 38.5 L166 34 L159.0 29.5" class="ar"/><rect x="166" y="14" width="140" height="40" rx="4" class="b1"/><text x="236.0" y="38.0" class="t">유의수준 결정</text><path d="M306 34 L324 34" class="ar"/><path d="M317.0 38.5 L324 34 L317.0 29.5" class="ar"/><rect x="324" y="14" width="140" height="40" rx="4" class="b0"/><text x="394.0" y="38.0" class="t">검정통계량 계산</text><path d="M464 34 L482 34" class="ar"/><path d="M475.0 38.5 L482 34 L475.0 29.5" class="ar"/><rect x="482" y="14" width="140" height="40" rx="4" class="b1"/><text x="552.0" y="38.0" class="t">기각 여부 결정</text><text x="320" y="84" class="s">p값이 유의수준보다 작으면 귀무가설 기각</text></svg>
+  <figcaption>가설 검정 단계</figcaption>
+</figure>
+<p>귀무가설(H0)은 효과가 없다는 가설이고 대립가설(H1)은 증명하려는 가설이다. 새 진통제가 기존과 차이가 없다는 것이 H0, 더 효과적이라는 것이 H1이다. p값이 유의수준 0.05보다 작으면 H0를 기각한다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>오류</th><th>정의</th><th>결과</th></tr>
+  <tr><td>1종 오류</td><td>귀무가설이 참인데 기각</td><td>잘못된 긍정(False Positive)</td></tr>
+  <tr><td>2종 오류</td><td>대립가설이 참인데 귀무가설을 기각하지 못함</td><td>잘못된 부정(False Negative)</td></tr>
+</table></div>
+<p>이 두 오류가 5.2절의 오차 행렬에서 FP와 FN이 된다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>검정</th><th>비교 대상</th><th>예</th></tr>
+  <tr><td>t 검정</td><td>두 그룹 또는 한 그룹의 두 상황의 평균</td><td>두 학급의 평균 성적, 다이어트 전후 체중</td></tr>
+  <tr><td>카이제곱 검정</td><td>두 범주형 변수의 독립성, 적합도, 동질성</td><td>성별과 흡연 여부</td></tr>
+  <tr><td>분산 분석(ANOVA)</td><td>세 그룹 이상의 평균</td><td>여러 학급의 평균 성적</td></tr>
+</table></div>
+<h3 id="s2-5"><span class="n">2.5.</span>상관분석<a class="edit" href="#s2-5">[편집]</a></h3>
+<p>상관계수는 두 변수 관계의 방향과 강도를 나타낸다. 절댓값이 0.7 이상이면 강한, 0.3에서 0.7이면 중간, 0.3 미만이면 약한 상관으로 본다. 1이면 완전한 양의 상관, -1이면 완전한 음의 상관, 0이면 상관이 없다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>계수</th><th>대상</th><th>장점</th><th>단점</th></tr>
+  <tr><td>피어슨</td><td>연속형 변수의 선형 관계</td><td>해석이 직관적</td><td>비선형 관계를 반영하지 못한다</td></tr>
+  <tr><td>스피어만</td><td>순위 사이의 관계</td><td>비선형 관계와 이상치에 덜 민감</td><td>순위만 써서 크기 정보를 잃는다</td></tr>
+  <tr><td>켄달 타우</td><td>순위 쌍의 일치와 불일치</td><td>작은 데이터셋에 적합</td><td>계산이 복잡하고 큰 데이터에서 부담</td></tr>
+</table></div>
+<div class="note">상관관계가 높다고 원인이라는 뜻은 아니다. 6장에서 쓰는 특성 중요도는 상관이 아니라 값을 섞었을 때 모델 성능이 떨어지는 정도를 본다.</div>
+<h3 id="s2-6"><span class="n">2.6.</span>머신러닝의 종류와 절차<a class="edit" href="#s2-6">[편집]</a></h3>
+<p>프로그램 기반은 사람이 규칙을 코드로 쓰고 데이터를 넣어 결과를 얻는다. 데이터 기반은 데이터와 정답을 넣어 규칙, 곧 모델을 얻는다. C#으로 치면 if 문을 직접 쓰는 것과 데이터에서 임곗값을 학습시키는 것의 차이다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 124" class="dg" role="img" aria-label="프로그램 기반은 규칙과 데이터에서 결과를 얻고 데이터 기반은 데이터와 정답에서 규칙을 얻는다는 비교"><rect x="10" y="14" width="100" height="34" rx="4" class="b1"/><text x="60.0" y="35.0" class="t">규칙</text><rect x="10" y="56" width="100" height="34" rx="4" class="b1"/><text x="60.0" y="77.0" class="t">데이터</text><path d="M110 31 L150 52" class="ar"/><path d="M141.7 52.7 L150 52 L145.9 44.8" class="ar"/><path d="M110 73 L150 52" class="ar"/><path d="M145.9 59.2 L150 52 L141.7 51.3" class="ar"/><rect x="150" y="34" width="110" height="36" rx="4" class="b0"/><text x="205.0" y="56.0" class="t">프로그램</text><path d="M260 52 L290 52" class="ar"/><path d="M283.0 56.5 L290 52 L283.0 47.5" class="ar"/><rect x="290" y="34" width="90" height="36" rx="4" class="b2"/><text x="335.0" y="56.0" class="t">결과</text><text x="190" y="108" class="h">프로그램 기반</text><rect x="410" y="14" width="100" height="34" rx="4" class="b1"/><text x="460.0" y="35.0" class="t">데이터</text><rect x="410" y="56" width="100" height="34" rx="4" class="b1"/><text x="460.0" y="77.0" class="t">정답</text><path d="M510 31 L540 52" class="ar"/><path d="M531.7 51.7 L540 52 L536.8 44.3" class="ar"/><path d="M510 73 L540 52" class="ar"/><path d="M536.8 59.7 L540 52 L531.7 52.3" class="ar"/><rect x="540" y="34" width="90" height="36" rx="4" class="b0"/><text x="585.0" y="56.0" class="t">모델(규칙)</text><text x="520" y="108" class="h">데이터 기반</text></svg>
+  <figcaption>프로그램 기반과 데이터 기반</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 164" class="dg" role="img" aria-label="머신러닝을 지도학습과 비지도학습으로 나누고 회귀, 분류, 군집, 연관으로 세분한 분류"><rect x="250" y="8" width="140" height="30" rx="4" class="b0"/><text x="320.0" y="27.0" class="t">머신러닝</text><path d="M320 38 L320 50 M130 50 L510 50 M130 50 L130 62 M510 50 L510 62" class="ar"/><rect x="30" y="62" width="200" height="36" rx="4" class="b1"/><text x="130.0" y="76.5" class="t">지도학습</text><text x="130.0" y="91.5" class="s">정답이 있는 데이터</text><rect x="410" y="62" width="200" height="36" rx="4" class="b1"/><text x="510.0" y="76.5" class="t">비지도학습</text><text x="510.0" y="91.5" class="s">정답이 없는 데이터</text><path d="M80 98 L80 112 M180 98 L180 112 M460 98 L460 112 M560 98 L560 112" class="ar"/><rect x="20" y="112" width="120" height="40" rx="4" class="b0"/><text x="80.0" y="128.5" class="t">회귀</text><text x="80.0" y="143.5" class="s">수치 예측</text><rect x="150" y="112" width="120" height="40" rx="4" class="b0"/><text x="210.0" y="128.5" class="t">분류</text><text x="210.0" y="143.5" class="s">범주 예측</text><rect x="400" y="112" width="120" height="40" rx="4" class="b2"/><text x="460.0" y="128.5" class="t">군집</text><text x="460.0" y="143.5" class="s">유사한 항목끼리</text><rect x="530" y="112" width="100" height="40" rx="4" class="b2"/><text x="580.0" y="128.5" class="t">연관</text><text x="580.0" y="143.5" class="s">함께 나타남</text></svg>
+  <figcaption>머신러닝의 종류</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>유형</th><th>예측하는 것</th><th>예</th></tr>
+  <tr><td>회귀</td><td>수치와 수량</td><td>자동차 가격, 의료비, 자전거 대여 수</td></tr>
+  <tr><td>분류</td><td>범주</td><td>비, 구름, 맑음 / 소득 5만 달러 초과 여부 / 독성 버섯</td></tr>
+  <tr><td>군집</td><td>유사한 항목 묶음, 정답 없음</td><td>고객 유형 구분, 펭귄 군집</td></tr>
+  <tr><td>연관</td><td>함께 나타나는 규칙</td><td>쇼핑몰, 음악, 영화 추천</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 124" class="dg" role="img" aria-label="문제 정의, 데이터 수집과 이해, 데이터 준비, 모델링, 모델 평가의 다섯 단계와 앞 단계로 되돌아가는 반복"><rect x="6" y="24" width="112" height="44" rx="4" class="b0"/><text x="62.0" y="50.0" class="t">문제 정의</text><path d="M118 46 L132 46" class="ar"/><path d="M125.0 50.5 L132 46 L125.0 41.5" class="ar"/><rect x="132" y="24" width="112" height="44" rx="4" class="b1"/><text x="188.0" y="50.0" class="t">데이터 수집, 이해</text><path d="M244 46 L258 46" class="ar"/><path d="M251.0 50.5 L258 46 L251.0 41.5" class="ar"/><rect x="258" y="24" width="112" height="44" rx="4" class="b0"/><text x="314.0" y="50.0" class="t">데이터 준비</text><path d="M370 46 L384 46" class="ar"/><path d="M377.0 50.5 L384 46 L377.0 41.5" class="ar"/><rect x="384" y="24" width="112" height="44" rx="4" class="b1"/><text x="440.0" y="50.0" class="t">모델링</text><path d="M496 46 L510 46" class="ar"/><path d="M503.0 50.5 L510 46 L503.0 41.5" class="ar"/><rect x="510" y="24" width="112" height="44" rx="4" class="b0"/><text x="566.0" y="50.0" class="t">모델 평가</text><path d="M560 70 L560 92" class="ar2"/><path d="M555.5 85.0 L560 92 L564.5 85.0" class="ar2"/><path d="M560 92 L66 92" class="ar2"/><path d="M66 92 L66 70" class="ar2"/><path d="M70.5 77.0 L66 70 L61.5 77.0" class="ar2"/><text x="310" y="110" class="s">평가가 나쁘면 앞 단계로 돌아간다</text></svg>
+  <figcaption>머신러닝 다섯 단계</figcaption>
+</figure>
+<p>실습은 모두 이 다섯 단계를 따랐다. 데이터 준비에서 결측과 범주형 변환을 하고, 모델링에서 알고리즘을 고르고 훈련하고 점수를 매기는 식이다.</p>
+<h3 id="s2-7"><span class="n">2.7.</span>AI, 머신러닝, 딥러닝<a class="edit" href="#s2-7">[편집]</a></h3>
+<p>인공지능은 사람의 학습, 추론, 언어 이해 같은 지적 능력을 컴퓨터로 구현하는 넓은 분야이고, 머신러닝은 그 안에서 데이터로 규칙을 학습하는 방법, 딥러닝은 머신러닝 안에서 여러 층의 인공 신경망을 쓰는 방법이다. 최근 인공지능이 빠르게 발전한 배경으로는 스마트폰과 SNS로 늘어난 데이터, 클라우드로 쉽게 빌려 쓰는 연산 능력, 신경망 알고리즘의 발전 세 가지를 꼽는다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 190" class="dg" role="img" aria-label="인공지능 안에 머신러닝, 머신러닝 안에 딥러닝이 포함되는 관계를 나타낸 포함 관계도"><rect x="60" y="14" width="520" height="164" rx="10" class="b2"/><text x="320" y="36" class="h">인공지능</text><text x="320" y="52" class="s">사람의 지적 능력을 컴퓨터로</text><rect x="130" y="64" width="380" height="104" rx="10" class="b1"/><text x="320" y="84" class="h">머신러닝</text><text x="320" y="100" class="s">데이터에서 규칙을 학습</text><rect x="210" y="110" width="220" height="50" rx="10" class="b0"/><text x="320" y="130" class="h">딥러닝</text><text x="320" y="147" class="s">여러 층의 인공 신경망</text></svg>
+  <figcaption>인공지능, 머신러닝, 딥러닝의 포함 관계</figcaption>
+</figure><p>Azure Machine Learning 디자이너는 이 가운데 머신러닝을 끌어 놓기 방식으로 다루는 도구다. 같은 스튜디오 안에 코드로 하는 노트북, 알고리즘과 하이퍼파라미터를 자동으로 고르는 자동화된 ML이 함께 있다.</p>
+<h2 id="s3"><span class="n">3.</span>Azure Machine Learning 준비<a class="edit" href="#s3">[편집]</a></h2>
+<div class="key"><b>핵심</b>구독 안의 리소스 그룹에 작업 영역을 만들고, 스튜디오에서 데이터와 컴퓨트를 준비한 뒤 디자이너에서 파이프라인을 만든다</div>
+<h3 id="s3-1"><span class="n">3.1.</span>작업 영역과 스튜디오<a class="edit" href="#s3-1">[편집]</a></h3>
+<p>Azure 계정에서 구독을 만들고, 구독 안의 리소스는 리소스 그룹으로 묶어 관리한다. 리소스 그룹을 지우면 안의 서비스가 함께 지워진다. Azure Machine Learning은 리소스 그룹 안에 작업 영역(workspace)을 만들면 스토리지 같은 연결 리소스가 자동으로 붙는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 192" class="dg" role="img" aria-label="구독, 리소스 그룹, 작업 영역의 계층과 작업 영역에 연결되는 스토리지, 컨테이너 레지스트리, 키 자격 증명 모음, 모니터"><rect x="10" y="10" width="620" height="30" rx="4" class="b0"/><text x="320.0" y="29.0" class="t">Azure 계정 / 구독</text><rect x="30" y="52" width="580" height="30" rx="4" class="b1"/><text x="320.0" y="71.0" class="t">리소스 그룹: 수명주기, 접근 제어, 삭제 단위</text><rect x="50" y="94" width="540" height="30" rx="4" class="b1"/><text x="320.0" y="113.0" class="t">작업 영역(Workspace): 최상위 리소스</text><rect x="70" y="140" width="120" height="40" rx="4" class="b2"/><text x="130.0" y="164.0" class="t">스토리지</text><rect x="205" y="140" width="120" height="40" rx="4" class="b2"/><text x="265.0" y="156.5" class="t">컨테이너</text><text x="265.0" y="171.5" class="s">레지스트리</text><rect x="340" y="140" width="120" height="40" rx="4" class="b2"/><text x="400.0" y="156.5" class="t">키 자격 증명</text><text x="400.0" y="171.5" class="s">모음</text><rect x="475" y="140" width="100" height="40" rx="4" class="b2"/><text x="525.0" y="164.0" class="t">모니터</text></svg>
+  <figcaption>구독에서 작업 영역까지</figcaption>
+</figure>
+<p>스튜디오는 머신러닝 작업을 하는 웹 포털이다. 모델을 만드는 방식이 세 가지다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 116" class="dg" role="img" aria-label="스튜디오에서 모델을 만드는 세 방식인 노트북, 자동화된 ML, 디자이너"><rect x="10" y="14" width="190" height="66" rx="4" class="b1"/><text x="105.0" y="43.5" class="t">노트북</text><text x="105.0" y="58.5" class="s">Python 코드로 직접 구현</text><rect x="225" y="14" width="190" height="66" rx="4" class="b1"/><text x="320.0" y="43.5" class="t">자동화된 ML</text><text x="320.0" y="58.5" class="s">알고리즘과 설정을 자동 탐색</text><rect x="440" y="14" width="190" height="66" rx="4" class="b0"/><text x="535.0" y="43.5" class="t">디자이너</text><text x="535.0" y="58.5" class="s">끌어다 놓기로 파이프라인</text><text x="320" y="104" class="s">수업은 디자이너로 진행했다</text></svg>
+  <figcaption>스튜디오의 세 가지 방식</figcaption>
+</figure>
+<p>실습 지역은 Korea Central이었고 작업 영역 이름은 리소스 그룹 안에서 고유해야 한다. 한 구독에 여러 사람이 쓰는 환경이라 이름에 식별용 접두사를 붙였다. 로그인은 Authenticator로 2단계 인증을 거치고 처음 로그인하면 암호를 바꾼다.</p>
+<h3 id="s3-2"><span class="n">3.2.</span>데이터 등록<a class="edit" href="#s3-2">[편집]</a></h3>
+<p>디자이너에 쓸 데이터는 스튜디오의 Data 메뉴에서 먼저 등록한다. 기본 데이터저장소(workspaceblobstore)는 Blob Storage다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 124" class="dg" role="img" aria-label="데이터 이름과 형식 입력, 소스 선택, 저장소 선택, 파일 설정, 스키마 확인을 거쳐 등록하는 순서"><rect x="6" y="14" width="112" height="50" rx="4" class="b0"/><text x="62.0" y="35.5" class="t">기본 정보</text><text x="62.0" y="50.5" class="s">이름, Tabular</text><path d="M118 39 L132 39" class="ar"/><path d="M125.0 43.5 L132 39 L125.0 34.5" class="ar"/><rect x="132" y="14" width="112" height="50" rx="4" class="b1"/><text x="188.0" y="35.5" class="t">데이터 소스</text><text x="188.0" y="50.5" class="s">From local files</text><path d="M244 39 L258 39" class="ar"/><path d="M251.0 43.5 L258 39 L251.0 34.5" class="ar"/><rect x="258" y="14" width="112" height="50" rx="4" class="b0"/><text x="314.0" y="35.5" class="t">저장소</text><text x="314.0" y="50.5" class="s">기본 Blob</text><path d="M370 39 L384 39" class="ar"/><path d="M377.0 43.5 L384 39 L377.0 34.5" class="ar"/><rect x="384" y="14" width="112" height="50" rx="4" class="b1"/><text x="440.0" y="35.5" class="t">파일 설정</text><text x="440.0" y="50.5" class="s">구분자, 헤더</text><path d="M496 39 L510 39" class="ar"/><path d="M503.0 43.5 L510 39 L503.0 34.5" class="ar"/><rect x="510" y="14" width="112" height="50" rx="4" class="b0"/><text x="566.0" y="35.5" class="t">스키마</text><text x="566.0" y="50.5" class="s">열별 데이터 형식</text><rect x="240" y="84" width="160" height="28" rx="4" class="b2"/><text x="320.0" y="102.0" class="t">Create로 등록 완료</text><path d="M570 64 L570 98" class="ar2"/><path d="M565.5 91.0 L570 98 L574.5 91.0" class="ar2"/><path d="M570 98 L400 98" class="ar2"/></svg>
+  <figcaption>데이터 등록 단계</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>데이터</th><th>구분자와 헤더</th><th>스키마에서 한 일</th></tr>
+  <tr><td>adult_census.csv</td><td>쉼표, 헤더 있음</td><td>열 이름의 점을 밑줄로 바꾼 파일을 올렸다</td></tr>
+  <tr><td>imports-85.data.csv</td><td>쉼표, 헤더 없음</td><td>열 이름을 디자이너에서 붙인다(4.2절)</td></tr>
+  <tr><td>german.data</td><td>공백, 헤더 없음</td><td>No headers로 바꾸고 열 이름은 따로 정한다</td></tr>
+  <tr><td>RocketLaunchDataCompleted.csv</td><td>쉼표</td><td>온도 열을 정수에서 실수로 바꿨다</td></tr>
+</table></div>
+<p>데이터 이름에는 개인 정보를 유추할 수 있는 표현을 쓰지 않는다. 헤더가 없는 파일은 올릴 때 No headers로 바꾸고, 이름은 파이프라인의 Edit Metadata로 붙인다.</p>
+<h3 id="s3-3"><span class="n">3.3.</span>컴퓨트<a class="edit" href="#s3-3">[편집]</a></h3>
+<p>컴퓨트 대상은 파이프라인을 실제로 돌리는 컴퓨터 자원이다. 수업에서는 가상 머신처럼 쓰는 컴퓨트 인스턴스를 만들었다. 이름은 데이터센터 안에서 고유해야 하고 끝이 하이픈이나 하이픈과 숫자로 끝나면 안 된다. 만드는 데 5분쯤 걸리고 상태가 Creating에서 Running으로 바뀐다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 106" class="dg" role="img" aria-label="컴퓨트 인스턴스가 만들어지는 중에서 실행 중, 중지로 바뀌는 상태 전이"><g transform="translate(40 0)"><rect x="20" y="24" width="140" height="36" rx="4" class="b2"/><text x="90.0" y="46.0" class="t">Creating</text><rect x="210" y="24" width="140" height="36" rx="4" class="b0"/><text x="280.0" y="46.0" class="t">Running</text><rect x="400" y="24" width="140" height="36" rx="4" class="b2"/><text x="470.0" y="46.0" class="t">Stopped</text><path d="M160 42 L210 42" class="ar"/><path d="M203.0 46.5 L210 42 L203.0 37.5" class="ar"/><path d="M350 42 L400 42" class="ar"/><path d="M393.0 46.5 L400 42 L393.0 37.5" class="ar"/><path d="M400 54 L350 54" class="ar2"/><path d="M357.0 49.5 L350 54 L357.0 58.5" class="ar2"/><text x="375" y="76" class="s">다시 시작</text><text x="90" y="90" class="s">약 5분</text><text x="280" y="90" class="s">실행 시간에 과금</text><text x="470" y="90" class="s">컴퓨트 시간 요금 중지</text></g></svg>
+  <figcaption>컴퓨트 인스턴스의 상태</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>항목</th><th>내용</th></tr>
+  <tr><td>과금</td><td>컴퓨트 인스턴스는 켜 두는 동안 계속 과금된다. 중지하면 컴퓨트 시간 요금은 멈추지만 디스크, 공용 IP, 표준 부하 분산 장치 요금은 남는다</td></tr>
+  <tr><td>자동 종료</td><td>유휴 시간이 지나면 자동으로 끄도록 설정할 수 있다. 유휴 시간은 최소 15분에서 최대 3일이고 활성 Jupyter 커널이나 실행 중인 잡이 있으면 유휴가 아니다</td></tr>
+  <tr><td>정리</td><td>실습이 끝나면 컴퓨트를 중지하고, 더 쓰지 않으면 삭제하고, 리소스 그룹째 지우면 안의 서비스가 함께 지워진다</td></tr>
+</table></div>
+<h3 id="s3-4"><span class="n">3.4.</span>파이프라인과 잡<a class="edit" href="#s3-4">[편집]</a></h3>
+<p>디자이너를 열고 새 파이프라인을 만들면 왼쪽의 데이터와 컴포넌트를 가운데 캔버스로 끌어다 놓을 수 있다. 컴포넌트를 더블클릭하면 오른쪽 창에 설정이 나오고, 이름을 바꿔 다른 파이프라인과 구분한다. 저장한 초안(draft)을 제출(Submit)하면 잡(job)이 만들어진다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 104" class="dg" role="img" aria-label="파이프라인 초안을 만들고 제출해 잡으로 실행하고 결과를 확인하는 흐름"><rect x="8" y="14" width="140" height="50" rx="4" class="b0"/><text x="78.0" y="35.5" class="t">파이프라인 초안</text><text x="78.0" y="50.5" class="s">캔버스에 구성</text><path d="M148 39 L166 39" class="ar"/><path d="M159.0 43.5 L166 39 L159.0 34.5" class="ar"/><rect x="166" y="14" width="140" height="50" rx="4" class="b1"/><text x="236.0" y="35.5" class="t">Submit</text><text x="236.0" y="50.5" class="s">실험과 컴퓨트 선택</text><path d="M306 39 L324 39" class="ar"/><path d="M317.0 43.5 L324 39 L317.0 34.5" class="ar"/><rect x="324" y="14" width="140" height="50" rx="4" class="b0"/><text x="394.0" y="35.5" class="t">잡 실행</text><text x="394.0" y="50.5" class="s">컴포넌트 순서대로</text><path d="M464 39 L482 39" class="ar"/><path d="M475.0 43.5 L482 39 L475.0 34.5" class="ar"/><rect x="482" y="14" width="140" height="50" rx="4" class="b1"/><text x="552.0" y="35.5" class="t">결과 확인</text><text x="552.0" y="50.5" class="s">우클릭, Preview data</text><text x="320" y="92" class="s">초록은 완료, 초록과 파랑 빗금은 실행 중</text></svg>
+  <figcaption>초안에서 잡까지</figcaption>
+</figure>
+<ul><li>유효한 초안은 데이터가 컴포넌트에만 연결되고, 필수 입력 포트가 모두 연결되고, 필수 매개변수가 모두 채워져 있어야 한다.</li><li>제출할 때 실험 이름을 새로 만들거나 기존 것을 고른다. 이어서 작업하려면 Select existing으로 앞의 실험을 고른다.</li><li>중간 점검으로 데이터 준비까지만 먼저 실행해 보고 마지막 컴포넌트를 우클릭해 Preview data로 결과를 본다.</li><li>같은 컴포넌트를 여러 번 쓰면 Node information의 Comment에 무엇을 위한 것인지 적어 둔다.</li></ul>
+<h2 id="s4"><span class="n">4.</span>데이터 준비<a class="edit" href="#s4">[편집]</a></h2>
+<div class="key"><b>핵심</b>모델에 넣기 전에 데이터를 이해하고, 필요 없는 열과 결측을 정리하고, 문자열을 숫자로 바꾸고, 학습용과 테스트용으로 나눈다</div>
+<h3 id="s4-1"><span class="n">4.1.</span>데이터 이해<a class="edit" href="#s4-1">[편집]</a></h3>
+<p>데이터 컴포넌트의 출력 탭에서 미리보기를 누르면 열별 히스토그램, 형식, 최솟값과 최댓값, 누락값 개수(Missing count), 평균, 표준편차, 분산, 왜도, 첨도, 사분위수가 나온다. 이 프로파일은 처음 1만 행 기준이다. 전체 데이터의 프로파일은 Data 메뉴에서 Generate profile을 눌러 컴퓨트로 돌리고, Jobs에서 진행 상황을 본 뒤 완료되면 디자이너에서 확인한다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>볼 것</th><th>어디서</th><th>판단</th></tr>
+  <tr><td>열 수와 행 수</td><td>프로파일 상단</td><td>표본이 충분한지</td></tr>
+  <tr><td>형식</td><td>Type 정렬</td><td>String 열이 범주형 후보</td></tr>
+  <tr><td>누락값</td><td>Missing count</td><td>제거할지 채울지 정한다</td></tr>
+  <tr><td>분포와 불균형</td><td>히스토그램</td><td>한 값에 몰린 열은 제외 후보</td></tr>
+</table></div>
+<p>개인 수입 데이터에서는 범주형이 workclass, education, marital_status, occupation, relationship, race, sex, native_country 여덟 열이었고, 그중 workclass와 native_country는 값이 한쪽으로 심하게 쏠려 제외했다.</p>
+<h3 id="s4-2"><span class="n">4.2.</span>열 이름과 특성 선택<a class="edit" href="#s4-2">[편집]</a></h3>
+<p>필요 없는 열은 Select Columns in Dataset으로 뺀다. Edit column을 열고 With rules에서 Include All columns로 시작해 + 버튼으로 Exclude Column names를 추가하는 식이다. 기준은 모델에 도움이 안 되는 식별자, 한쪽으로 쏠린 열, 결측이 심한 열이다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>데이터</th><th>제외한 열</th><th>이유</th></tr>
+  <tr><td>개인 수입</td><td>workclass, native_country</td><td>불균형이 심함</td></tr>
+  <tr><td>펭귄</td><td>year</td><td>군집에 쓸 특성이 아님</td></tr>
+  <tr><td>자동차 가격</td><td>normalized_losses</td><td>누락값이 많은 열</td></tr>
+  <tr><td>대출 자격</td><td>Loan_ID</td><td>행 식별자</td></tr>
+</table></div>
+<p>헤더가 없는 파일은 Edit Metadata의 Edit column에서 All columns를 고르고 New column names에 열 이름을 쉼표로, 공백 없이 순서대로 넣는다. 자동차 가격 데이터는 symboling부터 price까지 스물여섯 열의 이름을 이렇게 붙였다.</p>
+<h3 id="s4-3"><span class="n">4.3.</span>누락값 처리<a class="edit" href="#s4-3">[편집]</a></h3>
+<p>Clean Missing Data 컴포넌트는 Edit column으로 대상 열을 고르고 Cleaning mode로 처리 방법을 고른다. 수업에서 쓴 방법은 다음 셋이다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>방법</th><th>쓴 곳</th><th>의미</th></tr>
+  <tr><td>Remove entire row</td><td>개인 수입, 자동차 가격, 펭귄의 수치 열</td><td>누락값이 있는 행을 통째로 버린다</td></tr>
+  <tr><td>Custom substitution value</td><td>펭귄의 sex는 unknown, 대출의 열은 0, false, unknown</td><td>정한 값으로 채운다</td></tr>
+  <tr><td>Replace with mean</td><td>펭귄의 수치 열(제거와 선택)</td><td>열의 평균으로 채운다</td></tr>
+</table></div>
+<p>같은 컴포넌트를 열 종류별로 여러 번 쓴다. 대출 자격에서는 Credit_History, LoanAmount, Loan_Amount_Term, Dependents는 0으로, Self_Employed와 Married는 false로, Gender는 unknown으로 채웠다. 자동차 가격 데이터는 누락이 ?로 적혀 있어서 CSV에서 먼저 지웠다. 값을 채우는 방식은 기본값이 모델에 주는 의미를 생각해 정해야 한다. Credit_History를 0으로 채우면 신용 이력이 나쁘다는 뜻처럼 읽힐 수 있다.</p>
+<h3 id="s4-4"><span class="n">4.4.</span>범주형 변환<a class="edit" href="#s4-4">[편집]</a></h3>
+<p>문자열 열은 두 단계로 숫자로 바꾼다. Edit Metadata로 Categorical 형식으로 바꾸고, Convert to Indicator Values로 값마다 0과 1의 열을 만든다. 순서가 없는 범주형은 이렇게 하고, 열을 고를 때 레이블 열은 제외한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 104" class="dg" role="img" aria-label="문자열 열을 Categorical로 바꾼 뒤 Convert to Indicator Values로 값마다 0과 1의 열로 펼치는 변환"><rect x="10" y="14" width="120" height="44" rx="4" class="b2"/><text x="70.0" y="32.5" class="t">sex 열</text><text x="70.0" y="47.5" class="s">Male, Female</text><path d="M130 36 L170 36" class="ar"/><path d="M163.0 40.5 L170 36 L163.0 31.5" class="ar"/><text x="150" y="28" class="s">Edit</text><rect x="170" y="14" width="130" height="44" rx="4" class="b1"/><text x="235.0" y="32.5" class="t">Categorical</text><text x="235.0" y="47.5" class="s">Edit Metadata</text><path d="M300 36 L340 36" class="ar"/><path d="M333.0 40.5 L340 36 L333.0 31.5" class="ar"/><rect x="340" y="8" width="140" height="56" rx="4" class="b0"/><text x="410.0" y="32.5" class="t">Convert to</text><text x="410.0" y="47.5" class="s">Indicator Values</text><path d="M480 36 L510 36" class="ar"/><path d="M503.0 40.5 L510 36 L503.0 31.5" class="ar"/><rect x="510" y="8" width="120" height="24" rx="4" class="b2"/><text x="570.0" y="24.0" class="t">sex_Male</text><rect x="510" y="40" width="120" height="24" rx="4" class="b2"/><text x="570.0" y="56.0" class="t">sex_Female</text><text x="320" y="90" class="s">문자열은 모델이 읽지 못하므로 값마다 0 또는 1 열로 펼친다</text></svg>
+  <figcaption>문자열에서 지시자 열까지</figcaption>
+</figure>
+<ul><li>Boolean 열(Married 등)과 Integer 열(Credit_History)도 Categorical로 바꾼 뒤 지시자 열로 만든다. 숫자여도 값이 코드이기 때문이다.</li><li>수치형 열이 Categorical로 잘못 잡히면 지시자 변환에서 제외해야 한다. 대출 자격 데이터의 CoapplicantIncome이 그랬다.</li><li>열을 고를 때는 With rules로 Column type이나 이름을 지정하고 Exclude로 레이블 열을 뺀다.</li></ul>
+<h3 id="s4-5"><span class="n">4.5.</span>정규화<a class="edit" href="#s4-5">[편집]</a></h3>
+<p>수치 열의 단위가 다르면 거리나 가중치를 쓰는 알고리즘은 큰 값의 열에 끌려간다. Normalize Data는 한 번에 한 가지 방법을 선택한 열 모두에 적용한다. 기본으로는 모든 숫자 열이 선택되므로 열을 확인해야 한다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>방법</th><th>결과</th><th>강의에서 본 특징</th></tr>
+  <tr><td>ZScore</td><td>평균 0, 표준편차 1(모표준편차 사용)</td><td></td></tr>
+  <tr><td>MinMax</td><td>0에서 1로 선형 조정</td><td>이상치에 매우 민감하다</td></tr>
+  <tr><td>Logistic</td><td>로지스틱 함수로 변환</td><td></td></tr>
+  <tr><td>LogNormal</td><td>로그 정규 분포 기준으로 변환</td><td></td></tr>
+  <tr><td>TanH</td><td>쌍곡탄젠트로 변환, -1에서 1</td><td>표준화한 뒤 쓰고 이상치 영향이 적다</td></tr>
+</table></div>
+<p>K-means(7장)에서는 MinMax를 썼고 SVM(5.6절)은 정규화가 필수에 가까운 알고리즘이다. 반대로 어떤 알고리즘은 스스로 스케일을 맞춘다. 정규화는 훈련 데이터에서 계산한 변환을 저장해 두었다가 Apply Transformation으로 추론 데이터에도 똑같이 적용해야 한다(8장).</p>
+<h3 id="s4-6"><span class="n">4.6.</span>데이터 분리<a class="edit" href="#s4-6">[편집]</a></h3>
+<p>Split Data의 Split Rows 모드로 전체를 학습용 70퍼센트와 테스트용 30퍼센트로 나눈다. 첫 번째 출력(왼쪽)이 학습용이고 두 번째 출력(오른쪽)이 테스트용이다. Randomized split을 켜서 무작위로 나누고, Random seed로 같은 결과를 다시 얻을 수 있다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 148" class="dg" role="img" aria-label="데이터를 70퍼센트 학습용과 30퍼센트 테스트용으로 나누어 학습용은 Train Model, 테스트용은 Score Model에 넣는 구성"><rect x="10" y="40" width="100" height="44" rx="4" class="b1"/><text x="60.0" y="58.5" class="t">정리된</text><text x="60.0" y="73.5" class="s">전체 데이터</text><path d="M110 62 L150 62" class="ar"/><path d="M143.0 66.5 L150 62 L143.0 57.5" class="ar"/><rect x="150" y="30" width="100" height="64" rx="4" class="b0"/><text x="200.0" y="58.5" class="t">Split Data</text><text x="200.0" y="73.5" class="s">70% / 30%</text><path d="M250 46 L310 26" class="ar"/><path d="M304.8 32.5 L310 26 L301.9 23.9" class="ar"/><path d="M250 78 L310 118" class="ar"/><path d="M301.7 117.9 L310 118 L306.7 110.4" class="ar"/><rect x="310" y="8" width="130" height="36" rx="4" class="b2"/><text x="375.0" y="30.0" class="t">학습 데이터 70%</text><rect x="310" y="100" width="130" height="36" rx="4" class="b2"/><text x="375.0" y="122.0" class="t">테스트 데이터 30%</text><path d="M440 26 L490 26" class="ar"/><path d="M483.0 30.5 L490 26 L483.0 21.5" class="ar"/><rect x="490" y="8" width="140" height="36" rx="4" class="b0"/><text x="560.0" y="30.0" class="t">Train Model</text><path d="M440 118 L490 118" class="ar"/><path d="M483.0 122.5 L490 118 L483.0 113.5" class="ar"/><rect x="490" y="100" width="140" height="36" rx="4" class="b0"/><text x="560.0" y="122.0" class="t">Score Model</text><path d="M560 44 L560 100" class="ar2"/><path d="M555.5 93.0 L560 100 L564.5 93.0" class="ar2"/><text x="600" y="76" class="s">모델</text></svg>
+  <figcaption>Split Data의 두 출력</figcaption>
+</figure>
+<ul><li>학습용은 대략 70에서 80퍼센트, 테스트용은 20에서 30퍼센트로 나눈다.</li><li>테스트 데이터는 모델이 학습 중에 본 적이 없어야 평가가 의미 있다.</li><li>범주 비율이 한쪽으로 치우친 데이터는 Stratified split으로 나눈다(5.4절).</li><li>교차 검증처럼 분리가 필요 없는 평가도 있다(5.7절).</li></ul>
+<h3 id="s4-7"><span class="n">4.7.</span>데이터의 종류와 인코딩<a class="edit" href="#s4-7">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>세부</th><th>뜻</th><th>예</th></tr>
+  <tr><td>범주형(질적)</td><td>명목형</td><td>순서가 없는 범주</td><td>성별, 혈액형, 지역, 풍향</td></tr>
+  <tr><td>범주형(질적)</td><td>순서형</td><td>순서가 있는 범주</td><td>만족도, 성적 등급</td></tr>
+  <tr><td>수치형(양적)</td><td>이산형</td><td>셀 수 있는 값</td><td>자녀 수, 대여 건수</td></tr>
+  <tr><td>수치형(양적)</td><td>연속형</td><td>구간 안의 어떤 값이든 가능</td><td>기온, 무게, 가격</td></tr>
+</table></div><p>형식 변환은 이 구분에 따라 정한다. 명목형은 숫자로 바꿔도 크기에 의미가 없어서 지시자 열(원핫 인코딩)로 펼친다. 자전거 대여 데이터의 계절, 월, 요일, 날씨 상황처럼 정수로 적혀 있어도 코드인 열은 먼저 Categorical로 바꾸고 지시자 열로 만든다. 정수 그대로 두면 모델이 겨울(1)보다 가을(4)이 네 배 크다고 해석한다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 150" class="dg" role="img" aria-label="계절 열의 값 1, 2, 3, 4를 계절마다 0과 1로 된 네 개의 지시자 열로 펼치는 원핫 인코딩"><rect x="20" y="30" width="120" height="90" rx="4" class="b2"/><text x="80.0" y="56.5" class="t">season</text><text x="80.0" y="71.5" class="s">1 (겨울)</text><text x="80.0" y="86.5" class="s">2 (봄)</text><text x="80.0" y="101.5" class="s">4 (가을)</text><path d="M140 75 L200 75" class="ar"/><path d="M193.0 79.5 L200 75 L193.0 70.5" class="ar"/><rect x="202" y="30" width="418" height="90" rx="4" class="b0"/><text x="411.0" y="79.0" class="t"></text><text x="254" y="50" class="t">season_1</text><text x="358" y="50" class="t">season_2</text><text x="462" y="50" class="t">season_3</text><text x="566" y="50" class="t">season_4</text><text x="254" y="70" class="s">1</text><text x="358" y="70" class="s">0</text><text x="462" y="70" class="s">0</text><text x="566" y="70" class="s">0</text><text x="254" y="88" class="s">0</text><text x="358" y="88" class="s">1</text><text x="462" y="88" class="s">0</text><text x="566" y="88" class="s">0</text><text x="254" y="106" class="s">0</text><text x="358" y="106" class="s">0</text><text x="462" y="106" class="s">0</text><text x="566" y="106" class="s">1</text></svg>
+  <figcaption>원핫 인코딩: 값마다 0과 1의 열을 만든다</figcaption>
+</figure><div class="tbl"><table class="wiki">
+  <tr><th>방법</th><th>변환</th><th>결과 범위</th><th>맞는 경우</th></tr>
+  <tr><td>정규화(Min-Max)</td><td>(x - 최솟값) / (최댓값 - 최솟값)</td><td>0에서 1</td><td>범위가 정해진 값, 이상치가 적을 때</td></tr>
+  <tr><td>표준화(Z-score)</td><td>(x - 평균) / 표준편차</td><td>평균 0, 표준편차 1</td><td>이상치가 있거나 분포를 비교할 때</td></tr>
+</table></div><p>예를 들어 값 10, 20, 30을 Min-Max로 바꾸면 0, 0.5, 1이고, 표준화(모표준편차 약 8.165)하면 약 -1.22, 0, 1.22다. 자전거 대여 실습에서는 기온, 체감 기온, 습도, 풍속 네 수치 열을 Normalize Data의 ZScore로 표준화했고, 프로야구 실습에서도 지표를 표준화한 뒤 PCA를 했다.</p>
+<h3 id="s4-8"><span class="n">4.8.</span>특성 선택과 카이제곱<a class="edit" href="#s4-8">[편집]</a></h3>
+<p>쓸모없는 데이터를 넣으면 쓸모없는 결과가 나온다. 정답과 관계없는 열이나 서로 거의 같은 열이 많으면 학습이 느려지고 성능도 떨어진다. 특성 선택은 모델에 가장 도움이 되는 열의 부분집합을 고르는 일이고 방법은 세 갈래다.</p><div class="tbl"><table class="wiki">
+  <tr><th>방법</th><th>고르는 방식</th><th>예</th><th>특징</th></tr>
+  <tr><td>필터(Filter)</td><td>학습 전에 통계로 열과 정답의 관련성을 계산</td><td>피어슨 상관, 카이제곱 검정</td><td>빠르고 모델과 무관</td></tr>
+  <tr><td>래퍼(Wrapper)</td><td>열 조합을 바꿔 가며 학습하고 성능으로 고른다</td><td>전진 선택, 후진 제거</td><td>정확하지만 학습을 여러 번 한다</td></tr>
+  <tr><td>임베디드(Embedded)</td><td>학습 알고리즘 안에서 영향이 작은 열의 가중치를 줄인다</td><td>LASSO, Ridge</td><td>학습과 선택이 한 번에</td></tr>
+</table></div><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 190" class="dg" role="img" aria-label="필터는 학습 전에 열을 고르고, 래퍼는 열 조합마다 학습과 평가를 반복하고, 임베디드는 학습 중에 열의 영향력을 줄이는 세 방식 비교"><rect x="10" y="20" width="190" height="34" rx="4" class="b2"/><text x="105.0" y="41.0" class="t">전체 특성</text><path d="M105 54 L105 72" class="ar"/><path d="M100.5 65.0 L105 72 L109.5 65.0" class="ar"/><rect x="10" y="72" width="190" height="40" rx="4" class="b0"/><text x="105.0" y="88.5" class="t">통계로 점수</text><text x="105.0" y="103.5" class="s">상관, 카이제곱</text><path d="M105 112 L105 130" class="ar"/><path d="M100.5 123.0 L105 130 L109.5 123.0" class="ar"/><rect x="10" y="130" width="190" height="40" rx="4" class="b1"/><text x="105.0" y="154.0" class="t">고른 특성으로 학습</text><rect x="225" y="20" width="190" height="34" rx="4" class="b2"/><text x="320.0" y="41.0" class="t">전체 특성</text><path d="M320 54 L320 72" class="ar"/><path d="M315.5 65.0 L320 72 L324.5 65.0" class="ar"/><rect x="225" y="72" width="190" height="40" rx="4" class="b0"/><text x="320.0" y="88.5" class="t">조합마다 학습, 평가</text><text x="320.0" y="103.5" class="s">전진 선택, 후진 제거</text><path d="M415 92 L432 92 L432 40 L415 40" class="ar2"/><path d="M320 112 L320 130" class="ar"/><path d="M315.5 123.0 L320 130 L324.5 123.0" class="ar"/><rect x="225" y="130" width="190" height="40" rx="4" class="b1"/><text x="320.0" y="154.0" class="t">가장 좋은 조합</text><rect x="440" y="20" width="190" height="34" rx="4" class="b2"/><text x="535.0" y="41.0" class="t">전체 특성</text><path d="M535 54 L535 72" class="ar"/><path d="M530.5 65.0 L535 72 L539.5 65.0" class="ar"/><rect x="440" y="72" width="190" height="98" rx="4" class="b0"/><text x="535.0" y="102.5" class="t">학습하면서 선택</text><text x="535.0" y="117.5" class="s">LASSO, Ridge</text><text x="535.0" y="132.5" class="s">영향이 작은 열의</text><text x="535.0" y="147.5" class="s">가중치를 줄인다</text></svg>
+  <figcaption>특성 선택의 세 방식: 필터, 래퍼, 임베디드</figcaption>
+</figure><p>카이제곱 검정은 범주형 자료에서 관찰된 빈도가 기대 빈도와 얼마나 다른지 보는 검정이다. 적합도 검정(한 변수가 기대 분포를 따르는지), 독립성 검정(두 범주형 변수가 서로 관계가 있는지), 동질성 검정(여러 집단의 분포가 같은지)으로 쓰임이 나뉜다. 특성 선택에서는 독립성 쪽 의미로, 특성과 정답이 독립이라면 기대할 빈도에서 실제가 많이 벗어날수록 그 특성이 정답과 관련이 크다고 본다.</p><p>디자이너에서는 Filter Based Feature Selection 컴포넌트가 필터 방식을 맡는다. 개인 수입 예측에서 학습 데이터 쪽에 이 컴포넌트를 연결하고, 점수 방식을 카이제곱, 원하는 특성 수를 9, 대상 열을 소득 레이블로 정했다. 점수가 높은 순서로 특성이 남고 열 이름과 점수 표가 따로 나온다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 200" class="dg" role="img" aria-label="Split Data의 학습 출력에 Filter Based Feature Selection을 연결하고, 선택 결과를 Select Columns Transform으로 저장해 Apply Transformation으로 테스트 데이터에도 같은 열을 적용한 뒤 Score Model에 넣는 파이프라인"><rect x="220" y="8" width="200" height="32" rx="4" class="b2"/><text x="320.0" y="28.0" class="t">Split Data (7:3)</text><path d="M270 40 L115 64" class="ar"/><path d="M121.2 58.5 L115 64 L122.6 67.4" class="ar"/><path d="M370 40 L520 64" class="ar"/><path d="M512.4 67.3 L520 64 L513.8 58.5" class="ar"/><rect x="10" y="64" width="210" height="44" rx="4" class="b0"/><text x="115.0" y="82.5" class="t">Filter Based Feature</text><text x="115.0" y="97.5" class="s">Selection (카이제곱, 9개)</text><rect x="420" y="64" width="210" height="44" rx="4" class="b2"/><text x="525.0" y="90.0" class="t">테스트 데이터</text><path d="M115 108 L115 130" class="ar"/><path d="M110.5 123.0 L115 130 L119.5 123.0" class="ar"/><rect x="10" y="130" width="210" height="32" rx="4" class="b1"/><text x="115.0" y="150.0" class="t">Select Columns Transform</text><path d="M220 146 L300 146" class="ar"/><path d="M293.0 150.5 L300 146 L293.0 141.5" class="ar"/><path d="M520 108 L420 136" class="ar"/><path d="M425.5 129.8 L420 136 L428.0 138.4" class="ar"/><rect x="302" y="130" width="180" height="32" rx="4" class="b1"/><text x="392.0" y="150.0" class="t">Apply Transformation</text><path d="M392 162 L392 172" class="ar"/><path d="M387.5 165.0 L392 172 L396.5 165.0" class="ar"/><rect x="302" y="172" width="180" height="24" rx="4" class="b0"/><text x="392.0" y="188.0" class="t">Score Model</text><text x="115" y="186" class="s">학습 쪽 출력은 Train Model로</text></svg>
+  <figcaption>특성 선택 결과를 테스트 데이터에도 같게 적용</figcaption>
+</figure><ul><li>특성 선택은 학습 데이터에만 맞춘다. 테스트 데이터까지 보고 고르면 평가가 낙관적으로 나온다</li><li>테스트와 추론 데이터에는 Select Columns Transform으로 저장한 열 목록을 Apply Transformation으로 적용해 학습 때와 같은 열만 남긴다</li><li>카이제곱 방식은 레이블과 특성이 텍스트든 숫자든 쓸 수 있고 두 범주형 열의 관계를 볼 때 쓴다. 피어슨 상관은 특성이 숫자여야 한다</li><li>값이 하나뿐인 열은 정보가 없어서 점수가 의미 없다. 이런 열은 미리 뺀다</li></ul>
+<h3 id="s4-9"><span class="n">4.9.</span>로켓 발사 데이터 준비<a class="edit" href="#s4-9">[편집]</a></h3>
+<p>첫 실습인 로켓 발사 예측은 데이터를 모으는 과정부터 따라갔다. 기온, 강수량, 풍향과 풍속은 미국 해양대기청(NOAA)에서, 구름과 번개, 가시거리 같은 기상 상태는 날씨 기록 사이트에서, 발사 기록은 NASA의 공개 기록에서 가져와 한 파일로 합쳤다. 발사한 날은 그날 날씨가 발사에 적합했다는 뜻으로 보고, 발사일 앞뒤 이틀의 날씨를 함께 넣어 발사하지 않은 날의 예로 삼았다. 발사가 연기되면 보통 하루나 이틀 뒤 다시 시도하기 때문이다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 150" class="dg" role="img" aria-label="NOAA 기상 자료, 날씨 기록 사이트, NASA 발사 기록을 합치고 발사일 앞뒤 이틀을 보충해 학습용 CSV를 만드는 흐름"><rect x="10" y="14" width="150" height="36" rx="4" class="b2"/><text x="85.0" y="28.5" class="t">NOAA</text><text x="85.0" y="43.5" class="s">기온, 강수, 바람</text><rect x="10" y="58" width="150" height="36" rx="4" class="b2"/><text x="85.0" y="72.5" class="t">날씨 기록 사이트</text><text x="85.0" y="87.5" class="s">구름, 번개, 가시거리</text><rect x="10" y="102" width="150" height="36" rx="4" class="b2"/><text x="85.0" y="116.5" class="t">NASA 발사 기록</text><text x="85.0" y="131.5" class="s">날짜, 유인 여부</text><path d="M160 32 L214 66" class="ar"/><path d="M205.7 66.1 L214 66 L210.5 58.5" class="ar"/><path d="M160 76 L214 76" class="ar"/><path d="M207.0 80.5 L214 76 L207.0 71.5" class="ar"/><path d="M160 120 L214 86" class="ar"/><path d="M210.5 93.5 L214 86 L205.7 85.9" class="ar"/><rect x="216" y="52" width="160" height="48" rx="4" class="b1"/><text x="296.0" y="72.5" class="t">한 파일로 합치기</text><text x="296.0" y="87.5" class="s">발사일 기준</text><path d="M376 76 L410 76" class="ar"/><path d="M403.0 80.5 L410 76 L403.0 71.5" class="ar"/><rect x="412" y="52" width="120" height="48" rx="4" class="b0"/><text x="472.0" y="72.5" class="t">앞뒤 이틀 보충</text><text x="472.0" y="87.5" class="s">발사 안 한 날</text><path d="M532 76 L560 76" class="ar"/><path d="M553.0 80.5 L560 76 L553.0 71.5" class="ar"/><rect x="562" y="52" width="70" height="48" rx="4" class="b1"/><text x="597.0" y="80.0" class="t">CSV</text></svg>
+  <figcaption>로켓 발사 데이터를 만든 과정</figcaption>
+</figure><div class="tbl"><table class="wiki">
+  <tr><th>열</th><th>누락값을 채운 값</th><th>이유</th></tr>
+  <tr><td>유인 여부</td><td>무인(Uncrewed)</td><td>기록이 없으면 무인으로 본다</td></tr>
+  <tr><td>발사 여부(정답)</td><td>false</td><td>보충한 앞뒤 날짜는 발사하지 않은 날</td></tr>
+  <tr><td>풍향</td><td>Unknown</td><td>방향은 숫자로 추정하지 않는다</td></tr>
+  <tr><td>기상 상태</td><td>Fair(맑음)</td><td>특이 사항이 없으면 맑음</td></tr>
+  <tr><td>그 밖의 수치 열</td><td>0</td><td>With rules로 정수와 실수 열 전체</td></tr>
+</table></div><p>전체가 비어 있는 과거 평균 열들과 이름, 날짜처럼 날씨와 관계없는 열은 Select Columns in Dataset에서 뺐다. 유인 여부, 풍향, 기상 상태는 문자열이라 Categorical로 바꾼 뒤 지시자 열로 펼쳤고, 70대 30으로 나눠 2클래스 의사 결정 포레스트로 학습했다. 같은 Clean Missing Data 컴포넌트를 열마다 따로 두고 Node Information의 Comment에 무엇을 왜 채웠는지 적어 두면 나중에 파이프라인을 읽기 쉽다.</p>
+<h2 id="s5"><span class="n">5.</span>분류 모델<a class="edit" href="#s5">[편집]</a></h2>
+<div class="key"><b>핵심</b>분류는 범주를 예측하고, 알고리즘마다 강점과 필요한 전처리가 다르며, 정확도 하나가 아니라 오차 행렬로 평가한다</div>
+<h3 id="s5-1"><span class="n">5.1.</span>기본 파이프라인<a class="edit" href="#s5-1">[편집]</a></h3>
+<p>분류 모델의 구성은 어느 알고리즘이든 같다. 알고리즘 컴포넌트는 입력이 없는 학습 전 모델이고, Train Model에 학습 데이터와 함께 연결해 레이블 열을 지정한다. Score Model이 테스트 데이터에 예측 레이블(Scored Labels)과 확률을 붙이고, Evaluate Model이 평가 지표를 계산한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="Split Data의 학습 데이터와 알고리즘이 Train Model로 가고, 훈련된 모델과 테스트 데이터가 Score Model을 거쳐 Evaluate Model로 가는 분류 파이프라인"><rect x="10" y="14" width="110" height="40" rx="4" class="b1"/><text x="65.0" y="38.0" class="t">Split Data</text><rect x="10" y="80" width="110" height="40" rx="4" class="b2"/><text x="65.0" y="96.5" class="t">알고리즘</text><text x="65.0" y="111.5" class="s">학습 전 모델</text><path d="M120 34 L190 34" class="ar"/><path d="M183.0 38.5 L190 34 L183.0 29.5" class="ar"/><path d="M120 100 L190 52" class="ar"/><path d="M186.8 59.7 L190 52 L181.7 52.2" class="ar"/><rect x="190" y="26" width="110" height="40" rx="4" class="b0"/><text x="245.0" y="42.5" class="t">Train Model</text><text x="245.0" y="57.5" class="s">레이블 지정</text><path d="M300 46 L360 46" class="ar"/><path d="M353.0 50.5 L360 46 L353.0 41.5" class="ar"/><rect x="360" y="26" width="110" height="40" rx="4" class="b0"/><text x="415.0" y="50.0" class="t">Score Model</text><path d="M470 46 L510 46" class="ar"/><path d="M503.0 50.5 L510 46 L503.0 41.5" class="ar"/><rect x="510" y="26" width="120" height="40" rx="4" class="b0"/><text x="570.0" y="50.0" class="t">Evaluate Model</text><path d="M65 14 L65 6 L415 6 L415 26" class="ar2"/><text x="240" y="20" class="s">테스트 데이터</text></svg>
+  <figcaption>분류 파이프라인의 기본 구성</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>컴포넌트</th><th>입력</th><th>출력</th></tr>
+  <tr><td>Train Model</td><td>알고리즘, 학습 데이터, 레이블 열</td><td>훈련된 모델</td></tr>
+  <tr><td>Score Model</td><td>훈련된 모델, 테스트 데이터</td><td>Scored Labels, Scored Probabilities</td></tr>
+  <tr><td>Evaluate Model</td><td>Score Model의 출력(둘을 연결하면 비교)</td><td>오차 행렬과 지표, ROC와 PR 곡선</td></tr>
+</table></div>
+<p>로켓 발사 예측(2.01)은 날씨 조건으로 발사 가능 여부를 예측하는 입문 실습이다. 테스트 결과에는 발사 예측(Scored Labels)과 그 확률이 붙고, 평가에서는 실제 레이블과 비교한다.</p>
+<h3 id="s5-2"><span class="n">5.2.</span>평가: 오차 행렬<a class="edit" href="#s5-2">[편집]</a></h3>
+<p>분류의 예측은 실제와 예측이 일치하는지에 따라 네 칸으로 나뉜다. 양성을 양성으로 맞히면 TP, 음성을 양성으로 틀리면 FP, 양성을 음성으로 틀리면 FN, 음성을 음성으로 맞히면 TN이다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 680 186" class="dg" role="img" aria-label="실제 값과 예측 값에 따른 TP, FP, FN, TN 네 칸의 오차 행렬과 정확도, 정밀도, 재현율의 정의"><text x="260" y="14" class="h">실제 값</text><text x="140" y="36" class="s">Positive</text><text x="260" y="36" class="s">Negative</text><text x="30" y="80" class="h">예측</text><text x="30" y="96" class="s">Positive</text><text x="30" y="140" class="h">예측</text><text x="30" y="156" class="s">Negative</text><rect x="80" y="44" width="120" height="62" rx="4" class="b0"/><text x="140.0" y="71.5" class="t">TP</text><text x="140.0" y="86.5" class="s">맞힌 양성</text><rect x="210" y="44" width="120" height="62" rx="4" class="bx"/><text x="270.0" y="71.5" class="t">FP</text><text x="270.0" y="86.5" class="s">틀린 양성</text><rect x="80" y="112" width="120" height="62" rx="4" class="bx"/><text x="140.0" y="139.5" class="t">FN</text><text x="140.0" y="154.5" class="s">놓친 양성</text><rect x="210" y="112" width="120" height="62" rx="4" class="b0"/><text x="270.0" y="139.5" class="t">TN</text><text x="270.0" y="154.5" class="s">맞힌 음성</text><text x="470" y="60" class="l">정확도 = (TP+TN) / 전체</text><text x="470" y="90" class="l">정밀도 = TP / (TP+FP)</text><text x="470" y="120" class="l">재현율 = TP / (TP+FN)</text><text x="470" y="150" class="s">FP는 1종 오류, FN은 2종 오류</text></svg>
+  <figcaption>오차 행렬과 세 가지 지표</figcaption>
+</figure>
+<p>강의의 예시는 TP 65, FP 1, FN 0, TN 24로 정확도 (65+24)/90 ≈ 0.989, 정밀도 65/66 ≈ 0.985, 재현율 65/65 = 1이다. 직접 계산해 맞았다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>지표</th><th>쓰는 경우</th></tr>
+  <tr><td>정확도</td><td>클래스 비율이 비슷할 때. 한쪽이 압도적이면 다 맞다고 찍어도 높게 나온다</td></tr>
+  <tr><td>정밀도</td><td>가짜 양성이 있어서는 안 될 때(스팸 분류)</td></tr>
+  <tr><td>재현율</td><td>진짜 양성을 놓치면 안 될 때(질병 진단)</td></tr>
+  <tr><td>ROC 곡선</td><td>임곗값을 바꿔 가며 TPR과 FPR의 관계를 본다</td></tr>
+  <tr><td>PR 곡선</td><td>정밀도와 재현율의 관계, 데이터 불균형이 심할 때 쓴다</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 198" class="dg" role="img" aria-label="분류 임곗값을 올릴수록 정밀도는 오르고 재현율은 내려가는 상충 관계의 개념 곡선"><g transform="translate(140 0)"><path d="M40 150 L40 20 M40 150 L330 150" class="ar"/><path d="M40 40 C100 44 150 70 200 100 C250 128 290 140 330 146" class="ar"/><path d="M40 146 C80 100 130 60 200 40 C260 28 300 24 330 22" class="ar2"/><text x="185" y="172" class="s">임곗값을 올리면</text><text x="300" y="36" class="s">정밀도</text><text x="300" y="140" class="s">재현율</text><text x="185" y="188" class="s">정밀도는 오르고 재현율은 내려간다</text></g></svg>
+  <figcaption>정밀도와 재현율의 상충</figcaption>
+</figure>
+<p>임곗값(Threshold)은 어느 확률 이상을 Positive로 볼지 정하는 값이다. Evaluate Model 결과 화면에서 임곗값을 움직이며 오차 행렬과 지표의 변화를 본다.</p>
+<h3 id="s5-3"><span class="n">5.3.</span>랜덤 포레스트: 개인 수입 예측<a class="edit" href="#s5-3">[편집]</a></h3>
+<p>미국 인구조사(Adult Census Income) 데이터로 연 소득이 5만 달러를 넘는지 예측하는 이진 분류다. 직업, 교육수준, 성별, 인종, 출생국가 같은 특성을 쓴다. 알고리즘은 랜덤 포레스트로, 데이터에서 서브셋을 여러 번 뽑아 결정 트리를 각각 만들고 결과를 투표로 합친다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 156" class="dg" role="img" aria-label="학습 데이터에서 서브셋을 여러 번 뽑아 결정 트리 여러 개를 만들고 투표로 합쳐 최종 예측을 내는 랜덤 포레스트"><rect x="10" y="54" width="110" height="44" rx="4" class="b1"/><text x="65.0" y="80.0" class="t">학습 데이터</text><path d="M120 76 L190 30" class="ar"/><path d="M186.6 37.6 L190 30 L181.7 30.1" class="ar"/><rect x="190" y="10" width="120" height="40" rx="4" class="b2"/><text x="250.0" y="26.5" class="t">결정 트리 1</text><text x="250.0" y="41.5" class="s">서브셋 샘플링</text><path d="M310 30 L380 76" class="ar"/><path d="M371.7 75.9 L380 76 L376.6 68.4" class="ar"/><path d="M120 76 L190 78" class="ar"/><path d="M182.9 82.3 L190 78 L183.1 73.3" class="ar"/><rect x="190" y="58" width="120" height="40" rx="4" class="b2"/><text x="250.0" y="74.5" class="t">결정 트리 2</text><text x="250.0" y="89.5" class="s">서브셋 샘플링</text><path d="M310 78 L380 76" class="ar"/><path d="M373.1 80.7 L380 76 L372.9 71.7" class="ar"/><path d="M120 76 L190 126" class="ar"/><path d="M181.7 125.6 L190 126 L186.9 118.3" class="ar"/><rect x="190" y="106" width="120" height="40" rx="4" class="b2"/><text x="250.0" y="122.5" class="t">결정 트리 3</text><text x="250.0" y="137.5" class="s">서브셋 샘플링</text><path d="M310 126 L380 76" class="ar"/><path d="M376.9 83.7 L380 76 L371.7 76.4" class="ar"/><rect x="380" y="54" width="110" height="44" rx="4" class="b0"/><text x="435.0" y="72.5" class="t">투표</text><text x="435.0" y="87.5" class="s">다수결, 확률 평균</text><path d="M490 76 L540 76" class="ar"/><path d="M533.0 80.5 L540 76 L533.0 71.5" class="ar"/><rect x="540" y="54" width="90" height="44" rx="4" class="b0"/><text x="585.0" y="80.0" class="t">최종 예측</text></svg>
+  <figcaption>랜덤 포레스트의 구조</figcaption>
+</figure>
+<p>하이퍼파라미터는 모델링할 때 사람이 정하는 값이다. 트리의 최대 깊이는 학습 데이터에 과대적합하는 것을 막고, 트리 개수가 많으면 커버리지가 좋아지는 대신 학습 시간이 늘어난다. 서브셋을 뽑을 때 중복을 허용하는 방식을 배깅(bootstrap aggregating)이라고 한다.</p>
+<p>수업에서는 이 실습에 Two-Class Decision Forest 컴포넌트를 썼고 설정은 기본값이었다. 이 컴포넌트가 일반적인 랜덤 포레스트와 어떻게 다른지는 10장에 정리했다.</p>
+<h3 id="s5-4"><span class="n">5.4.</span>부스팅: 개인 수입 예측과 고객 이탈<a class="edit" href="#s5-4">[편집]</a></h3>
+<p>앙상블은 약한 모델 여러 개로 강한 모델을 만드는 방법이다. 배깅은 병렬로 만들어 합치고(랜덤 포레스트), 부스팅은 순차로 만들어 앞 단계의 약점을 고쳐 나간다(AdaBoost, GBM, XGBoost, LightGBM, CatBoost).</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 178" class="dg" role="img" aria-label="AdaBoost에서 단계마다 틀린 데이터의 가중치가 올라가 다음 분류기가 그 데이터에 집중하는 과정"><text x="10" y="34" class="s l">1단계</text><rect x="60" y="14" width="60" height="34" rx="4" class="b2"/><text x="90.0" y="35.0" class="t">0.1</text><rect x="130" y="14" width="60" height="34" rx="4" class="b2"/><text x="160.0" y="35.0" class="t">0.1</text><rect x="200" y="14" width="60" height="34" rx="4" class="b2"/><text x="230.0" y="35.0" class="t">0.1</text><rect x="270" y="14" width="60" height="34" rx="4" class="b2"/><text x="300.0" y="35.0" class="t">0.1</text><text x="380" y="34" class="s l">모든 데이터의 가중치를 1/N으로 시작</text><text x="10" y="82" class="s l">2단계</text><rect x="60" y="62" width="60" height="34" rx="4" class="b2"/><text x="90.0" y="83.0" class="t">0.1</text><rect x="130" y="62" width="60" height="34" rx="4" class="b2"/><text x="160.0" y="83.0" class="t">0.1</text><rect x="200" y="62" width="60" height="34" rx="4" class="bx"/><text x="230.0" y="83.0" class="t">0.14</text><rect x="270" y="62" width="60" height="34" rx="4" class="b2"/><text x="300.0" y="83.0" class="t">0.1</text><text x="380" y="82" class="s l">틀린 데이터의 가중치를 올린다</text><text x="10" y="130" class="s l">3단계</text><rect x="60" y="110" width="60" height="34" rx="4" class="bx"/><text x="90.0" y="131.0" class="t">0.14</text><rect x="130" y="110" width="60" height="34" rx="4" class="b2"/><text x="160.0" y="131.0" class="t">0.1</text><rect x="200" y="110" width="60" height="34" rx="4" class="bx"/><text x="230.0" y="131.0" class="t">0.14</text><rect x="270" y="110" width="60" height="34" rx="4" class="bx"/><text x="300.0" y="131.0" class="t">0.15</text><text x="380" y="130" class="s l">다음 분류기가 틀린 데이터에 집중한다</text><text x="10" y="164" class="s l">최종 모델: G(x) = sign( α1 G1(x) + α2 G2(x) + α3 G3(x) )</text></svg>
+  <figcaption>AdaBoost의 가중치 갱신</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>알고리즘</th><th>핵심</th><th>강의 예시에서</th></tr>
+  <tr><td>AdaBoost</td><td>틀린 데이터의 가중치를 올리고 얕은 트리(stump)를 가중해 합친다</td><td>손실 0.3, 0.27, 0.24 단계마다 α를 곱해 합친다</td></tr>
+  <tr><td>GBM</td><td>앞 단계의 잔차(y - f(x))를 다음 단계 모델의 정답으로 쓴다</td><td>학습률로 과대적합을 줄인다</td></tr>
+</table></div>
+<p>GBM은 y에서 f1(x)를 뺀 잔차를 f2가 예측하고, 다시 남은 잔차를 f3가 예측하는 식으로 모델을 더해 나간다. 최종 예측은 f1 + f2 + f3 + ... 이다.</p>
+<p>Two-Class Boosted Decision Tree로 개인 수입 예측과 고객 이탈 예측(5.5절)을 했다. 하이퍼파라미터 조정은 디자이너에서 Tune Model Hyperparameters가 맡는다. 알고리즘의 Create trainer mode를 Parameter Range로 두고 범위를 정하면 조합을 시험한다. 전체 격자(Entire grid)는 모든 조합을, 무작위 스윕(Random sweep)은 정한 횟수만큼 무작위 조합을 시험하고, 순위를 매길 지표 하나를 골라 가장 좋은 모델이 출력된다. 개인 수입 실습에서는 Tune Model Hyperparameters를 알고리즘과 학습 데이터에 연결하고 레이블을 income으로 정해 돌린 뒤, Sweep results의 첫 행(가장 좋은 조합)의 값을 알고리즘 설정에 옮겨 넣고 다시 학습했다.</p>
+<h3 id="s5-5"><span class="n">5.5.</span>로지스틱 회귀와 층화 추출: 대출 자격<a class="edit" href="#s5-5">[편집]</a></h3>
+<p>고객의 대출 가능 여부(Loan_Status)를 맞히는 이진 분류다. 로지스틱 회귀는 종속변수가 0 또는 1일 때 쓴다. 선형식을 그대로 쓰면 확률이 0과 1을 벗어나서, 오즈 p/(1-p)에 로그를 취한 로짓이 선형식이라고 놓고 풀어 시그모이드 함수 p = 1/(1+e^(-y))로 확률을 얻는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 180" class="dg" role="img" aria-label="입력이 커질수록 확률이 0에서 1로 올라가고 입력 0에서 0.5가 되는 시그모이드 곡선"><g transform="translate(130 0)"><path d="M30 150 L30 20 M30 150 L330 150" class="ar"/><path d="M30 140 C120 138 130 130 160 85 C190 40 200 32 330 30" class="ar"/><path d="M30 85 L330 85" class="ar2"/><text x="340" y="89" class="s l">0.5</text><text x="30" y="14" class="s">p(x)</text><text x="300" y="168" class="s">x</text><text x="40" y="124" class="s l">0에 가까움</text><text x="230" y="22" class="s l">1에 가까움</text></g></svg>
+  <figcaption>시그모이드 함수</figcaption>
+</figure>
+<p>z가 0이면 출력이 0.5이고, 그때 로짓은 log(0.5/0.5) = 0이다. 그래서 확률 0.5를 경계로 참과 거짓을 가른다. 수업에서는 Two-Class Logistic Regression을 기본값으로 썼다.</p>
+<p>층화 추출은 데이터를 나눌 때 편향을 줄인다. 단순 무작위 추출은 10명을 뽑을 때 특정 학년에 치우칠 수 있고, 층화 추출은 학년별로 비례해 뽑아 모두를 대표한다. Split Data에서 Stratified split을 True로 하고 층 열(Loan_Status)을 고르면 두 출력의 범주 비율이 비슷해진다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 172" class="dg" role="img" aria-label="단순 무작위 추출은 한 층에 몰릴 수 있고 층화 추출은 층마다 비례해 뽑아 전체를 대표한다는 비교"><g transform="translate(110 0)"><text x="10" y="20" class="h l">단순 무작위</text><rect x="10" y="30" width="32" height="26" rx="4" class="b0"/><text x="26.0" y="47.0" class="t"></text><rect x="50" y="30" width="32" height="26" rx="4" class="b0"/><text x="66.0" y="47.0" class="t"></text><rect x="90" y="30" width="32" height="26" rx="4" class="b0"/><text x="106.0" y="47.0" class="t"></text><rect x="130" y="30" width="32" height="26" rx="4" class="b0"/><text x="146.0" y="47.0" class="t"></text><rect x="170" y="30" width="32" height="26" rx="4" class="b2"/><text x="186.0" y="47.0" class="t"></text><rect x="210" y="30" width="32" height="26" rx="4" class="b0"/><text x="226.0" y="47.0" class="t"></text><rect x="250" y="30" width="32" height="26" rx="4" class="b2"/><text x="266.0" y="47.0" class="t"></text><rect x="290" y="30" width="32" height="26" rx="4" class="b2"/><text x="306.0" y="47.0" class="t"></text><rect x="330" y="30" width="32" height="26" rx="4" class="b2"/><text x="346.0" y="47.0" class="t"></text><rect x="370" y="30" width="32" height="26" rx="4" class="b2"/><text x="386.0" y="47.0" class="t"></text><text x="10" y="74" class="s l">학년 1이 몰릴 수 있다</text><text x="10" y="104" class="h l">층화 추출</text><rect x="10" y="114" width="32" height="26" rx="4" class="b0"/><text x="26.0" y="131.0" class="t"></text><rect x="50" y="114" width="32" height="26" rx="4" class="b1"/><text x="66.0" y="131.0" class="t"></text><rect x="90" y="114" width="32" height="26" rx="4" class="b2"/><text x="106.0" y="131.0" class="t"></text><rect x="130" y="114" width="32" height="26" rx="4" class="b0"/><text x="146.0" y="131.0" class="t"></text><rect x="170" y="114" width="32" height="26" rx="4" class="b1"/><text x="186.0" y="131.0" class="t"></text><rect x="210" y="114" width="32" height="26" rx="4" class="b2"/><text x="226.0" y="131.0" class="t"></text><rect x="250" y="114" width="32" height="26" rx="4" class="b0"/><text x="266.0" y="131.0" class="t"></text><rect x="290" y="114" width="32" height="26" rx="4" class="b1"/><text x="306.0" y="131.0" class="t"></text><rect x="330" y="114" width="32" height="26" rx="4" class="b2"/><text x="346.0" y="131.0" class="t"></text><rect x="370" y="114" width="32" height="26" rx="4" class="b2"/><text x="386.0" y="131.0" class="t"></text><text x="10" y="158" class="s l">층마다 비례해 뽑아 전체를 대표한다</text></g></svg>
+  <figcaption>단순 무작위와 층화 추출</figcaption>
+</figure>
+<p>Split Data 두 개를 각각 무작위와 층화로 설정하고 같은 알고리즘을 연결해 Evaluate Model의 두 입력 포트에 넣으면 결과를 나란히 비교할 수 있다. 왼쪽 포트와 오른쪽 포트를 비교해 분석한다.</p>
+<h3 id="s5-6"><span class="n">5.6.</span>불균형 데이터와 SMOTE: 고객 이탈<a class="edit" href="#s5-6">[편집]</a></h3>
+<p>CRM 데이터로 고객 이탈을 예측한다. 이탈 고객이 적은 불균형 데이터에서는 모델이 많은 쪽으로 답하는 경향이 있다. 소수 클래스를 늘려 비율을 맞추는 것이 오버샘플링이다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>방법</th><th>동작</th><th>장단점</th></tr>
+  <tr><td>랜덤 오버샘플링</td><td>소수 클래스를 무작위로 복제</td><td>쉽지만 복제본에 과적합할 수 있다</td></tr>
+  <tr><td>SMOTE</td><td>소수 클래스 샘플과 가까운 이웃 사이의 선분에서 새 샘플을 합성</td><td>다양성이 늘지만 노이즈가 섞일 수 있다</td></tr>
+  <tr><td>ADASYN</td><td>학습이 어려운 샘플 주변에 더 많이 합성</td><td>어려운 영역에 강하지만 노이즈와 실행 시간이 늘 수 있다</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 164" class="dg" role="img" aria-label="소수 클래스 샘플과 이웃 샘플을 잇는 선분 위에 새 샘플을 합성해 소수 클래스를 늘리는 SMOTE의 개념"><g transform="translate(160 0)"><path d="M20 120 L300 120" class="ar"/><circle cx="60" cy="40" r="7" class="b1"/><circle cx="110" cy="50" r="7" class="b1"/><circle cx="170" cy="36" r="7" class="b1"/><circle cx="230" cy="54" r="7" class="b1"/><circle cx="60" cy="100" r="7" class="b2"/><circle cx="90" cy="100" r="7" class="b2"/><circle cx="120" cy="100" r="7" class="b2"/><circle cx="150" cy="100" r="7" class="b2"/><circle cx="180" cy="100" r="7" class="b2"/><circle cx="210" cy="100" r="7" class="b2"/><circle cx="240" cy="100" r="7" class="b2"/><circle cx="270" cy="100" r="7" class="b2"/><path d="M60 40 L110 50" class="ar2"/><circle cx="85" cy="45" r="6" class="b0"/><path d="M170 36 L230 54" class="ar2"/><circle cx="200" cy="45" r="6" class="b0"/><text x="160" y="146" class="s">파란 테두리는 소수 클래스, 채운 원은 이웃 사이에 합성한 새 샘플</text><text x="160" y="160" class="s">회색은 다수 클래스</text></g></svg>
+  <figcaption>SMOTE의 동작</figcaption>
+</figure>
+<p>디자이너에서는 SMOTE 컴포넌트를 Split Data의 학습 데이터 출력에 연결하고 Label column을 지정한 뒤 SMOTE percentage를 정한다. 수업에서는 500퍼센트로 했다. 공식 문서는 SMOTE가 이진 레이블만 받고, 퍼센트는 100의 배수로 넣으며, 늘어나는 것은 소수 클래스뿐이라고 설명한다.</p>
+<ul><li>SMOTE는 학습 데이터에만 적용한다. 테스트 데이터는 원래 분포 그대로 두어야 운영 환경의 성능을 가늠할 수 있다.</li><li>모델을 웹 서비스로 게시할 때는 추론 파이프라인에서 SMOTE를 빼야 한다.</li><li>데이터가 커서 미리보기를 열면 오래 걸리니 구조만 확인한다.</li></ul>
+<p>고객 이탈 데이터는 변수 데이터와 레이블 데이터가 두 개로 나뉘어 있어서, Convert to Dataset으로 레이블을 데이터셋으로 바꾸고 Add Columns로 옆에 붙인다. 결측은 모든 열을 0으로 채웠다. 추가 실습에서는 Execute Python Script로 누락값이 많은 행과 0이 많은 열을 지웠다.</p>
+<h3 id="s5-7"><span class="n">5.7.</span>SVM과 비용 민감 학습: 신용 위험<a class="edit" href="#s5-7">[편집]</a></h3>
+<p>독일 신용 데이터(German Credit)로 신용 위험을 이진 분류한다. 스물한 열 가운데 마지막이 위험 여부다. SVM은 두 클래스를 가르는 최적의 초평면을 찾고, 경계에 가장 가까운 지원 벡터와의 거리(마진)를 최대로 한다. 마진이 클수록 일반화가 잘 된다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 204" class="dg" role="img" aria-label="두 클래스를 가르는 초평면과 양쪽 마진 경계, 경계에 닿은 지원 벡터"><g transform="translate(140 0)"><path d="M60 30 L300 150" class="ar"/><path d="M30 54 L270 174" class="ar2"/><path d="M90 6 L330 126" class="ar2"/><circle cx="70" cy="90" r="6" class="b1"/><circle cx="110" cy="70" r="6" class="b1"/><circle cx="140" cy="116" r="6" class="b1"/><circle cx="90" cy="130" r="6" class="b1"/><circle cx="240" cy="60" r="6" class="b2"/><circle cx="280" cy="90" r="6" class="b2"/><circle cx="300" cy="40" r="6" class="b2"/><circle cx="330" cy="70" r="6" class="b2"/><text x="190" y="190" class="s">점선 사이의 거리가 마진, 점선에 닿은 점이 지원 벡터</text></g></svg>
+  <figcaption>SVM의 초평면과 마진</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>개념</th><th>내용</th></tr>
+  <tr><td>하드 마진과 소프트 마진</td><td>하드는 완전히 분리해야 하고 과적합하기 쉽다. 소프트는 일부 점이 경계를 넘는 것을 허용해 실무에 맞는다</td></tr>
+  <tr><td>규제 매개변수 C</td><td>마진 폭을 조절해 과대적합을 줄인다. C는 규제 강도의 역수(1/λ)다</td></tr>
+  <tr><td>정규화</td><td>변수의 스케일 차이에 민감하므로 먼저 정규화한다(4.5절)</td></tr>
+  <tr><td>커널 트릭</td><td>직선으로 못 가르는 데이터를 고차원으로 보내 선형으로 가른다. 선형, 다항, RBF 커널</td></tr>
+</table></div>
+<p>신용 위험 데이터에는 비용 행렬이 있다. 위험이 나쁜 고객을 좋다고 잘못 예측하는 비용이 반대보다 크다. 이처럼 틀렸을 때의 비용이 다른 문제를 비용 민감 학습이라고 한다. 방법은 나쁜 쪽 데이터를 복제해 비중을 높이거나, 클래스별 가중치를 다르게 주거나, 임곗값을 옮겨 고위험 클래스를 더 쉽게 잡는 것이다.</p>
+<p>실습에서는 Execute Python Script로 레이블이 2(나쁨)인 행을 5번 복제해 붙였다. 복제한 데이터(weighted)와 그대로인 데이터(unweighted)로 SVM과 Boosted Decision Tree를 각각 학습하고, 결과를 합친 표에 Algorithm과 Training 열을 붙여 네 가지를 한눈에 비교한다.</p>
+<pre><code>import pandas as pd
+
+def azureml_main(dataframe1=None, dataframe2=None):
+    good = dataframe1[dataframe1.iloc[:, 7] == 1]
+    bad = dataframe1[dataframe1.iloc[:, 7] == 2]
+    result = pd.concat([good] + [bad] * 5, ignore_index=True)
+    return result,</code></pre>
+<p>복제하면 분류기가 나쁜 고객 행을 더 많이 보게 되어 그쪽을 틀릴 때의 손실이 커진다. 5배로 불린 데이터는 학습용에만 쓰고 평가는 원래 분포의 테스트 데이터로 해야 한다. 예전 코드에 흔한 DataFrame.append는 pandas 2.0부터 없어서 위처럼 pd.concat을 쓴다(10장). iloc의 열 번호는 레이블 열의 위치에 맞춰야 한다.</p>
+<h3 id="s5-8"><span class="n">5.8.</span>교차 검증: 개인 수입 예측<a class="edit" href="#s5-8">[편집]</a></h3>
+<p>데이터를 한 번 나누면 어떤 부분이 테스트로 가느냐에 따라 결과가 흔들린다. K-Fold 교차 검증은 전체를 K개의 폴드로 나누어 폴드 하나씩 검증용으로 쓰고 나머지로 학습하기를 K번 반복한 뒤 K개의 성능을 평균한다. 모든 데이터가 학습과 검증에 쓰이고, 데이터가 적을 때 유용하다. 대신 K번 학습하므로 시간이 오래 걸린다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 164" class="dg" role="img" aria-label="다섯 폴드를 돌아가며 한 폴드를 검증용으로 쓰고 나머지로 학습해 다섯 번의 성능을 평균하는 K-Fold 교차 검증"><g transform="translate(50 0)"><text x="10" y="27" class="s l">1회</text><rect x="50" y="10" width="64" height="24" rx="4" class="b0"/><text x="82.0" y="26.0" class="t">검증</text><rect x="120" y="10" width="64" height="24" rx="4" class="b2"/><text x="152.0" y="26.0" class="t">학습</text><rect x="190" y="10" width="64" height="24" rx="4" class="b2"/><text x="222.0" y="26.0" class="t">학습</text><rect x="260" y="10" width="64" height="24" rx="4" class="b2"/><text x="292.0" y="26.0" class="t">학습</text><rect x="330" y="10" width="64" height="24" rx="4" class="b2"/><text x="362.0" y="26.0" class="t">학습</text><text x="10" y="57" class="s l">2회</text><rect x="50" y="40" width="64" height="24" rx="4" class="b2"/><text x="82.0" y="56.0" class="t">학습</text><rect x="120" y="40" width="64" height="24" rx="4" class="b0"/><text x="152.0" y="56.0" class="t">검증</text><rect x="190" y="40" width="64" height="24" rx="4" class="b2"/><text x="222.0" y="56.0" class="t">학습</text><rect x="260" y="40" width="64" height="24" rx="4" class="b2"/><text x="292.0" y="56.0" class="t">학습</text><rect x="330" y="40" width="64" height="24" rx="4" class="b2"/><text x="362.0" y="56.0" class="t">학습</text><text x="10" y="87" class="s l">3회</text><rect x="50" y="70" width="64" height="24" rx="4" class="b2"/><text x="82.0" y="86.0" class="t">학습</text><rect x="120" y="70" width="64" height="24" rx="4" class="b2"/><text x="152.0" y="86.0" class="t">학습</text><rect x="190" y="70" width="64" height="24" rx="4" class="b0"/><text x="222.0" y="86.0" class="t">검증</text><rect x="260" y="70" width="64" height="24" rx="4" class="b2"/><text x="292.0" y="86.0" class="t">학습</text><rect x="330" y="70" width="64" height="24" rx="4" class="b2"/><text x="362.0" y="86.0" class="t">학습</text><text x="10" y="117" class="s l">4회</text><rect x="50" y="100" width="64" height="24" rx="4" class="b2"/><text x="82.0" y="116.0" class="t">학습</text><rect x="120" y="100" width="64" height="24" rx="4" class="b2"/><text x="152.0" y="116.0" class="t">학습</text><rect x="190" y="100" width="64" height="24" rx="4" class="b2"/><text x="222.0" y="116.0" class="t">학습</text><rect x="260" y="100" width="64" height="24" rx="4" class="b0"/><text x="292.0" y="116.0" class="t">검증</text><rect x="330" y="100" width="64" height="24" rx="4" class="b2"/><text x="362.0" y="116.0" class="t">학습</text><text x="10" y="147" class="s l">5회</text><rect x="50" y="130" width="64" height="24" rx="4" class="b2"/><text x="82.0" y="146.0" class="t">학습</text><rect x="120" y="130" width="64" height="24" rx="4" class="b2"/><text x="152.0" y="146.0" class="t">학습</text><rect x="190" y="130" width="64" height="24" rx="4" class="b2"/><text x="222.0" y="146.0" class="t">학습</text><rect x="260" y="130" width="64" height="24" rx="4" class="b2"/><text x="292.0" y="146.0" class="t">학습</text><rect x="330" y="130" width="64" height="24" rx="4" class="b0"/><text x="362.0" y="146.0" class="t">검증</text><rect x="410" y="10" width="110" height="140" rx="4" class="b1"/><text x="465.0" y="69.0" class="t">5개 성능의</text><text x="465.0" y="84.0" class="s">평균이</text><text x="465.0" y="99.0" class="s">최종 평가</text></g></svg>
+  <figcaption>5-Fold 교차 검증</figcaption>
+</figure>
+<p>Cross Validate Model에 알고리즘과 데이터, 레이블 열(income)을 연결한다. 폴드를 나누지 않았으면 기본 10개로 나누고, 폴드 수를 바꾸려면 Partition and Sample을 쓴다. 결과는 두 가지다. Scored results에는 행마다 예측과 확률, Fold Number가 있고, Evaluation results by fold에는 폴드별 지표가 있다. 폴드 번호는 0부터 센다. 교차 검증을 쓸 때는 데이터를 학습과 테스트로 나눌 필요가 없다.</p>
+<p>추가 실습으로 기존 방식(Split Data, Train Model, Score Model)을 같은 알고리즘으로 만들어 Evaluate Model에 두 결과를 함께 연결해 비교한다. 폴드별 결과가 크게 다르면 데이터나 모델이 표본에 민감하다는 신호다.</p>
+<h3 id="s5-9"><span class="n">5.9.</span>분류 알고리즘 비교<a class="edit" href="#s5-9">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>알고리즘</th><th>컴포넌트</th><th>실습</th><th>특징</th></tr>
+  <tr><td>랜덤 포레스트 계열</td><td>Two-Class Decision Forest</td><td>개인 수입</td><td>결정 트리 여러 개를 투표로 합친다</td></tr>
+  <tr><td>부스팅</td><td>Two-Class Boosted Decision Tree</td><td>개인 수입, 고객 이탈</td><td>순차로 약점을 보완한다</td></tr>
+  <tr><td>로지스틱 회귀</td><td>Two-Class Logistic Regression</td><td>대출 자격</td><td>확률을 내고 해석이 쉽다</td></tr>
+  <tr><td>SVM</td><td>Two-Class SVM 계열</td><td>신용 위험</td><td>정규화가 필요하고 커널로 비선형을 처리</td></tr>
+  <tr><td>다중 분류</td><td>Multiclass Logistic Regression</td><td>붓꽃</td><td>세 품종 이상을 분류</td></tr>
+</table></div>
+<p>어느 알고리즘이 좋은지는 데이터로 비교해 봐야 안다. 같은 분할의 Evaluate Model 두 개를 나란히 연결해 지표를 비교하는 것이 가장 빠르다.</p>
+<h4>개인 실습</h4>
+<div class="tbl"><table class="wiki">
+  <tr><th>실습</th><th>데이터</th><th>문제</th></tr>
+  <tr><td>버섯(4.02)</td><td>23종 주름버섯 데이터, 독성 p와 식용 e 구분</td><td>분류. 누락값은 ?로 적혀 있고 한 열에만 있다. 범주는 식용 51.8퍼센트, 독성 48.2퍼센트이고 값이 하나뿐인 특성이 있다</td></tr>
+  <tr><td>와인(4.03)</td><td>Wine Quality, UCI Machine Learning Repository</td><td>와인 종류(white, red) 분류와 특성으로 품질을 예측하는 회귀</td></tr>
+</table></div>
+<h3 id="s5-10"><span class="n">5.10.</span>의사 결정 나무와 지니 불순도<a class="edit" href="#s5-10">[편집]</a></h3>
+<p>의사 결정 나무는 데이터를 가장 잘 나누는 질문을 이어 가며 답을 찾는 알고리즘이다. 노드는 질문(테스트 조건), 가지는 질문의 답, 맨 아래 잎 노드는 최종 예측이다. 질문은 나눈 뒤의 각 쪽이 한 범주로 순수해지도록 고른다. 순수한 정도를 재는 기본 지표가 지니 불순도다.</p><p>지니 불순도는 1에서 각 범주 비율의 제곱합을 뺀 값이다. 한 범주만 있으면 0이고 두 범주가 반반이면 0.5로 가장 높다. 예를 들어 초록 6개와 빨강 4개가 섞인 노드는 1 - (0.6² + 0.4²) = 0.48이다. x ≤ 3으로 나눠 왼쪽에 초록 4개만, 오른쪽에 초록 2개와 빨강 4개가 남으면 왼쪽은 0, 오른쪽은 1 - (1/9 + 4/9) ≈ 0.444이고, 개수로 가중 평균하면 0.6 × 0.444 ≈ 0.267로 줄어든다. 알고리즘은 후보 질문마다 이 값을 계산해 가장 많이 줄이는 질문을 고른다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 200" class="dg" role="img" aria-label="초록 6개 빨강 4개인 루트 노드를 x 3 이하 조건으로 나눠 왼쪽은 초록 4개로 지니 0, 오른쪽은 초록 2개 빨강 4개로 지니 0.444가 되는 의사 결정 나무"><rect x="220" y="10" width="200" height="56" rx="4" class="b1"/><text x="320.0" y="27.0" class="t">x ≤ 3 ?</text><text x="320.0" y="42.0" class="s">지니 0.48, 10개</text><text x="320.0" y="57.0" class="s">[초록 6, 빨강 4]</text><path d="M270 66 L140 110" class="ar"/><path d="M145.2 103.5 L140 110 L148.1 112.0" class="ar"/><path d="M370 66 L500 110" class="ar"/><path d="M491.9 112.0 L500 110 L494.8 103.5" class="ar"/><text x="170" y="84" class="s">예</text><text x="470" y="84" class="s">아니오</text><rect x="40" y="110" width="200" height="56" rx="4" class="b0"/><text x="140.0" y="127.0" class="t">잎: 초록</text><text x="140.0" y="142.0" class="s">지니 0, 4개</text><text x="140.0" y="157.0" class="s">[초록 4, 빨강 0]</text><rect x="400" y="110" width="200" height="56" rx="4" class="b2"/><text x="500.0" y="127.0" class="t">다음 질문으로</text><text x="500.0" y="142.0" class="s">지니 0.444, 6개</text><text x="500.0" y="157.0" class="s">[초록 2, 빨강 4]</text><text x="320" y="190" class="s">가중 평균 0.6 × 0.444 ≈ 0.267, 루트 0.48에서 줄었다</text></svg>
+  <figcaption>지니 불순도가 줄어드는 질문을 고른다</figcaption>
+</figure><ul><li>깊이 제한이 없으면 학습 데이터의 점 하나하나까지 맞추는 나무가 되어 과대적합된다. 최대 깊이를 하이퍼파라미터로 정한다</li><li>잎 노드의 범주 비율이 예측 확률이 된다. 초록 3개, 빨강 1개인 잎이면 초록일 확률이 0.75다</li><li>확률을 몇 이상일 때 양성으로 볼지 정하는 값이 임곗값이다. 기본 0.5에서 바꾸면 정밀도와 재현율이 함께 움직인다(5.2절)</li><li>나무 여러 그루의 결과를 합치면 랜덤 포레스트(배깅, 5.3절), 얕은 나무를 순서대로 쌓으면 부스팅(5.4절)이다</li></ul><div class="tbl"><table class="wiki">
+  <tr><th>샘플링</th><th>중복</th><th>쓰는 곳</th></tr>
+  <tr><td>배깅(Bagging)</td><td>허용, 같은 행이 여러 번 뽑힐 수 있다</td><td>랜덤 포레스트의 기본</td></tr>
+  <tr><td>페이스팅(Pasting)</td><td>허용하지 않는다</td><td>서브셋끼리 행이 겹치지 않음</td></tr>
+</table></div>
+<h2 id="s6"><span class="n">6.</span>회귀 모델<a class="edit" href="#s6">[편집]</a></h2>
+<div class="key"><b>핵심</b>회귀는 수치를 예측하고, 오차를 어떻게 재느냐에 따라 평가 지표가 갈리며, 지표는 단위와 이상치 민감도가 다르다</div>
+<h3 id="s6-1"><span class="n">6.1.</span>선형 회귀: 자동차 가격<a class="edit" href="#s6-1">[편집]</a></h3>
+<p>자동차의 제조사, 연료, 문 수, 차체, 엔진 크기, 연비 같은 조건으로 가격(price)을 예측한다. 독립변수가 하나면 단순 선형 회귀 y = wx + b, 여럿이면 다중 선형 회귀 y = w1x1 + w2x2 + ... + wnx + b다. w는 기울기(가중치), b는 절편(편향)이다. 다중 회귀에서는 설명에 필요한 변수만 넣어야 하고, 전진 선택법은 변수를 하나씩 더하고 후진 제거법은 모두 넣고 하나씩 뺀다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 192" class="dg" role="img" aria-label="데이터 점과 회귀선 사이의 수직 거리가 오차이고 모델은 오차를 최소로 하는 기울기와 절편을 찾는다는 그림"><g transform="translate(145 0)"><path d="M30 160 L30 20 M30 160 L330 160" class="ar"/><path d="M40 140 L320 40" class="ar2"/><circle cx="70" cy="120" r="5" class="b1"/><path d="M70 120 L70 128" class="ar"/><circle cx="110" cy="100" r="5" class="b1"/><path d="M110 100 L110 114" class="ar"/><circle cx="150" cy="118" r="5" class="b1"/><path d="M150 118 L150 100" class="ar"/><circle cx="190" cy="70" r="5" class="b1"/><path d="M190 70 L190 86" class="ar"/><circle cx="230" cy="84" r="5" class="b1"/><path d="M230 84 L230 72" class="ar"/><circle cx="270" cy="40" r="5" class="b1"/><path d="M270 40 L270 58" class="ar"/><text x="300" y="30" class="s">회귀선</text><text x="60" y="36" class="s l">점과 선 사이가 오차(잔차)</text><text x="180" y="180" class="s">독립변수 x</text><text x="14" y="96" class="s">y</text></g></svg>
+  <figcaption>회귀선과 오차</figcaption>
+</figure>
+<p>목표는 오차(실측값 - 예측값)의 합을 최소로 하는 w와 b를 찾는 것이다. 양수와 음수가 상쇄되지 않도록 제곱하거나 절댓값을 취한다.</p>
+<h3 id="s6-2"><span class="n">6.2.</span>평가 지표<a class="edit" href="#s6-2">[편집]</a></h3>
+<p>강의의 다섯 값 실측 2103, 2827, 1996, 2449, 1728과 예측 2205, 2794, 2011, 2451, 1636으로 모든 지표를 직접 계산한 값을 표에 적었다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>지표</th><th>정의</th><th>예시 값</th><th>특징</th></tr>
+  <tr><td>MAE</td><td>오차 절댓값의 평균</td><td>48.8</td><td>단위가 레이블과 같고 이상치에 덜 민감</td></tr>
+  <tr><td>MSE</td><td>오차 제곱의 평균</td><td>4037.2</td><td>큰 오차를 더 키워 이상치에 민감, 미분 가능</td></tr>
+  <tr><td>RMSE</td><td>MSE의 제곱근</td><td>63.54</td><td>단위가 레이블과 비슷해 이해하기 쉽다</td></tr>
+  <tr><td>RAE</td><td>MAE를 평균과의 절대차 평균으로 나눈 값</td><td>0.14614</td><td>단위에 둔감해 단위가 다른 모델끼리 비교</td></tr>
+  <tr><td>RSE</td><td>MSE를 평균과의 제곱차 평균으로 나눈 값</td><td>0.02777</td><td>단위에 둔감하고 이상치에 민감</td></tr>
+  <tr><td>R²</td><td>1 - 오차제곱합 / 전체제곱합</td><td>0.972</td><td>독립변수가 종속변수를 설명하는 정도</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 110" class="dg" role="img" aria-label="MAE 48.8과 RMSE 63.54를 막대 길이로 비교해 RMSE가 큰 오차를 더 크게 반영한다는 것을 보여 주는 그림"><g transform="translate(60 0)"><text x="10" y="20" class="h l">같은 오차에서 MAE는 48.8, RMSE는 63.54</text><rect x="10" y="34" width="118" height="26" rx="4" class="b1"/><text x="69.0" y="51.0" class="t">MAE</text><rect x="10" y="68" width="154" height="26" rx="4" class="b0"/><text x="87.0" y="85.0" class="t">RMSE</text><text x="300" y="52" class="s l">제곱한 뒤 제곱근을 취하므로</text><text x="300" y="86" class="s l">큰 오차가 더 크게 반영된다</text></g></svg>
+  <figcaption>같은 오차에서 MAE와 RMSE</figcaption>
+</figure>
+<p>R²가 1에 가까우면 설명력이 높다. 수업에서 쓴 컴포넌트는 Evaluate Model이고 회귀에서는 MAE, RMSE, RAE, RSE, 결정계수를 보여 준다. Cross Validate Model도 회귀에서 같은 지표를 폴드마다 낸다.</p>
+<h3 id="s6-3"><span class="n">6.3.</span>최소제곱법과 경사하강법, 특성 중요도<a class="edit" href="#s6-3">[편집]</a></h3>
+<p>Linear Regression 컴포넌트의 Solution method를 달리해 결과를 비교하는 추가 실습을 했다. 최소제곱법은 정규방정식으로 한 번에 풀고 경사하강법은 오차가 줄어드는 방향으로 반복해 풀어 간다. 새 Linear Regression, Train Model, Score Model을 만들고 기존 Evaluate Model에 연결해 두 결과를 같은 화면에서 비교한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 118" class="dg" role="img" aria-label="같은 학습 데이터로 최소제곱법과 경사하강법의 두 선형 회귀를 학습해 하나의 Evaluate Model에서 비교하는 구성"><g transform="translate(60 0)"><rect x="10" y="30" width="110" height="40" rx="4" class="b1"/><text x="65.0" y="54.0" class="t">Split Data</text><path d="M120 42 L170 22" class="ar"/><path d="M165.2 28.8 L170 22 L161.8 20.4" class="ar"/><path d="M120 58 L170 88" class="ar"/><path d="M161.7 88.3 L170 88 L166.3 80.5" class="ar"/><rect x="170" y="4" width="150" height="36" rx="4" class="b0"/><text x="245.0" y="18.5" class="t">Linear Regression</text><text x="245.0" y="33.5" class="s">최소제곱법</text><rect x="170" y="70" width="150" height="36" rx="4" class="b0"/><text x="245.0" y="84.5" class="t">Linear Regression</text><text x="245.0" y="99.5" class="s">경사하강법</text><path d="M320 22 L380 52" class="ar"/><path d="M371.7 52.9 L380 52 L375.8 44.8" class="ar"/><path d="M320 88 L380 58" class="ar"/><path d="M375.8 65.2 L380 58 L371.7 57.1" class="ar"/><rect x="380" y="34" width="120" height="40" rx="4" class="b0"/><text x="440.0" y="50.5" class="t">Evaluate Model</text><text x="440.0" y="65.5" class="s">두 결과 비교</text></g></svg>
+  <figcaption>풀이 방법 비교</figcaption>
+</figure>
+<p>중요도 높은 변수는 Permutation Feature Importance(PFI)로 찾는다. 특성 하나의 값을 무작위로 섞었을 때 성능이 얼마나 떨어지는지로 중요도를 계산한다. 파이프라인을 복제(Clone)해 경사하강법 컴포넌트를 지우고 PFI를 붙여 실행한 뒤, 중요한 열과 레이블만 Select Columns in Dataset에 넣어 다시 학습한다. 열이 줄어도 성능이 비슷하면 단순한 모델이 된다.</p>
+<h3 id="s6-4"><span class="n">6.4.</span>회귀 트리: 알고리즘 세 가지 비교<a class="edit" href="#s6-4">[편집]</a></h3>
+<p>Azure가 제공하는 회귀 컴포넌트는 여섯 가지다(10장).</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>알고리즘</th><th>특징</th></tr>
+  <tr><td>Linear Regression</td><td>선형 관계를 예측, 복잡하지 않은 관계에 유용</td></tr>
+  <tr><td>Poisson Regression</td><td>단위 시간당 사건 횟수(양의 정수) 예측, 문의 수나 사고 건수</td></tr>
+  <tr><td>Neural Network Regression</td><td>선형으로 어려운 복잡한 문제, 시간이 오래 걸림</td></tr>
+  <tr><td>Decision Forest Regression</td><td>결정 트리 여러 개, 메모리 효율적이고 성능이 높다</td></tr>
+  <tr><td>Boosted Decision Tree Regression</td><td>트리를 순차로 강화, 메모리를 더 쓰지만 정확도가 오른다</td></tr>
+  <tr><td>Fast Forest Quantile Regression</td><td>분포나 분위수 값을 예측</td></tr>
+</table></div>
+<p>회귀 트리는 CART(Classification And Regression Tree) 계열이다. 입력 공간을 구간으로 나누고 구간마다 고정된 값(구간 안 데이터의 평균)을 예측한다. 분류 트리가 불순도를 쓰는 곳에서 회귀 트리는 오차를 쓴다. 분할 기준은 잔차제곱합 RSS = Σ(y - 구간 평균)²을 최소로 하는 분할이다. 비선형 데이터에도 유연하다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 180" class="dg" role="img" aria-label="입력 값을 RSS가 최소인 지점에서 두 구간으로 나누고 각 구간의 평균을 예측값으로 쓰는 회귀 트리"><g transform="translate(140 0)"><path d="M30 160 L30 20 M30 160 L330 160" class="ar"/><path d="M170 20 L170 160" class="ar2"/><path d="M30 120 L170 120" class="ar2"/><path d="M170 60 L330 60" class="ar2"/><circle cx="50" cy="128" r="4" class="b1"/><circle cx="80" cy="124" r="4" class="b1"/><circle cx="110" cy="122" r="4" class="b1"/><circle cx="140" cy="118" r="4" class="b1"/><circle cx="200" cy="70" r="4" class="b1"/><circle cx="240" cy="58" r="4" class="b1"/><circle cx="280" cy="54" r="4" class="b1"/><circle cx="310" cy="62" r="4" class="b1"/><text x="100" y="108" class="s">구간 평균</text><text x="250" y="48" class="s">구간 평균</text><text x="170" y="14" class="s">RSS가 최소인 분할점</text></g></svg>
+  <figcaption>회귀 트리의 분할</figcaption>
+</figure>
+<p>실습은 Boosted Decision Tree Regression과 Decision Forest Regression, Linear Regression 세 알고리즘을 같은 분할로 비교했다. 알고리즘마다 Train Model, Score Model, Evaluate Model을 하나씩 두고, Evaluate Model 결과를 Add Rows로 행 방향으로 합친 다음 Execute Python Script로 알고리즘 이름 열을 붙이고 Select Columns로 필요한 지표만 남긴다.</p>
+<pre><code>import pandas as pd
+
+def azureml_main(dataframe1=None, dataframe2=None):
+    new_cols = pd.DataFrame(
+        columns=["Algorithm"],
+        data=[["Boosted DT Regression"],
+              ["Decision Forest Regression"],
+              ["Linear Regression"]])
+    result = pd.concat([new_cols, dataframe1], axis=1)
+    return result,</code></pre>
+<p>입력 데이터프레임(dataframe1)에 알고리즘 이름 열을 옆으로 붙여 돌려준다. C#의 LINQ로 치면 세 결과 행에 이름을 Zip으로 묶는 것과 같다. 반환이 튜플이라 끝에 쉼표가 있다. 선택한 열은 Algorithm, Mean_Absolute_Error, Root_Mean_Squared_Error, Coefficient_of_Determination이다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>실습</th><th>데이터</th><th>비고</th></tr>
+  <tr><td>자동차 가격(3.02, 3.05)</td><td>Automobile(UCI), 열 이름 붙이기, 결측 행 제거</td><td>선형 회귀, 최소제곱법과 경사하강법, PFI, 회귀 트리</td></tr>
+  <tr><td>자전거 렌털(2.02)</td><td>daily-bike-share CSV</td><td>회귀 입문 실습, 폴더에 상관 히트맵 코드가 있다</td></tr>
+  <tr><td>의료비(4.01 개인 실습)</td><td>Medical Cost Personal Datasets, age, sex, bmi, children, smoker, region, charges</td><td>charges를 예측하는 회귀 문제</td></tr>
+</table></div>
+<h3 id="s6-5"><span class="n">6.5.</span>과대적합과 규제<a class="edit" href="#s6-5">[편집]</a></h3>
+<p>과대적합은 학습 데이터를 지나치게 외워 학습 데이터에서는 잘 맞고 새 데이터에서는 틀리는 상태, 과소적합은 모델이 너무 단순해 학습 데이터에서도 잘 맞지 않는 상태다. 회귀에서는 규제로 회귀 계수의 크기를 억눌러 과대적합을 줄인다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 170" class="dg" role="img" aria-label="같은 점들에 대해 과소적합인 직선, 적당한 곡선, 과대적합인 구불구불한 곡선을 나란히 비교한 그림"><rect x="10" y="10" width="200" height="130" rx="4" class="b2"/><text x="110.0" y="79.0" class="t"></text><rect x="220" y="10" width="200" height="130" rx="4" class="b2"/><text x="320.0" y="79.0" class="t"></text><rect x="430" y="10" width="200" height="130" rx="4" class="b2"/><text x="530.0" y="79.0" class="t"></text><circle cx="40" cy="110" r="3" class="b1"/><circle cx="70" cy="82" r="3" class="b1"/><circle cx="100" cy="74" r="3" class="b1"/><circle cx="130" cy="60" r="3" class="b1"/><circle cx="160" cy="66" r="3" class="b1"/><circle cx="185" cy="40" r="3" class="b1"/><circle cx="250" cy="110" r="3" class="b1"/><circle cx="280" cy="82" r="3" class="b1"/><circle cx="310" cy="74" r="3" class="b1"/><circle cx="340" cy="60" r="3" class="b1"/><circle cx="370" cy="66" r="3" class="b1"/><circle cx="395" cy="40" r="3" class="b1"/><circle cx="460" cy="110" r="3" class="b1"/><circle cx="490" cy="82" r="3" class="b1"/><circle cx="520" cy="74" r="3" class="b1"/><circle cx="550" cy="60" r="3" class="b1"/><circle cx="580" cy="66" r="3" class="b1"/><circle cx="605" cy="40" r="3" class="b1"/><path d="M30 100 L190 70" class="ar"/><path d="M240 112 Q320 50 400 42" class="ar"/><path d="M460 118 L470 112 L490 80 L500 90 L520 70 L540 76 L560 58 L580 68 L605 40" class="ar"/><text x="110" y="160" class="s">과소적합: 너무 단순</text><text x="320" y="160" class="s">적당함</text><text x="530" y="160" class="s">과대적합: 점을 다 외움</text></svg>
+  <figcaption>과소적합, 적당함, 과대적합</figcaption>
+</figure><div class="tbl"><table class="wiki">
+  <tr><th>규제</th><th>더하는 벌점</th><th>효과</th></tr>
+  <tr><td>L1(LASSO)</td><td>계수 절댓값의 합 × λ</td><td>어떤 계수는 0이 되어 특성 선택 효과가 있다</td></tr>
+  <tr><td>L2(Ridge)</td><td>계수 제곱의 합 × λ</td><td>계수를 고르게 작게 만든다</td></tr>
+</table></div><ul><li>λ가 크면 규제가 강해 계수가 작아지고 과소적합 쪽으로, 작으면 일반 선형 회귀와 가까워져 과대적합 쪽으로 간다</li><li>디자이너의 Linear Regression 컴포넌트는 최소제곱법과 경사하강법 모두 L2 regularization weight를 받고, 과대적합을 막도록 0이 아닌 값을 권장한다. 경사하강법 방식에서는 학습률과 반복 횟수도 정한다</li><li>C#의 ML.NET에서도 OLS 트레이너에 L2 규제를 더하면 엄밀한 최소제곱이 아니라 릿지 회귀가 된다</li><li>규제는 4.8절 특성 선택의 임베디드 방식과 같은 원리다</li></ul>
+<h2 id="s7"><span class="n">7.</span>군집 모델<a class="edit" href="#s7">[편집]</a></h2>
+<div class="key"><b>핵심</b>군집은 정답 없이 유사한 데이터를 묶고, 거리를 쓰므로 정규화가 중요하며, 평가는 군집 안의 응집도와 군집 사이의 분리도로 본다</div>
+<h3 id="s7-1"><span class="n">7.1.</span>K-means: 펭귄 군집화<a class="edit" href="#s7-1">[편집]</a></h3>
+<p>Palmer Penguins 데이터로 펭귄 군집을 만든다. 열은 species, island, bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g, sex다. 군집은 데이터 사이의 유사도를 거리로 정의해 응집도를 높이고 분리도를 높이는 방식이다. 거리는 맨해튼이나 유클리드가 흔하다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>분할적 군집</th><th>계층적 군집</th></tr>
+  <tr><td>방법</td><td>계층 없이 군집 여럿</td><td>군집이 하위 군집을 가진다</td></tr>
+  <tr><td>대표</td><td>K-means, DBSCAN</td><td>덴드로그램으로 표현</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 106" class="dg" role="img" aria-label="K와 초기 중심을 정하고 가까운 중심에 할당하고 중심을 평균으로 갱신하기를 변화가 없을 때까지 반복하는 K-means"><rect x="8" y="14" width="140" height="40" rx="4" class="b1"/><text x="78.0" y="38.0" class="t">K와 초기 중심</text><path d="M148 34 L166 34" class="ar"/><path d="M159.0 38.5 L166 34 L159.0 29.5" class="ar"/><rect x="166" y="14" width="140" height="40" rx="4" class="b0"/><text x="236.0" y="38.0" class="t">가까운 중심에 할당</text><path d="M306 34 L324 34" class="ar"/><path d="M317.0 38.5 L324 34 L317.0 29.5" class="ar"/><rect x="324" y="14" width="140" height="40" rx="4" class="b0"/><text x="394.0" y="38.0" class="t">중심을 평균으로 갱신</text><path d="M464 34 L482 34" class="ar"/><path d="M475.0 38.5 L482 34 L475.0 29.5" class="ar"/><rect x="482" y="14" width="140" height="40" rx="4" class="b1"/><text x="552.0" y="38.0" class="t">변화가 없으면 종료</text><path d="M388 54 L388 76 L228 76 L228 56" class="ar2"/><text x="308" y="94" class="s">안정될 때까지 반복</text></svg>
+  <figcaption>K-means의 반복</figcaption>
+</figure>
+<p>K-Means Clustering 컴포넌트에서 Number of centroids를 3으로 했다. 입력이 없는 학습 전 모델이다. 공식 문서는 이 수가 시작점일 뿐 정확히 그 수의 군집이 나온다는 보장은 아니라고 설명한다. 초기 중심 방법은 First N, Random, K-means++(기본)이고 거리는 Euclidean 같은 지표를 고른다.</p>
+<p>전처리는 다음과 같다. 누락은 sex를 unknown으로 채우고 수치 열은 행을 지우거나 평균으로 바꾼다. species는 정답에 가까운 열이라 군집에서 제외하고, island와 sex는 Categorical에서 지시자 열로 바꾼다. 마지막으로 Normalize Data의 MinMax로 수치 열을 0에서 1로 맞춘다. 거리 기반이라 단위가 큰 열(body_mass_g)이 결과를 좌우하는 것을 막는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 176" class="dg" role="img" aria-label="데이터가 세 개의 군집으로 묶이고 각 군집의 중심을 십자로 표시한 그림"><g transform="translate(170 0)"><circle cx="60" cy="50" r="6" class="b0"/><circle cx="90" cy="40" r="6" class="b0"/><circle cx="70" cy="74" r="6" class="b0"/><circle cx="200" cy="60" r="6" class="b1"/><circle cx="230" cy="50" r="6" class="b1"/><circle cx="215" cy="84" r="6" class="b1"/><circle cx="140" cy="130" r="6" class="b2"/><circle cx="170" cy="140" r="6" class="b2"/><circle cx="120" cy="150" r="6" class="b2"/><path d="M72 54 m-8 0 h16 M72 46 v16" class="ar2"/><path d="M215 64 m-8 0 h16 M215 56 v16" class="ar2"/><path d="M143 140 m-8 0 h16 M143 132 v16" class="ar2"/><text x="150" y="14" class="s">십자는 군집 중심(centroid) 3개</text></g></svg>
+  <figcaption>세 군집과 중심</figcaption>
+</figure>
+<h3 id="s7-2"><span class="n">7.2.</span>군집 평가와 분류 비교<a class="edit" href="#s7-2">[편집]</a></h3>
+<p>학습은 Train Clustering Model, 군집 배정은 Assign Data to Clusters가 한다. 학습 컴포넌트에서 Column set을 Double 열로 지정한다. 결과를 우클릭하면 배정이 나오고 Evaluate Model은 군집 평가 지표를 보여 준다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>지표</th><th>의미</th><th>해석</th></tr>
+  <tr><td>분리도</td><td>다른 centroid와의 평균 거리</td><td>클수록 군집이 잘 떨어져 있다</td></tr>
+  <tr><td>응집도</td><td>군집 중심과의 평균 거리</td><td>작을수록 군집 안이 조밀하다</td></tr>
+  <tr><td>이상치와 분산</td><td>군집 안에서 centroid에서 가장 먼 데이터 거리</td><td>크면 이상치가 있다</td></tr>
+</table></div>
+<p>붓꽃 실습(3.11)은 같은 데이터에 K-means(Centroid 3)와 Multiclass Logistic Regression을 함께 적용해 군집 번호와 분류 결과를 나란히 비교했다. 군집은 정답을 쓰지 않으니 번호의 의미가 클래스와 일대일이 아니고, 분류는 레이블 열(class)을 Train Model에 지정한다. 군집 평가만 따로 하려면 Train Clustering Model과 Assign Data to Clusters의 결과를 Add Rows로 합쳐 Evaluate Model에 연결한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 144" class="dg" role="img" aria-label="붓꽃 데이터에 K-means와 다중 분류 로지스틱 회귀를 각각 적용해 군집 번호와 분류 결과를 비교하는 구성"><rect x="10" y="50" width="100" height="40" rx="4" class="b1"/><text x="60.0" y="74.0" class="t">붓꽃 데이터</text><path d="M110 60 L160 28" class="ar"/><path d="M156.5 35.6 L160 28 L151.7 28.0" class="ar"/><path d="M110 80 L160 112" class="ar"/><path d="M151.7 112.0 L160 112 L156.5 104.4" class="ar"/><rect x="160" y="8" width="150" height="40" rx="4" class="b0"/><text x="235.0" y="24.5" class="t">K-means Clustering</text><text x="235.0" y="39.5" class="s">Centroid 3</text><rect x="160" y="92" width="150" height="40" rx="4" class="b0"/><text x="235.0" y="108.5" class="t">Multiclass Logistic</text><text x="235.0" y="123.5" class="s">Regression</text><path d="M310 28 L360 28" class="ar"/><path d="M353.0 32.5 L360 28 L353.0 23.5" class="ar"/><path d="M310 112 L360 112" class="ar"/><path d="M353.0 116.5 L360 112 L353.0 107.5" class="ar"/><rect x="360" y="8" width="150" height="40" rx="4" class="b2"/><text x="435.0" y="24.5" class="t">Train Clustering</text><text x="435.0" y="39.5" class="s">Model</text><rect x="360" y="92" width="150" height="40" rx="4" class="b2"/><text x="435.0" y="108.5" class="t">Train Model</text><text x="435.0" y="123.5" class="s">레이블 class</text><path d="M510 28 L560 28" class="ar"/><path d="M553.0 32.5 L560 28 L553.0 23.5" class="ar"/><path d="M510 112 L560 112" class="ar"/><path d="M553.0 116.5 L560 112 L553.0 107.5" class="ar"/><rect x="560" y="8" width="74" height="40" rx="4" class="b2"/><text x="597.0" y="32.0" class="t">Assign</text><rect x="560" y="92" width="74" height="40" rx="4" class="b2"/><text x="597.0" y="116.0" class="t">Score</text></svg>
+  <figcaption>군집과 분류를 한 파이프라인에서</figcaption>
+</figure>
+<h3 id="s7-3"><span class="n">7.3.</span>PCA와 실루엣: 프로야구 군집<a class="edit" href="#s7-3">[편집]</a></h3>
+<p>프로야구 타자 기록(2000년부터 2014년까지)으로 선수 유형을 군집하는 실습이다. 변수가 많으면 시각화와 거리 계산이 어려워서 주성분 분석(PCA)으로 차원을 줄인다. Execute Python Script에서 scikit-learn의 PCA로 8개의 주성분(PC1 ~ PC8)을 만들고, 각 주성분의 설명 분산 비율을 누적해 본다. 첫 열은 식별 열(YrPlayer)로 두고 나머지 열만 변환한다.</p>
+<pre><code>from sklearn.decomposition import PCA
+
+pca = PCA(n_components=8)
+pca.fit(batters.iloc[:, 1:])
+X_pca = pca.transform(batters.iloc[:, 1:])
+extracted = pd.DataFrame(X_pca[:, 0:8],
+    columns=['PC1','PC2','PC3','PC4','PC5','PC6','PC7','PC8'])
+extracted.insert(0, 'YrPlayer', batters['YrPlayer'])</code></pre>
+<p>군집 수는 K = 4로 하고 실루엣 분석으로 군집 품질을 본다. 실루엣 계수는 -1에서 1이고 1에 가까울수록 자기 군집에 잘 속하고 이웃 군집과 잘 떨어져 있다는 뜻이다. 군집별 샘플의 실루엣 값을 막대로 그리고 전체 평균을 세로 점선으로 표시한다. 산점도와 히트맵, 실루엣 그래프는 Execute Python Script가 이미지 파일로 저장하고 잡의 graphics 경로로 올려서 본다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 112" class="dg" role="img" aria-label="타자 기록을 PCA로 줄이고 K-means로 군집하고 실루엣으로 평가하는 흐름"><rect x="6" y="24" width="112" height="44" rx="4" class="b1"/><text x="62.0" y="50.0" class="t">타자 기록</text><path d="M118 46 L132 46" class="ar"/><path d="M125.0 50.5 L132 46 L125.0 41.5" class="ar"/><rect x="132" y="24" width="112" height="44" rx="4" class="b0"/><text x="188.0" y="50.0" class="t">PCA 8개 주성분</text><path d="M244 46 L258 46" class="ar"/><path d="M251.0 50.5 L258 46 L251.0 41.5" class="ar"/><rect x="258" y="24" width="112" height="44" rx="4" class="b0"/><text x="314.0" y="50.0" class="t">K-means K=4</text><path d="M370 46 L384 46" class="ar"/><path d="M377.0 50.5 L384 46 L377.0 41.5" class="ar"/><rect x="384" y="24" width="112" height="44" rx="4" class="b0"/><text x="440.0" y="50.0" class="t">군집 배정</text><path d="M496 46 L510 46" class="ar"/><path d="M503.0 50.5 L510 46 L503.0 41.5" class="ar"/><rect x="510" y="24" width="112" height="44" rx="4" class="b0"/><text x="566.0" y="50.0" class="t">실루엣 분석</text><text x="320" y="98" class="s">Python Script 컴포넌트로 PCA와 실루엣을 계산하고 그래프를 이미지로 저장</text></svg>
+  <figcaption>PCA에서 실루엣까지</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>실습</th><th>데이터</th><th>핵심</th></tr>
+  <tr><td>펭귄(3.03)</td><td>Palmer Penguins</td><td>K-means, MinMax 정규화, 추론 파이프라인</td></tr>
+  <tr><td>붓꽃(3.11)</td><td>Iris</td><td>군집과 분류를 한 파이프라인에서 비교</td></tr>
+  <tr><td>프로야구(2.03)</td><td>2000년부터 2014년까지 타자 기록</td><td>PCA, K-means, 실루엣</td></tr>
+</table></div>
+<h3 id="s7-4"><span class="n">7.4.</span>군집을 더 보기: 차원 축소, DBSCAN, 엘보<a class="edit" href="#s7-4">[편집]</a></h3>
+<p>특성이 많아질수록 데이터 사이의 거리가 고르게 멀어져 거리로 묶는 군집이 잘 안 되는데, 이것을 차원의 저주라고 한다. 프로야구 실습에서 OPS, ISO 같은 세이버메트릭스 지표 여덟 개를 PCA로 줄인 까닭이다. 세이버메트릭스는 타율, 타점 같은 전통 기록 대신 출루율과 장타율의 합(OPS)처럼 통계적으로 타자의 기여를 재는 지표들이다.</p><div class="tbl"><table class="wiki">
+  <tr><th>PCA 단계</th><th>하는 일</th></tr>
+  <tr><td>1</td><td>각 특성을 표준화한다</td></tr>
+  <tr><td>2</td><td>특성 사이의 공분산 행렬을 구한다</td></tr>
+  <tr><td>3</td><td>공분산 행렬의 고유벡터와 고윳값을 구한다</td></tr>
+  <tr><td>4</td><td>고윳값이 큰 순서로 고유벡터(주성분)를 정렬해 몇 개를 고른다</td></tr>
+  <tr><td>5</td><td>원래 데이터를 고른 주성분 축으로 옮긴다(투영)</td></tr>
+</table></div><p>K-means 말고도 군집 방법이 있다. DBSCAN은 반경 ε 안에 점이 최소 개수 이상 모이면 밀집 지역으로 보고 이어 붙여 군집을 만든다. 군집 수를 미리 정하지 않고 둥글지 않은 모양도 찾으며 어느 군집에도 속하지 않는 점은 잡음으로 남긴다. 계층적 군집은 가까운 것끼리 차례로 합쳐 나무 모양(덴드로그램)을 만들고 원하는 높이에서 잘라 군집을 정한다.</p><figure class="wfig dgfig">
+  <svg viewBox="0 0 640 185" class="dg" role="img" aria-label="군집 수 K를 늘리면 군집 안 거리 제곱합 SSE가 줄다가 꺾이는 지점, 엘보를 적당한 K로 고르는 그래프"><path d="M60 140 L600 140" class="ar"/><path d="M60 140 L60 15" class="ar"/><path d="M90 25 L170 85 L250 112 L330 120 L410 125 L490 128 L570 130" class="ar"/><circle cx="250" cy="112" r="6" class="b0"/><text x="262" y="132" class="s l">엘보: 여기서 꺾인다</text><text x="330" y="176" class="s">군집 수 K</text><text x="40" y="80" class="s">SSE</text><text x="90" y="154" class="s">1</text><text x="170" y="154" class="s">2</text><text x="250" y="154" class="s">3</text><text x="330" y="154" class="s">4</text><text x="410" y="154" class="s">5</text><text x="490" y="154" class="s">6</text><text x="570" y="154" class="s">7</text></svg>
+  <figcaption>엘보 방법으로 K 고르기</figcaption>
+</figure><ul><li>K-means는 처음 중심을 어디에 두느냐에 따라 결과가 달라지고 국소 최적에 빠질 수 있다. K-means++는 처음 중심들을 서로 멀리 두어 이 문제를 줄인다</li><li>K를 늘리면 군집 안 거리 제곱합(SSE)은 계속 줄어든다. 줄어드는 폭이 갑자기 작아지는 지점(엘보)을 적당한 K로 본다</li><li>실루엣 계수(7.3절)는 군집 안 거리와 가장 가까운 다른 군집까지의 거리를 함께 보는 지표라 엘보와 함께 본다</li><li>프로야구 실습에서는 2000~2013년 기록으로 군집을 학습하고 2014년 기록을 Assign Data to Clusters로 배정해 비교했다</li></ul>
+<h2 id="s8"><span class="n">8.</span>추론 파이프라인과 배포<a class="edit" href="#s8">[편집]</a></h2>
+<div class="key"><b>핵심</b>학습 파이프라인을 추론 파이프라인으로 바꾸면 입력과 출력이 웹 서비스가 되고, 배포하면 엔드포인트로 호출한다</div>
+<h3 id="s8-1"><span class="n">8.1.</span>추론 파이프라인 만들기<a class="edit" href="#s8-1">[편집]</a></h3>
+<p>펭귄 군집 모델로 추가 실습을 했다. 학습 파이프라인이 완료된 잡 화면에서 Create inference pipeline을 눌러 Real-time inference pipeline을 고르면, 추론에 필요한 컴포넌트가 자동으로 더해지고 빠진다. 학습에만 쓰던 Split Data와 학습 컴포넌트는 빠지고 저장된 변환과 모델이 들어온다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 186" class="dg" role="img" aria-label="학습 파이프라인의 정리, 정규화, 학습이 추론 파이프라인에서 Web Service Input, Apply Transformation, Assign Data to Clusters, Web Service Output으로 바뀌는 대응"><text x="10" y="16" class="h l">학습 파이프라인</text><rect x="10" y="26" width="108" height="34" rx="4" class="b2"/><text x="64.0" y="47.0" class="t">데이터</text><path d="M118 43 L134 43" class="ar"/><path d="M127.0 47.5 L134 43 L127.0 38.5" class="ar"/><rect x="134" y="26" width="108" height="34" rx="4" class="b2"/><text x="188.0" y="47.0" class="t">정리, 변환</text><path d="M242 43 L258 43" class="ar"/><path d="M251.0 47.5 L258 43 L251.0 38.5" class="ar"/><rect x="258" y="26" width="108" height="34" rx="4" class="b2"/><text x="312.0" y="47.0" class="t">정규화</text><path d="M366 43 L382 43" class="ar"/><path d="M375.0 47.5 L382 43 L375.0 38.5" class="ar"/><rect x="382" y="26" width="108" height="34" rx="4" class="b2"/><text x="436.0" y="47.0" class="t">Train</text><path d="M490 43 L506 43" class="ar"/><path d="M499.0 47.5 L506 43 L499.0 38.5" class="ar"/><rect x="506" y="26" width="108" height="34" rx="4" class="b2"/><text x="560.0" y="47.0" class="t">Evaluate</text><text x="10" y="94" class="h l">추론 파이프라인</text><rect x="10" y="104" width="138" height="44" rx="4" class="b0"/><text x="79.0" y="122.5" class="t">Web Service</text><text x="79.0" y="137.5" class="s">Input</text><path d="M148 126 L166 126" class="ar"/><path d="M159.0 130.5 L166 126 L159.0 121.5" class="ar"/><rect x="166" y="104" width="138" height="44" rx="4" class="b0"/><text x="235.0" y="122.5" class="t">Apply</text><text x="235.0" y="137.5" class="s">Transformation</text><path d="M304 126 L322 126" class="ar"/><path d="M315.0 130.5 L322 126 L315.0 121.5" class="ar"/><rect x="322" y="104" width="138" height="44" rx="4" class="b0"/><text x="391.0" y="122.5" class="t">Assign Data</text><text x="391.0" y="137.5" class="s">to Clusters</text><path d="M460 126 L478 126" class="ar"/><path d="M471.0 130.5 L478 126 L471.0 121.5" class="ar"/><rect x="478" y="104" width="138" height="44" rx="4" class="b0"/><text x="547.0" y="122.5" class="t">Web Service</text><text x="547.0" y="137.5" class="s">Output</text><text x="320" y="172" class="s">저장된 정규화 변환과 훈련된 모델을 가져와 같은 방식으로 새 데이터를 처리한다</text></svg>
+  <figcaption>학습과 추론 파이프라인</figcaption>
+</figure>
+<ul><li>Web Service Input을 Apply Transformation에 연결해 외부에서 들어온 데이터가 같은 정규화를 거치게 한다.</li><li>테스트로는 Enter Data Manually를 붙여 CSV 형식으로 열 이름 7개와 데이터 행을 직접 넣는다. 열 이름과 순서는 학습 때와 같아야 한다.</li><li>새 파이프라인으로 Job을 제출하고 실행 중인 컴퓨트를 고른 뒤, Assign Data to Clusters에서 Preview data로 결과를 본다.</li></ul>
+<h3 id="s8-2"><span class="n">8.2.</span>배포와 엔드포인트<a class="edit" href="#s8-2">[편집]</a></h3>
+<p>배포(Deploy)는 개발 환경에서 만든 것을 사용 환경으로 옮기는 과정이다. 디자이너에서는 상단 Deploy를 눌러 엔드포인트 이름과 컴퓨트 유형을 정한다. 컴퓨트 유형은 Azure Container Instance였고 배포에는 시간이 오래 걸린다. 엔드포인트는 배포된 서비스를 호출하는 통신 채널의 한쪽 끝이다. 인증, 접근 권한, 부하 분산 같은 관리를 여기에서 한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 116" class="dg" role="img" aria-label="클라이언트가 엔드포인트로 요청을 보내면 엔드포인트가 인증과 부하 분산을 거쳐 배포된 모델에 전달하고 응답을 돌려주는 흐름"><rect x="10" y="30" width="110" height="44" rx="4" class="b1"/><text x="65.0" y="48.5" class="t">클라이언트</text><text x="65.0" y="63.5" class="s">C# 앱</text><path d="M120 52 L190 52" class="ar"/><path d="M183.0 56.5 L190 52 L183.0 47.5" class="ar"/><text x="155" y="44" class="s">요청</text><rect x="190" y="20" width="130" height="64" rx="4" class="b0"/><text x="255.0" y="41.0" class="t">엔드포인트</text><text x="255.0" y="56.0" class="s">인증, 접근 권한</text><text x="255.0" y="71.0" class="s">부하 분산</text><path d="M320 52 L390 52" class="ar"/><path d="M383.0 56.5 L390 52 L383.0 47.5" class="ar"/><rect x="390" y="20" width="130" height="64" rx="4" class="b0"/><text x="455.0" y="48.5" class="t">배포된 모델</text><text x="455.0" y="63.5" class="s">추론 파이프라인</text><path d="M390 70 L320 70" class="ar2"/><path d="M327.0 65.5 L320 70 L327.0 74.5" class="ar2"/><text x="355" y="100" class="s">응답</text><rect x="540" y="30" width="90" height="44" rx="4" class="b2"/><text x="585.0" y="48.5" class="t">컴퓨트</text><text x="585.0" y="63.5" class="s">ACI 등</text><path d="M520 52 L540 52" class="ar2"/><path d="M533.0 56.5 L540 52 L533.0 47.5" class="ar2"/></svg>
+  <figcaption>엔드포인트로 호출하는 흐름</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>관리형 온라인 엔드포인트(v2)</th><th>Container Instances 또는 AKS(v1)</th></tr>
+  <tr><td>네트워크 격리</td><td>들어오고 나가는 트래픽을 쉽게 제어</td><td>가상 네트워크 미지원 또는 복잡한 수동 구성</td></tr>
+  <tr><td>확장</td><td>탄력적 자동 확장</td><td>ACI는 확장이 안 되고 AKS v1은 클러스터 안에서만</td></tr>
+  <tr><td>엔드포인트와 배포</td><td>둘을 구분해 안전한 롤아웃 가능</td><td>엔드포인트 개념이 없다</td></tr>
+  <tr><td>엔터프라이즈</td><td>프라이빗 링크, 고객 관리형 키, Microsoft Entra ID</td><td>지원하지 않는다</td></tr>
+</table></div>
+<p>수업에서 쓴 클래식 컴포넌트(v1)로 만든 파이프라인은 관리형 온라인 엔드포인트로 배포하는 것을 지원하지 않는다고 공식 문서가 설명한다. 새로 만든다면 사용자 지정 컴포넌트와 관리형 엔드포인트를 쓰는 쪽이 맞다(10장).</p>
+<p>C# 클라이언트는 HttpClient로 엔드포인트의 주소에 키를 Bearer 토큰으로 담아 POST한다. 요청 본문의 JSON 모양은 엔드포인트가 제공하는 스키마를 따라야 한다.</p>
+<pre><code>using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+
+var http = new HttpClient();
+http.DefaultRequestHeaders.Authorization =
+    new AuthenticationHeaderValue("Bearer", key);
+
+// body는 엔드포인트가 정한 입력 스키마에 맞춘 JSON
+var res = await http.PostAsync(scoringUri,
+    new StringContent(body, Encoding.UTF8, "application/json"));
+Console.WriteLine(await res.Content.ReadAsStringAsync());</code></pre>
+<h3 id="s8-3"><span class="n">8.3.</span>비용과 정리<a class="edit" href="#s8-3">[편집]</a></h3>
+<ul><li>컴퓨트 인스턴스는 실행 중에 계속 과금되므로 모델 학습이 끝나면 중지한다. 중지해도 디스크와 공용 IP 요금은 남는다.</li><li>실습이 끝나 더 쓰지 않으면 컴퓨트를 삭제하고, 리소스 그룹째 지우면 작업 영역과 연결 리소스가 함께 지워진다.</li><li>작업 영역을 만들면 컨테이너 레지스트리, Blob 스토리지, 키 자격 증명 모음, 모니터 같은 연결 리소스도 요금이 생길 수 있다.</li><li>대용량 데이터의 프로파일 생성과 배포는 시간이 오래 걸리므로 필요한 것만 한다.</li></ul>
+<h2 id="s9"><span class="n">9.</span>C#으로 옮겨 보기<a class="edit" href="#s9">[편집]</a></h2>
+<div class="key"><b>핵심</b>디자이너의 컴포넌트는 ML.NET의 메서드와 거의 일대일로 대응해서, 같은 흐름을 코드로 쓸 수 있다</div>
+<p>디자이너로 개념을 익히고 나면 같은 파이프라인을 ML.NET으로 쓸 수 있다. 대응은 다음과 같고, 메서드 이름과 기본값은 공식 문서의 API 설명을 따랐다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>디자이너 컴포넌트</th><th>ML.NET</th><th>차이</th></tr>
+  <tr><td>Split Data(70 / 30)</td><td>mlContext.Data.TrainTestSplit(data, testFraction: 0.3)</td><td>비율은 학습이 아니라 테스트 분량을 준다. seed와 sampling key 열을 받는다</td></tr>
+  <tr><td>Normalize Data(MinMax)</td><td>mlContext.Transforms.NormalizeMinMax(column, fixZero: false)</td><td>fixZero가 기본 true면 -1에서 1이라 0에서 1로 하려면 false</td></tr>
+  <tr><td>K-Means Clustering</td><td>mlContext.Clustering.Trainers.KMeans(numberOfClusters: 3)</td><td>평가는 NMI, 평균 거리, Davies-Bouldin 지수</td></tr>
+  <tr><td>Cross Validate Model</td><td>mlContext.Regression.CrossValidate(data, estimator, numberOfFolds: 5)</td><td>디자이너 기본은 10 폴드, ML.NET 예시는 5</td></tr>
+  <tr><td>Train, Score, Evaluate</td><td>estimator.Fit, model.Transform, mlContext.Regression.Evaluate</td><td>단계가 메서드 세 개</td></tr>
+  <tr><td>Apply Transformation</td><td>학습한 transformer를 새 데이터에 Transform</td><td>정규화 값을 훈련 데이터에서 가져온다</td></tr>
+</table></div>
+<pre><code>var mlContext = new MLContext(seed: 0);
+IDataView data = mlContext.Data.LoadFromEnumerable(rows);
+
+var split = mlContext.Data.TrainTestSplit(data, testFraction: 0.3);
+
+var pipeline = mlContext.Transforms
+    .NormalizeMinMax("Features", fixZero: false)
+    .Append(mlContext.Clustering.Trainers.KMeans(numberOfClusters: 3));
+
+var model = pipeline.Fit(split.TrainSet);
+var scored = model.Transform(split.TestSet);</code></pre>
+<p>Features 열은 Single 벡터여야 하고, 범주형 열은 원-핫 인코딩으로 먼저 바꿔야 한다. 디자이너의 Convert to Indicator Values가 하는 일과 같다. 이 코드는 공식 문서의 예시 구성을 따른 것으로 이 환경에서는 컴파일하지 않았다.</p>
+<h2 id="s10"><span class="n">10.</span>공식 문서로 다시 확인한 것<a class="edit" href="#s10">[편집]</a></h2>
+<p>공부하다 설명이 서로 달랐거나 바뀔 수 있는 곳이다. 기준은 Microsoft Learn(2026-11-05 기준)이고, 수치와 파이썬 동작은 직접 계산하고 실행한 결과다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>항목</th><th>확인한 내용</th><th>메모</th></tr>
+  <tr><td>디자이너의 두 가지 컴포넌트</td><td>클래식 미리 만들어진 컴포넌트(v1)와 사용자 지정 컴포넌트(v2)는 파이프라인 안에서 호환되지 않는다. 클래식은 계속 지원하지만 새 컴포넌트는 더해지지 않고, 새 프로젝트에는 사용자 지정 컴포넌트를 권한다</td><td>수업에서 쓴 것은 클래식</td></tr>
+  <tr><td>클래식 배포</td><td>클래식 컴포넌트로 만든 파이프라인은 관리형 온라인 엔드포인트(v2) 배포를 지원하지 않는다. Container Instances와 AKS(v1)는 엔드포인트 개념이 없고 확장과 네트워크 보안이 제한된다</td><td>새로 만들면 관리형 엔드포인트</td></tr>
+  <tr><td>회귀 컴포넌트 목록</td><td>클래식 회귀 컴포넌트는 Boosted Decision Tree, Decision Forest, Fast Forest Quantile, Linear, Neural Network, Poisson의 여섯 가지다. 베이지안 선형 회귀는 현재 목록에 없다</td><td>6.4절 표에는 목록에 있는 것만 적었다</td></tr>
+  <tr><td>정규화 방법</td><td>디자이너의 Normalize Data는 Zscore, MinMax, Logistic, LogNormal, TanH 다섯 가지이고 한 번에 한 방법을 선택한 모든 열에 적용한다. Max Abs 방법은 목록에 없다</td><td>Z 점수는 모표준편차를 쓴다</td></tr>
+  <tr><td>Decision Forest</td><td>Two-Class Decision Forest는 데이터 전체를 쓰고 무작위 시작점이 다른 트리를 만든 뒤 투표한다. 일부 데이터와 특성만 쓰는 랜덤 포레스트와는 다르다고 설명한다. 리샘플링은 Bagging과 Replicate</td><td>수업은 이 컴포넌트로 랜덤 포레스트 실습</td></tr>
+  <tr><td>Boosted Decision Tree</td><td>부스팅 회귀 컴포넌트는 LightGBM 알고리즘을 기반으로 하고 앞 트리의 잔차를 학습한다. 숫자형 변수 데이터에만 쓴다</td><td>GBM의 잔차 개념과 맞다</td></tr>
+  <tr><td>하이퍼파라미터 튜닝</td><td>Tune Model Hyperparameters는 Entire grid와 Random sweep 두 모드이고 순위 지표 하나를 정한다. 내장 알고리즘에만 연결되고 순위 1위 모델만 출력된다</td><td>알고리즘의 Create trainer mode는 Parameter Range</td></tr>
+  <tr><td>분리와 층화</td><td>Split Data의 Split Rows는 첫 출력으로 가는 비율을 0과 1 사이로 입력한다. Stratified split을 True로 하면 층 열의 값이 두 출력에 비슷한 비율로 담긴다</td><td>무작위 분할의 Random seed로 재현</td></tr>
+  <tr><td>교차 검증</td><td>폴드를 나누지 않았으면 기본 10개다. 폴드 번호는 0부터 시작하고, 분류는 정밀도, 재현율, F 점수, AUC, 정확도를, 회귀는 MAE, RMSE, RAE, RSE, 결정계수를 폴드마다 낸다. 교차 검증에는 학습과 테스트 분할이 필요 없다</td><td>폴드 수는 Partition and Sample로 바꾼다</td></tr>
+  <tr><td>SMOTE</td><td>이진 레이블만 받고 SMOTE percentage는 100의 배수다. 다수 클래스 수는 늘리지 않는다. 웹 서비스로 게시하는 예측 파이프라인에서는 SMOTE를 빼야 한다</td><td>학습 데이터에만 적용</td></tr>
+  <tr><td>K-means</td><td>Number of centroids는 시작 수이고 정확히 그 수의 군집을 보장하지 않는다. 초기화는 First N, Random, K-means++(기본)이다. 중심이 안정되거나 지정한 반복 수에 이르면 멈춘다</td><td>시드를 바꿔 여러 번 시험</td></tr>
+  <tr><td>변환 저장</td><td>정규화 같은 변환은 데이터셋으로 등록해 두었다가 Apply Transformation으로 추론 파이프라인에 적용한다</td><td>훈련과 같은 값을 쓰는 것이 핵심</td></tr>
+  <tr><td>컴퓨트 인스턴스</td><td>중지하면 컴퓨트 시간 요금은 멈추지만 디스크, 공용 IP, 표준 부하 분산 장치는 요금이 남는다. 유휴 종료는 최소 15분에서 최대 3일</td><td>자동 종료를 켠다</td></tr>
+  <tr><td>통계와 평가 수치</td><td>가중평균 5800, 조화평균 1.636, 분산 2.0과 2.5, MAE 48.8, MSE 4037.2, RMSE 63.54, RAE 0.14614, RSE 0.02777, 정확도 0.989, 정밀도 0.985를 직접 계산해 맞았다</td><td>분산은 N과 N-1에 따라 다르다</td></tr>
+  <tr><td>pandas 버전</td><td>DataFrame.append는 pandas 2.0에서 제거되어 3.0.5에서는 속성이 없다. 행을 붙일 때는 pd.concat을 쓴다. 5번 복제한 예제 데이터에서 레이블 2의 행이 5배가 되었다</td><td>예전 Execute Python Script 코드에 흔하다</td></tr>
+  <tr><td>Filter Based Feature Selection</td><td>점수 방식은 피어슨 상관과 카이제곱 두 가지다. 카이제곱은 레이블과 특성이 텍스트든 숫자든 되고, 피어슨은 특성이 숫자여야 한다. 추론에 쓰려면 Select Columns Transform으로 결과를 저장하고 Apply Transformation으로 적용한다</td><td>4.8절</td></tr>
+  <tr><td>Linear Regression의 규제</td><td>최소제곱법과 경사하강법 두 풀이 모두 L2 regularization weight를 받고 0이 아닌 값을 권장한다. 경사하강법은 기본으로 숫자 입력을 0에서 1로 정규화한다</td><td>6.5절</td></tr>
+  <tr><td>원하는 특성 수</td><td>데이터의 열보다 크게 정하면 점수가 0인 특성까지 모두 돌려주고, 작게 정하면 점수가 높은 순으로 그 수만큼 돌려준다. 결측은 점수 계산에서 무시한다</td><td></td></tr>
+</table></div>
+<div class="note">디자이너의 메뉴와 컴포넌트 이름은 자주 바뀐다. 이 문서의 화면 설명은 수업 때의 스튜디오 기준이고, 개념과 파이프라인 구성은 바뀌지 않는다. 수치 결과나 비용 값은 적지 않았다.</div>
+<h2 id="s11"><span class="n">11.</span>복습<a class="edit" href="#s11">[편집]</a></h2>
+<h3 id="s11-1"><span class="n">11.1.</span>기억할 것<a class="edit" href="#s11-1">[편집]</a></h3>
+<ul><li><b>머신러닝은 데이터에서 규칙을 찾는다.</b> 지도학습은 회귀와 분류, 비지도학습은 군집과 연관이고 절차는 문제 정의, 수집과 이해, 준비, 모델링, 평가다.</li><li><b>작업 영역은 리소스 그룹 안에 만들고, 데이터를 등록하고, 컴퓨트를 켠 뒤 디자이너에서 파이프라인을 만든다.</b> 컴퓨트는 쓰지 않을 때 중지한다.</li><li><b>데이터 준비의 순서는 이해, 열 선택, 누락값, 범주형 변환, 정규화, 분리다.</b> 문자열은 Categorical을 거쳐 지시자 열로 바꾼다.</li><li><b>모델 구성은 알고리즘, Train Model, Score Model, Evaluate Model이다.</b> 훈련은 학습 데이터, 점수 매기기는 테스트 데이터를 쓴다.</li><li><b>분류는 오차 행렬로 평가한다.</b> 정밀도는 가짜 양성을, 재현율은 놓친 양성을 줄일 때 중요하고 불균형 데이터는 SMOTE나 비용 민감 학습으로 다룬다.</li><li><b>회귀는 오차를 어떻게 재느냐가 지표를 정한다.</b> MAE는 이상치에 덜, MSE와 RMSE는 더 민감하고 R²는 설명력이다.</li><li><b>군집은 정규화가 중요하다.</b> K-means는 K를 정하고 중심을 갱신하며, 분리도와 응집도, 실루엣으로 평가한다.</li><li><b>추론 파이프라인은 저장된 변환과 모델로 웹 서비스를 만든다.</b> 수업의 클래식 컴포넌트는 관리형 온라인 엔드포인트로 배포하지 못한다.</li></ul>
+<h3 id="s11-2"><span class="n">11.2.</span>복습 문제<a class="edit" href="#s11-2">[편집]</a></h3>
+<p>질문을 누르면 답이 펼쳐진다.</p>
+<details class="fold qa"><summary>Q1. 프로그램 기반과 데이터 기반은 어떻게 다를까?</summary><div>프로그램 기반은 사람이 규칙을 코드로 쓰고 데이터를 넣어 결과를 얻는다. 데이터 기반은 데이터와 정답을 넣어 규칙, 곧 모델을 얻는다.</div></details>
+<details class="fold qa"><summary>Q2. 회귀, 분류, 군집은 각각 무엇을 예측하고 지도학습일까?</summary><div>회귀는 수치를, 분류는 범주를 예측하며 둘 다 정답이 있는 지도학습이다. 군집은 정답 없이 유사한 항목을 묶는 비지도학습이다.</div></details>
+<details class="fold qa"><summary>Q3. Azure Machine Learning 작업 영역에서 파이프라인을 실행하기까지의 준비 순서는?</summary><div>리소스 그룹에 작업 영역을 만들고, 스튜디오에서 데이터를 등록하고, 컴퓨트 인스턴스를 만들어 Running으로 만든 뒤, 디자이너에서 파이프라인을 만들어 제출한다.</div></details>
+<details class="fold qa"><summary>Q4. 컴퓨트 인스턴스를 중지하면 요금이 모두 멈출까?</summary><div>컴퓨트 시간 요금은 멈추지만 디스크, 공용 IP, 표준 부하 분산 장치 요금은 남는다. 자동 종료를 켜 두면 유휴 시간 뒤에 꺼진다.</div></details>
+<details class="fold qa"><summary>Q5. 문자열 열을 모델에 넣으려면 어떤 컴포넌트를 거칠까?</summary><div>Edit Metadata로 Categorical로 바꾸고 Convert to Indicator Values로 값마다 0과 1의 열을 만든다. 순서가 없는 범주형에 쓰고 레이블 열은 제외한다.</div></details>
+<details class="fold qa"><summary>Q6. Split Data의 두 출력은 어디로 연결할까?</summary><div>왼쪽 출력(학습 데이터)은 Train Model에, 오른쪽 출력(테스트 데이터)은 Score Model에 연결한다. 무작위로 나누고 seed를 주면 재현할 수 있다.</div></details>
+<details class="fold qa"><summary>Q7. 정밀도와 재현율은 언제 어느 쪽을 중시할까?</summary><div>가짜 양성이 문제인 스팸 분류 같은 경우는 정밀도를, 진짜 양성을 놓치면 안 되는 질병 진단 같은 경우는 재현율을 중시한다. 임곗값을 올리면 정밀도는 오르고 재현율은 내려간다.</div></details>
+<details class="fold qa"><summary>Q8. 랜덤 포레스트와 부스팅의 차이는?</summary><div>랜덤 포레스트는 결정 트리를 병렬로 여럿 만들어 투표하고, 부스팅은 순차로 만들면서 앞 단계가 틀린 부분이나 잔차를 보완한다. AdaBoost는 가중치를, GBM은 잔차를 쓴다.</div></details>
+<details class="fold qa"><summary>Q9. 불균형 데이터에서 SMOTE는 어떻게 동작하고 주의할 점은?</summary><div>소수 클래스 샘플과 가까운 이웃 사이의 선분에서 새 샘플을 합성한다. 학습 데이터에만 적용하고, 이진 레이블에 100의 배수 퍼센트를 쓰며, 웹 서비스로 게시할 때는 파이프라인에서 뺀다.</div></details>
+<details class="fold qa"><summary>Q10. K-Fold 교차 검증은 단순 분할보다 무엇이 낫고 무엇이 불리할까?</summary><div>모든 데이터가 학습과 검증에 쓰여 표본 편향이 줄고 데이터가 적을 때 유용하다. K번 학습하므로 시간이 오래 걸린다. 디자이너는 기본 10 폴드다.</div></details>
+<details class="fold qa"><summary>Q11. MAE와 RMSE의 차이는?</summary><div>MAE는 오차 절댓값의 평균이고 이상치에 덜 민감하다. RMSE는 오차를 제곱해 평균한 뒤 제곱근을 취하므로 큰 오차를 더 크게 반영한다. 둘 다 단위가 레이블과 같거나 비슷하다.</div></details>
+<details class="fold qa"><summary>Q12. K-means 군집화에서 정규화를 하는 이유는?</summary><div>거리로 군집을 만들기 때문에 단위가 큰 열이 결과를 좌우한다. MinMax로 0에서 1로 맞추면 열마다 비슷한 비중으로 반영된다.</div></details>
+<details class="fold qa"><summary>Q13. 추론 파이프라인을 만들 때 정규화 같은 변환은 어떻게 처리할까?</summary><div>학습 때 저장한 변환을 Apply Transformation으로 새 데이터에 적용한다. 새 데이터의 값으로 다시 계산하면 학습 때와 기준이 달라지기 때문이다.</div></details>
+<details class="fold qa"><summary>Q14. 특성 선택의 필터, 래퍼, 임베디드 방식은 어떻게 다를까?</summary><div>필터는 학습 전에 상관이나 카이제곱 같은 통계로 열을 고른다. 래퍼는 열 조합마다 학습하고 성능으로 고른다. 임베디드는 LASSO처럼 학습 안에서 영향이 작은 열의 가중치를 줄인다.</div></details>
+<details class="fold qa"><summary>Q15. Filter Based Feature Selection을 쓸 때 테스트 데이터에는 무엇을 해야 할까?</summary><div>학습 데이터에서 고른 열 목록을 Select Columns Transform으로 저장하고 Apply Transformation으로 테스트와 추론 데이터에 같은 열만 남긴다.</div></details>
+<details class="fold qa"><summary>Q16. 초록 6개, 빨강 4개인 노드의 지니 불순도는?</summary><div>1 - (0.6² + 0.4²) = 0.48이다. 한 범주만 있으면 0, 반반이면 0.5다.</div></details>
+<details class="fold qa"><summary>Q17. 규제의 λ를 크게 하면 어떻게 될까?</summary><div>계수에 주는 벌점이 커져 계수가 작아지고 모델이 단순해진다. 너무 크면 과소적합, 너무 작으면 일반 선형 회귀처럼 과대적합 쪽이 된다.</div></details>
+<details class="fold qa"><summary>Q18. 정수로 적힌 계절 코드를 그대로 학습에 쓰면 무엇이 문제일까?</summary><div>모델이 숫자 크기에 의미가 있다고 보고 가을(4)을 겨울(1)의 네 배처럼 다룬다. Categorical로 바꾼 뒤 지시자 열로 펼친다.</div></details>
+<h2 id="s12"><span class="n">12.</span>용어 정리<a class="edit" href="#s12">[편집]</a></h2>
+<div class="tbl"><table class="wiki">
+  <tr><th>용어</th><th>뜻</th></tr>
+  <tr><td>모집단, 표본</td><td>전체 대상 / 일부를 뽑은 집합</td></tr>
+  <tr><td>모수, 통계량</td><td>모집단의 값 / 표본의 값</td></tr>
+  <tr><td>귀무가설, 대립가설</td><td>효과가 없다는 가설 / 증명하려는 가설</td></tr>
+  <tr><td>1종 오류, 2종 오류</td><td>참인 귀무가설을 기각 / 틀린 귀무가설을 기각하지 못함</td></tr>
+  <tr><td>지도학습, 비지도학습</td><td>정답이 있는 학습 / 정답이 없는 학습</td></tr>
+  <tr><td>회귀, 분류, 군집</td><td>수치 예측 / 범주 예측 / 유사 항목 묶음</td></tr>
+  <tr><td>작업 영역</td><td>Azure Machine Learning의 최상위 리소스</td></tr>
+  <tr><td>데이터저장소</td><td>업로드한 파일을 두는 곳, 기본은 Blob Storage</td></tr>
+  <tr><td>컴퓨트 인스턴스</td><td>가상 머신처럼 쓰는 개발용 컴퓨트</td></tr>
+  <tr><td>컴포넌트, 파이프라인, 잡</td><td>캔버스의 작업 단위 / 연결한 작업 흐름 / 제출해 실행한 결과</td></tr>
+  <tr><td>레이블, 특성</td><td>맞혀야 할 정답 열 / 예측에 쓰는 입력 열</td></tr>
+  <tr><td>결측값</td><td>값이 비어 있는 데이터</td></tr>
+  <tr><td>지시자 값</td><td>범주마다 만든 0 또는 1 열(원-핫)</td></tr>
+  <tr><td>정규화</td><td>열의 크기를 비슷하게 맞추는 변환</td></tr>
+  <tr><td>과대적합, 과소적합</td><td>학습 데이터에만 맞음 / 패턴을 못 잡음</td></tr>
+  <tr><td>하이퍼파라미터</td><td>사람이 정하는 모델의 설정값</td></tr>
+  <tr><td>오차 행렬</td><td>TP, FP, FN, TN 네 칸의 표</td></tr>
+  <tr><td>정밀도, 재현율</td><td>예측 양성 중 맞은 비율 / 실제 양성 중 찾은 비율</td></tr>
+  <tr><td>임곗값</td><td>양성으로 볼 확률의 기준</td></tr>
+  <tr><td>ROC, PR 곡선</td><td>임곗값에 따른 TPR 대 FPR, 정밀도 대 재현율</td></tr>
+  <tr><td>앙상블, 배깅, 부스팅</td><td>여러 모델 결합 / 병렬 결합 / 순차 보완</td></tr>
+  <tr><td>SMOTE</td><td>이웃 사이에 소수 클래스를 합성하는 오버샘플링</td></tr>
+  <tr><td>교차 검증</td><td>폴드를 돌아가며 검증하고 평균하는 평가</td></tr>
+  <tr><td>MAE, MSE, RMSE, R²</td><td>평균 절대 오차 / 제곱 오차 / 제곱근 / 결정계수</td></tr>
+  <tr><td>PFI</td><td>값을 섞어 성능 하락으로 특성 중요도를 재는 방법</td></tr>
+  <tr><td>centroid</td><td>군집의 중심점</td></tr>
+  <tr><td>PCA</td><td>변수를 주성분으로 줄이는 차원 축소</td></tr>
+  <tr><td>실루엣 계수</td><td>군집 분리 품질, -1에서 1</td></tr>
+  <tr><td>추론 파이프라인</td><td>저장된 모델과 변환으로 새 데이터를 예측하는 파이프라인</td></tr>
+  <tr><td>엔드포인트</td><td>배포된 서비스를 호출하는 인터페이스</td></tr>
+  <tr><td>ML.NET</td><td>.NET용 머신러닝 라이브러리</td></tr>
+  <tr><td>딥러닝</td><td>여러 층의 인공 신경망으로 학습하는 머신러닝</td></tr>
+  <tr><td>명목형, 순서형</td><td>순서 없는 범주 / 순서 있는 범주</td></tr>
+  <tr><td>원핫 인코딩</td><td>범주 값마다 0과 1의 열을 만드는 변환</td></tr>
+  <tr><td>특성 선택</td><td>모델에 도움이 되는 열의 부분집합을 고르는 일</td></tr>
+  <tr><td>카이제곱 검정</td><td>관찰 빈도와 기대 빈도의 차이를 보는 범주형 검정</td></tr>
+  <tr><td>지니 불순도</td><td>1 - 범주 비율의 제곱합. 노드가 섞인 정도</td></tr>
+  <tr><td>과대적합, 과소적합</td><td>학습 데이터를 너무 외움 / 너무 단순함</td></tr>
+  <tr><td>L1, L2 규제</td><td>계수 절댓값 합 / 제곱 합에 벌점을 주는 방법</td></tr>
+  <tr><td>차원의 저주</td><td>특성이 많을수록 거리 기반 방법이 잘 안 되는 현상</td></tr>
+  <tr><td>DBSCAN</td><td>밀도로 군집을 찾고 잡음을 남기는 방법</td></tr>
+  <tr><td>엘보 방법</td><td>SSE가 꺾이는 지점으로 군집 수를 고르는 방법</td></tr>
+</table></div>
+
+<div class="navbox" id="nav">
+  <div class="t">Microsoft Data School 학습 기록 둘러보기</div>
+  <div class="r"><b>기초</b><div><a href="../cloud-basics/index.html">클라우드 기초</a> | <a href="../python-data-analysis/index.html">Python 데이터 분석</a> | <a href="../power-bi/index.html">Power BI</a> | <a href="../power-platform/index.html">Power Platform</a> | <a href="../sql-postgresql/index.html">SQL과 PostgreSQL</a> | <a href="../wordpress-stable-diffusion/index.html">WordPress와 Stable Diffusion</a></div></div>
+  <div class="r"><b>프로그래밍</b><div><a href="../csharp/index.html">C#</a></div></div>
+  <div class="r"><b>데이터베이스</b><div><a href="../azure-sql-database/index.html">Azure SQL Database</a> | <a href="../sql-server-vm/index.html">SQL Server on VM</a> | <a href="../json-graph-db/index.html">JSON과 그래프 DB</a></div></div>
+  <div class="r"><b>파이프라인과 ML</b><div><span class="cur">Azure ML 디자이너</span> | <a href="../realtime-pipeline/index.html">실시간 데이터 파이프라인</a> | <a href="../azure-data-factory/index.html">Azure Data Factory</a></div></div>
+  <div class="r"><b>AI</b><div><a href="../azure-openai-rag/index.html">Azure OpenAI와 RAG</a> | <a href="../azure-ai-services/index.html">Azure AI 서비스</a></div></div>
+  <div class="r"><b>레이크하우스</b><div><a href="../azure-databricks/index.html">Azure Databricks</a> | <a href="../microsoft-fabric/index.html">Microsoft Fabric</a></div></div>
+  <div class="r"><b>보안</b><div><a href="../cloud-security/index.html">클라우드 보안</a></div></div>
+</div>
+
+</div>
+</body>
+</html>

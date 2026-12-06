@@ -1,0 +1,740 @@
+{
+  "generatedFrom": "portfolio_website_data_prod",
+  "onlyPublic": false,
+  "records": [
+    {
+      "id": "azure-ai-services",
+      "title": "Azure AI 서비스",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-08-21 ~ 2026-08-31",
+      "category": "AI",
+      "tagline": "문서, 언어, 음성, 비전 서비스를 REST와 SDK로 부르고 YOLO와 Gradio까지 이어 본 기록",
+      "summary": "문서, 언어, 음성, 이미지를 분석하는 Azure의 사전 학습 AI 서비스",
+      "tech": [
+        "Azure AI Document Intelligence",
+        "Content Understanding",
+        "Azure AI Language",
+        "Azure AI Speech",
+        "Azure AI Vision",
+        "YOLO",
+        "OpenCV",
+        "Gradio",
+        "Python",
+        "C#"
+      ],
+      "projects": [
+        {
+          "title": "문서 분석 REST 호출"
+        },
+        {
+          "title": "Language와 Speech 기능 실습"
+        },
+        {
+          "title": "Vision 이미지 분석"
+        },
+        {
+          "title": "YOLO 객체 탐지"
+        },
+        {
+          "title": "Gradio 데모 앱"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-06",
+      "updated": "2026-11-06",
+      "figures": 45,
+      "kb": 173
+    },
+    {
+      "id": "azure-data-factory",
+      "title": "Azure Data Factory",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-08-18 ~ 2026-08-20",
+      "category": "파이프라인",
+      "tagline": "복사, 매개변수, 트리거, 통합 런타임, 제어 활동, 매핑 데이터 플로우로 데이터 통합 파이프라인을 만든 기록",
+      "summary": "데이터 이동과 변환을 화면에서 만드는 Azure의 데이터 통합 서비스",
+      "tech": [
+        "Azure Data Factory",
+        "Azure Blob Storage",
+        "Azure SQL Database",
+        "SQL Server",
+        "Logic Apps",
+        "C#"
+      ],
+      "projects": [
+        {
+          "title": "Blob CSV를 SQL로 복사"
+        },
+        {
+          "title": "매개변수화 파이프라인"
+        },
+        {
+          "title": "트리거와 소급 실행"
+        },
+        {
+          "title": "자체 호스팅 IR 연결"
+        },
+        {
+          "title": "데이터 플로우 변환"
+        },
+        {
+          "title": "증분 로드와 비식별화"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-10",
+      "updated": "2026-11-10",
+      "figures": 42,
+      "kb": 143
+    },
+    {
+      "id": "azure-databricks",
+      "title": "Azure Databricks",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-09-01 ~ 2026-09-09",
+      "category": "레이크하우스",
+      "tagline": "Spark, Delta Lake, MLflow, AutoML, Auto Loader, 선언형 파이프라인, LLM으로 데이터와 AI 작업을 이어 본 기록",
+      "summary": "Spark 기반으로 데이터 처리와 머신러닝을 한 곳에서 하는 분석 플랫폼",
+      "tech": [
+        "Azure Databricks",
+        "Apache Spark",
+        "Delta Lake",
+        "Unity Catalog",
+        "MLflow",
+        "AutoML",
+        "Auto Loader",
+        "Vector Search",
+        "C#"
+      ],
+      "projects": [
+        {
+          "title": "Delta Lake와 메달리온 택시 파이프라인"
+        },
+        {
+          "title": "AI/BI 대시보드"
+        },
+        {
+          "title": "와인 품질 분류와 MLflow"
+        },
+        {
+          "title": "AutoML 시계열 예측"
+        },
+        {
+          "title": "Auto Loader Producer와 Consumer"
+        },
+        {
+          "title": "선언형 파이프라인"
+        },
+        {
+          "title": "LLM과 RAG"
+        },
+        {
+          "title": "영화 추천"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-10",
+      "updated": "2026-11-10",
+      "figures": 33,
+      "kb": 137
+    },
+    {
+      "id": "azure-ml-designer",
+      "title": "Azure ML 디자이너",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-07-08 ~ 2026-07-13",
+      "category": "파이프라인과 ML",
+      "tagline": "통계 기초에서 분류, 회귀, 군집, 추론 파이프라인까지 코드 없이 만드는 머신러닝",
+      "summary": "코드 없이 끌어다 놓아 머신러닝 모델을 만드는 Azure Machine Learning 도구",
+      "tech": [
+        "Azure Machine Learning",
+        "디자이너",
+        "컴퓨트 인스턴스",
+        "ML.NET",
+        "scikit-learn",
+        "pandas"
+      ],
+      "projects": [
+        {
+          "title": "개인 수입 분류"
+        },
+        {
+          "title": "대출 자격과 신용 위험"
+        },
+        {
+          "title": "고객 이탈 SMOTE"
+        },
+        {
+          "title": "자동차 가격 회귀"
+        },
+        {
+          "title": "펭귄과 붓꽃 군집"
+        },
+        {
+          "title": "프로야구 PCA와 실루엣"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-05",
+      "updated": "2026-11-06",
+      "figures": 45,
+      "kb": 172
+    },
+    {
+      "id": "azure-openai-rag",
+      "title": "Azure OpenAI와 RAG",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-07-14 ~ 2026-08-31",
+      "category": "AI",
+      "tagline": "토큰과 프롬프트에서 AI Search, Cosmos DB 벡터 검색까지",
+      "summary": "Azure에서 GPT 모델을 호출하고 내 데이터를 검색해 답하게 하는 RAG 구성",
+      "tech": [
+        "Azure OpenAI",
+        "Microsoft Foundry",
+        "Azure AI Search",
+        "Azure Cosmos DB",
+        "Azure Functions",
+        "Azure Stream Analytics",
+        "Gradio",
+        "conda",
+        "C#"
+      ],
+      "projects": [
+        {
+          "title": "Azure OpenAI 모델 배포와 호출"
+        },
+        {
+          "title": "남해 관광지 CSV 인덱싱과 채팅"
+        },
+        {
+          "title": "태양광 발전량 RAG 챗봇"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-05",
+      "updated": "2026-11-06",
+      "figures": 49,
+      "kb": 176
+    },
+    {
+      "id": "azure-sql-database",
+      "title": "Azure SQL Database",
+      "kind": "study",
+      "activity": "act_03",
+      "period": "2026-10-08 ~ 2026-10-12",
+      "category": "데이터베이스",
+      "tagline": "SQL Server 엔진을 그대로 쓰는 완전 관리형 클라우드 DB",
+      "summary": "SQL Server 엔진을 그대로 쓰는 완전 관리형 클라우드 DB",
+      "tech": [
+        "Azure SQL Database",
+        "SQL Managed Instance",
+        "SQL Server on Azure VM",
+        "T-SQL",
+        "Private Link",
+        "Microsoft Entra ID"
+      ],
+      "projects": [
+        {
+          "slug": "r8-scenarios",
+          "title": "8R 마이그레이션 시나리오 실습",
+          "section": "8.4"
+        }
+      ],
+      "github": "",
+      "publicOk": true,
+      "added": "2026-10-29",
+      "updated": "2026-11-10",
+      "figures": 20,
+      "kb": 113
+    },
+    {
+      "id": "cloud-basics",
+      "title": "클라우드 기초",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-06-10 ~ 2026-06-11, 2026-10-08 ~ 2026-10-12",
+      "category": "기초",
+      "tagline": "가상화에서 Azure 인프라, 네트워크, 스토리지, 멀티 클라우드까지",
+      "summary": "서버, 네트워크, 저장소를 인터넷으로 빌려 쓰는 클라우드와 Azure 인프라의 기본",
+      "tech": [
+        "Azure",
+        "IaaS/PaaS/SaaS",
+        "Virtual Machines",
+        "Virtual Network",
+        "Azure Storage",
+        "Azure Monitor",
+        "Linux",
+        "멀티 클라우드"
+      ],
+      "projects": [],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-05",
+      "updated": "2026-11-05",
+      "figures": 26,
+      "kb": 142
+    },
+    {
+      "id": "cloud-security",
+      "title": "클라우드 보안",
+      "kind": "study",
+      "activity": "act_03",
+      "period": "2026-10-08 ~ 2026-10-12",
+      "category": "보안",
+      "tagline": "위협과 CIA, 제로 트러스트에서 클라우드 보안 문제 7가지와 Microsoft 보안 제품, C# 비밀 없는 연결까지 이어 본 기록",
+      "summary": "클라우드 환경의 위협을 막는 보안 원리와 Microsoft 보안 제품",
+      "tech": [
+        "Zero Trust",
+        "Microsoft Entra",
+        "Azure Firewall",
+        "NSG",
+        "Key Vault",
+        "Azure Policy",
+        "Microsoft Purview",
+        "Microsoft Defender",
+        "Microsoft Sentinel",
+        "Intune",
+        "Security Copilot",
+        "C#"
+      ],
+      "projects": [
+        {
+          "title": "제로 트러스트와 심층 방어 정리"
+        },
+        {
+          "title": "클라우드 보안 문제와 솔루션 분류 짝 맞추기"
+        },
+        {
+          "title": "Microsoft 보안 제품 지도"
+        },
+        {
+          "title": "관리 ID와 Key Vault와 Entra 인증 SQL 연결"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-10",
+      "updated": "2026-11-10",
+      "figures": 59,
+      "kb": 170
+    },
+    {
+      "id": "csharp",
+      "title": "C#",
+      "kind": "study",
+      "activity": "",
+      "period": "",
+      "category": "프로그래밍",
+      "tagline": "C# 14와 .NET 10 기준으로 문법 전체, 표준 라이브러리, Azure SDK 연동까지 코드를 컴파일해 가며 정리한 기록",
+      "summary": ".NET에서 쓰는 객체지향 프로그래밍 언어",
+      "tech": [
+        "C#",
+        ".NET 10",
+        "ASP.NET Core",
+        "EF Core",
+        "Azure.Identity",
+        "Azure Blob Storage",
+        "Azure Key Vault",
+        "Azure Service Bus",
+        "Azure Cosmos DB",
+        "Azure SQL Database",
+        "Azure OpenAI",
+        "Azure Functions"
+      ],
+      "projects": [
+        {
+          "title": "C# 문법 전체(타입, 패턴 매칭, 제네릭, LINQ, 비동기)"
+        },
+        {
+          "title": ".NET 라이브러리(DI, 구성, 로깅)"
+        },
+        {
+          "title": "최소 API와 EF Core"
+        },
+        {
+          "title": "Azure SDK 인증과 서비스별 예제"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-10",
+      "updated": "2026-11-10",
+      "figures": 43,
+      "kb": 203
+    },
+    {
+      "id": "json-graph-db",
+      "title": "JSON과 그래프 DB",
+      "kind": "study",
+      "activity": "act_03",
+      "period": "2026-10-27 ~ 2026-10-28",
+      "category": "데이터베이스",
+      "tagline": "SQL JSON 함수, SQL Graph, Neo4j 사기 탐지, Kafka와 Spark 메달리온 파이프라인, 데이터 아키텍처와 C# 연동을 이어 본 기록",
+      "summary": "JSON 데이터와 관계 중심의 그래프 데이터베이스",
+      "tech": [
+        "JSON",
+        "SQL Graph",
+        "Neo4j",
+        "Cypher",
+        "GDS",
+        "Kafka",
+        "Spark",
+        "PostgreSQL",
+        "Azure SQL Database",
+        "Well-Architected Framework",
+        "C#"
+      ],
+      "projects": [
+        {
+          "title": "JSON 함수와 인덱스"
+        },
+        {
+          "title": "SQL Graph 노드와 엣지 모델링"
+        },
+        {
+          "title": "SHORTEST_PATH 탐색"
+        },
+        {
+          "title": "Neo4j 사기 탐지 패턴"
+        },
+        {
+          "title": "메달리온 파이프라인"
+        },
+        {
+          "title": "아키텍처 설계 세미나"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-10",
+      "updated": "2026-11-10",
+      "figures": 65,
+      "kb": 178
+    },
+    {
+      "id": "microsoft-fabric",
+      "title": "Microsoft Fabric",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-09-30 ~ 2026-10-07",
+      "category": "레이크하우스",
+      "tagline": "OneLake 기반 Lakehouse, Warehouse, 데이터 과학, 실시간 분석, GraphQL, Git 연동과 배포를 이어 본 기록",
+      "summary": "데이터 통합부터 분석까지 한곳에서 하는 Microsoft의 SaaS 분석 플랫폼",
+      "tech": [
+        "Microsoft Fabric",
+        "OneLake",
+        "Lakehouse",
+        "Delta Lake",
+        "Data Warehouse",
+        "T-SQL",
+        "Data Factory",
+        "MLflow",
+        "Eventhouse",
+        "KQL",
+        "API for GraphQL",
+        "C#"
+      ],
+      "projects": [
+        {
+          "title": "Lakehouse와 Spark"
+        },
+        {
+          "title": "파이프라인과 Dataflow Gen2"
+        },
+        {
+          "title": "웨어하우스 스타 스키마"
+        },
+        {
+          "title": "Lakehouse에서 Warehouse 적재와 결과 검증"
+        },
+        {
+          "title": "MLflow와 배치 예측"
+        },
+        {
+          "title": "따릉이 실시간 분석"
+        },
+        {
+          "title": "배포 파이프라인"
+        },
+        {
+          "title": "대기질 종합 과제"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-10",
+      "updated": "2026-11-10",
+      "figures": 35,
+      "kb": 2261
+    },
+    {
+      "id": "power-bi",
+      "title": "Power BI",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-06-24 ~ 2026-06-25, 2026-07 (007, 008 두 회차)",
+      "category": "시각화",
+      "tagline": "데이터 연결과 파워 쿼리, 모델링, DAX에서 시각화 프로젝트와 게시까지",
+      "summary": "데이터를 연결해 보고서와 대시보드로 보여 주는 Microsoft의 BI 도구",
+      "tech": [
+        "Power BI Desktop",
+        "Power BI Service",
+        "Power Query",
+        "DAX",
+        "M",
+        "Excel",
+        "CSV"
+      ],
+      "projects": [
+        {
+          "title": "따릉이 이용 패턴"
+        },
+        {
+          "title": "태양광 발전량 대시보드"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-05",
+      "updated": "2026-11-06",
+      "figures": 27,
+      "kb": 125
+    },
+    {
+      "id": "power-platform",
+      "title": "Power Platform",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-06-26 ~ 2026-06-29",
+      "category": "기초",
+      "tagline": "로우코드 플랫폼에서 SharePoint, 클라우드 흐름, 데스크톱 흐름까지",
+      "summary": "코드를 거의 쓰지 않고 업무 앱과 자동화를 만드는 Microsoft의 로우코드 플랫폼",
+      "tech": [
+        "Power Platform",
+        "Power Automate",
+        "Power Automate for desktop",
+        "SharePoint",
+        "Microsoft Lists",
+        "Teams",
+        "Dataverse",
+        "Excel",
+        "RSS"
+      ],
+      "projects": [
+        {
+          "title": "비품 주문 흐름"
+        },
+        {
+          "title": "구글 뉴스 수집 흐름"
+        },
+        {
+          "title": "항공권 요금 수집 흐름"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-05",
+      "updated": "2026-11-06",
+      "figures": 37,
+      "kb": 141
+    },
+    {
+      "id": "python-data-analysis",
+      "title": "Python 데이터 분석",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-06-17 ~ 2026-06-23",
+      "category": "기초",
+      "tagline": "환경 설정에서 웹 수집, Pandas, 시각화, 시계열, 분석 프로젝트까지",
+      "summary": "Pandas로 데이터를 수집, 가공, 시각화하는 Python 분석 환경",
+      "tech": [
+        "Python",
+        "VS Code",
+        "Jupyter",
+        "NumPy",
+        "Pandas",
+        "Matplotlib",
+        "Seaborn",
+        "Folium",
+        "requests",
+        "BeautifulSoup",
+        "Selenium",
+        "Playwright"
+      ],
+      "projects": [],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-05",
+      "updated": "2026-11-06",
+      "figures": 28,
+      "kb": 154
+    },
+    {
+      "id": "realtime-pipeline",
+      "title": "실시간 데이터 파이프라인",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-07-14 ~ 2026-07-29",
+      "category": "파이프라인과 ML",
+      "tagline": "배치와 실시간의 차이에서 Functions, Event Hubs, Stream Analytics, IoT Hub까지",
+      "summary": "쏟아지는 데이터를 바로 받아 처리하는 Azure 스트리밍 서비스 모음",
+      "tech": [
+        "Azure Functions",
+        "Azure Event Hubs",
+        "Azure Stream Analytics",
+        "Azure IoT Hub",
+        "Power BI",
+        "Kafka",
+        "Flink",
+        "Elasticsearch",
+        "Docker Compose",
+        "C#"
+      ],
+      "projects": [
+        {
+          "title": "태양광 발전량 예측 API 수집"
+        },
+        {
+          "title": "Event Hubs에서 Power BI까지"
+        },
+        {
+          "title": "IoT Hub 가상 디바이스와 스마트폰"
+        },
+        {
+          "title": "오픈소스 RAG 챗봇"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-05",
+      "updated": "2026-11-06",
+      "figures": 32,
+      "kb": 138
+    },
+    {
+      "id": "sql-postgresql",
+      "title": "SQL과 PostgreSQL",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-06-30 ~ 2026-07-07",
+      "category": "데이터베이스",
+      "tagline": "데이터 개념에서 SQL, PL/pgSQL, Azure Database for PostgreSQL까지",
+      "summary": "관계형 데이터를 다루는 SQL 언어와 오픈소스 DB PostgreSQL",
+      "tech": [
+        "SQL",
+        "PostgreSQL",
+        "PL/pgSQL",
+        "DBeaver",
+        "pgAdmin",
+        "Azure Database for PostgreSQL",
+        "Npgsql"
+      ],
+      "projects": [
+        {
+          "title": "농장관리시스템 fms 조회와 가공"
+        },
+        {
+          "title": "함수와 트리거"
+        },
+        {
+          "title": "Azure로 이전"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-05",
+      "updated": "2026-11-06",
+      "figures": 39,
+      "kb": 165
+    },
+    {
+      "id": "sql-server-vm",
+      "title": "SQL Server on VM",
+      "kind": "study",
+      "activity": "act_03",
+      "period": "2026-10-13 ~ 2026-10-14",
+      "category": "데이터베이스",
+      "tagline": "Windows, Linux, 컨테이너에서 SQL Server를 직접 설치하고 Always On으로 이중화",
+      "summary": "VM과 컨테이너에 SQL Server를 직접 설치하고 이중화로 구성하는 방식",
+      "tech": [
+        "SQL Server 2022",
+        "Always On 가용성 그룹",
+        "Windows Server 장애 조치 클러스터",
+        "SQL Server on Linux",
+        "Docker",
+        "Kubernetes",
+        "Microsoft.Data.SqlClient"
+      ],
+      "projects": [
+        {
+          "slug": "sql-server-vm",
+          "title": "SQL Server on VM 실습",
+          "section": "2"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-10",
+      "updated": "2026-11-10",
+      "figures": 47,
+      "kb": 136
+    },
+    {
+      "id": "wordpress-stable-diffusion",
+      "title": "WordPress와 Stable Diffusion",
+      "kind": "study",
+      "activity": "",
+      "period": "2026-06-12 ~ 2026-06-16",
+      "category": "클라우드 실습",
+      "tagline": "WordPress를 VM과 App Service에 올려 보고, GPU 컴퓨트 인스턴스에 Stable Diffusion Forge를 설치해 이미지를 Blob으로 자동 업로드한 기록",
+      "summary": "WordPress 웹사이트와 이미지 생성 AI(Stable Diffusion)를 Azure에 올려 보는 실습",
+      "tech": [
+        "WordPress",
+        "Apache",
+        "MariaDB",
+        "Certbot",
+        "Azure Virtual Machines",
+        "Azure App Service",
+        "Azure Machine Learning",
+        "Stable Diffusion WebUI Forge",
+        "azcopy",
+        "Azure Blob Storage",
+        "SSH",
+        "C#"
+      ],
+      "projects": [
+        {
+          "title": "WordPress IaaS 설치(VM, LAMP, DNS 이름, HTTPS)"
+        },
+        {
+          "title": "WordPress PaaS 설치(App Service)"
+        },
+        {
+          "title": "Forge 설치(ML 컴퓨트 인스턴스)"
+        },
+        {
+          "title": "생성 이미지 Blob 자동 업로드"
+        },
+        {
+          "title": "FileSystemWatcher와 BlobClient C# 예시"
+        }
+      ],
+      "github": "",
+      "publicOk": false,
+      "added": "2026-11-10",
+      "updated": "2026-11-10",
+      "figures": 49,
+      "kb": 145
+    }
+  ]
+}

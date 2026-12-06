@@ -1,0 +1,1998 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C#</title>
+<style>
+/* 나무위키 문서 레이아웃: 상단 틀 → 목차 + 우측 인포박스 → 번호 매긴 문단 → 둘러보기 틀 */
+:root{
+  --bg:#ffffff; --side:#f3f3f3; --fg:#212529; --muted:#6c757d; --line:#cccccc; --line-soft:#e5e5e5;
+  --link:#512bd4; --frame:#512bd4; --frame-fg:#ffffff; --frame-soft:#f1eefc;
+  --brick:#b5452e; --mortar:#e4dcd4; --quote-bar:#512bd4; --code-bg:#f5f5f5;
+  --todo-bg:#fff4c2; --danger:#b3261e; --todo-fg:#6b5300; --ok:#2e7d32;
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1f2023; --side:#17181a; --fg:#dddddd; --muted:#9aa0a6; --line:#44474c; --line-soft:#35373b;
+  --link:#8e75e3; --frame:#4122aa; --frame-fg:#ffffff; --frame-soft:#27223f;
+  --brick:#c25a42; --mortar:#3a3532; --quote-bar:#8e75e3; --code-bg:#2a2b2e;
+  --todo-bg:#4a3f12; --todo-fg:#ffe48a; --ok:#7cc47f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1f2023; --side:#17181a; --fg:#dddddd; --muted:#9aa0a6; --line:#44474c; --line-soft:#35373b;
+  --link:#8e75e3; --frame:#4122aa; --frame-fg:#ffffff; --frame-soft:#27223f;
+  --brick:#c25a42; --mortar:#3a3532; --quote-bar:#8e75e3; --code-bg:#2a2b2e;
+  --todo-bg:#4a3f12; --todo-fg:#ffe48a; --ok:#7cc47f; color-scheme:dark}
+
+body{background:var(--side);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.75}
+.wrap{max-width:1040px;margin:0 auto;background:var(--bg);border-inline:1px solid var(--line);padding-block:20px 48px;padding-inline:24px;min-height:100vh}
+@media (max-width:640px){.wrap{padding-inline:16px;border-inline:0}}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:3px}
+
+/* 문서 제목줄 */
+.doc-head{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px}
+.doc-head h1{margin:0;font-size:1.9rem;font-weight:700;letter-spacing:-.01em}
+.doc-head .meta{color:var(--muted);font-size:.8rem}
+
+/* 상단 틀 */
+.top-frame{max-width:700px;margin:0 auto 24px;background:var(--frame);color:var(--frame-fg);border-radius:6px;padding:14px 20px 12px;text-align:center}
+.top-frame .row{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
+.top-frame .mark{width:64px;height:40px;flex:none}
+.top-frame .names{border-left:1px solid rgba(255,255,255,.7);padding-left:16px;text-align:left}
+.top-frame .names b{display:block;font-size:1.1rem}
+.top-frame .names small{font-weight:700;font-size:.85rem}
+.top-frame hr{border:0;border-top:1px solid rgba(255,255,255,.7);margin:12px 16px 8px}
+.top-frame nav{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;font-size:.85rem;font-weight:700}
+.top-frame nav a{color:var(--frame-fg)}
+
+/* 목차 + 인포박스 */
+.lead{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap-reverse;margin-bottom:8px}
+.toc{border:1px solid var(--line);padding:10px 16px 12px;min-width:220px;font-size:.92rem;flex:0 1 260px}
+.toc summary{font-size:1.05rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.toc summary::-webkit-details-marker{display:none}
+.toc summary::after{content:"⌄";color:var(--muted)}
+.toc ol{list-style:none;margin:8px 0 0;padding:0}
+.toc ol ol{padding-left:22px;margin:0}
+.toc li{line-height:1.7}
+.toc .n{color:var(--link);margin-right:4px}
+.toc a{color:var(--fg)}
+
+.infobox{flex:0 1 460px;min-width:0;border:2px solid var(--frame);font-size:.88rem;width:100%;max-width:460px;margin-left:auto}
+.infobox .ib-title{background:var(--frame);color:var(--frame-fg);text-align:center;padding:8px 6px}
+.infobox .ib-title b{font-size:1.15rem;display:block}
+.infobox .ib-title small{font-weight:700}
+.infobox .pic{border-bottom:1px solid var(--line);background:var(--mortar)}
+.infobox .pic svg{display:block;width:100%;height:auto}
+.infobox .cap{font-size:.75rem;color:var(--muted);text-align:center;padding:4px;background:var(--bg);border-bottom:1px solid var(--line)}
+.infobox table{width:100%;border-collapse:collapse}
+.infobox th{background:var(--frame);color:var(--frame-fg);width:96px;font-weight:700;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.6);text-align:center}
+.infobox td{padding:7px 10px;border-bottom:1px solid var(--line-soft);word-break:keep-all}
+.infobox tr:last-child th,.infobox tr:last-child td{border-bottom:0}
+
+/* 문단 */
+h2{font-size:1.6rem;font-weight:700;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+h3{font-size:1.25rem;font-weight:700;margin:24px 0 8px;display:flex;gap:8px;align-items:baseline}
+h2 .n,h3 .n{color:var(--link)}
+h2 .edit,h3 .edit{margin-left:auto;font-size:.75rem;font-weight:700;color:var(--link)}
+p{margin:0 0 12px;max-width:72ch}
+ul{margin:0 0 12px;padding-left:22px} li{margin:2px 0}
+
+.quote{display:inline-block;max-width:520px;border:2px solid var(--quote-bar);border-left:20px solid var(--quote-bar);padding:14px 18px 8px;font-size:.88rem;margin:4px 0 16px}
+.quote p{margin-bottom:10px}
+.quote .by{border-top:1px solid var(--line);padding-top:6px;font-style:italic;font-size:.8rem;color:var(--muted)}
+
+.tbl{overflow-x:auto;margin:6px 0 16px}
+table.wiki{border-collapse:collapse;font-size:.88rem;min-width:520px}
+table.wiki th{background:var(--frame);color:var(--frame-fg);padding:6px 10px;border:1px solid var(--line);font-weight:700;white-space:nowrap}
+table.wiki td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+table.wiki td:first-child{font-weight:500;white-space:nowrap}
+
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px;font-size:.85rem}
+.flow span{border:1px solid var(--line);padding:3px 10px;border-radius:3px;background:var(--frame-soft)}
+.flow i{color:var(--muted);font-style:normal}
+
+.todo{background:var(--todo-bg);color:var(--todo-fg);padding:0 5px;border-radius:2px;font-size:.88em;font-weight:500}
+sup a{font-size:.75em}
+.fold{border:1px solid var(--line);margin:8px 0 14px}
+.fold summary{background:var(--frame-soft);padding:6px 12px;cursor:pointer;font-weight:500;font-size:.9rem}
+.fold > div{padding:10px 14px}
+pre{font-family:var(--mono);font-size:.8rem;background:var(--code-bg);padding:10px 12px;overflow-x:auto;margin:6px 0 10px;line-height:1.55}
+
+.footnotes{border-top:1px solid var(--line);margin-top:30px;padding-top:10px;font-size:.8rem;color:var(--muted)}
+.footnotes ol{padding-left:22px}
+.navbox{margin-top:24px;border:2px solid var(--frame);font-size:.86rem}
+.navbox .t{background:var(--frame);color:var(--frame-fg);text-align:center;font-weight:700;padding:6px}
+.navbox .r{display:grid;grid-template-columns:110px 1fr;border-top:1px solid var(--line-soft)}
+.navbox .r b{background:var(--frame-soft);padding:6px 10px;text-align:center}
+.navbox .r div{padding:6px 10px;min-width:0}
+.navbox .cur{font-weight:700;color:var(--fg)}
+@media (max-width:520px){.navbox .r{grid-template-columns:1fr}.lead{flex-direction:column-reverse;align-items:stretch}.toc{flex-basis:auto}}
+
+figure.wfig{margin:8px 0 18px;border:1px solid var(--line);display:inline-block;max-width:100%;background:var(--bg)}
+figure.wfig img{display:block;max-width:100%;height:auto;background:#fff}
+figure.wfig figcaption{font-size:.78rem;color:var(--muted);padding:5px 10px;border-top:1px solid var(--line-soft);text-align:center}
+.src{font-size:.75rem;color:var(--muted)}
+.note{border-left:4px solid var(--frame);background:var(--frame-soft);padding:8px 12px;margin:6px 0 14px;font-size:.88rem;max-width:72ch}
+.infobox .pic img{display:block;width:100%;height:auto}
+.infobox .pic{position:relative}
+.infobox .pic .layers{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;font-weight:500}
+.infobox .pic .layers span{background:rgba(0,0,0,.55);color:#fff;padding:2px 8px}
+
+.shots{border:1px dashed var(--frame);background:var(--frame-soft);margin:6px 0 20px;padding:10px 12px 12px;max-width:100%}
+.shots-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+.shots-head b{font-size:.85rem;color:var(--fg)}
+.shots-head .hint{font-size:.78rem;color:var(--muted);flex:1 1 220px;min-width:0}
+.shots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.shot{margin:0;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;cursor:zoom-in;background:var(--code-bg)}
+.shot .cap-in{border:0;border-top:1px solid var(--line-soft);background:var(--bg);color:var(--fg);font:inherit;font-size:.8rem;padding:6px 8px;width:100%}
+.shot .cap-in:focus{outline:2px solid var(--link);outline-offset:-2px}
+.shot figcaption{font-size:.8rem;color:var(--muted);padding:6px 8px;border-top:1px solid var(--line-soft);text-align:center}
+.shot .row{display:flex;justify-content:flex-end;padding:0 6px 6px}
+.btn{font:inherit;font-size:.8rem;border:1px solid var(--frame);background:var(--bg);color:var(--fg);padding:4px 10px;border-radius:3px;cursor:pointer}
+.btn:hover{background:var(--frame);color:var(--frame-fg)}
+.btn.primary{background:var(--frame);color:var(--frame-fg)}
+.btn.danger{border-color:#c0392b;color:#c0392b}
+.btn.ghost{border-color:transparent;color:var(--muted);padding:2px 6px}
+.shots-empty{font-size:.82rem;color:var(--muted);text-align:center;padding:18px 8px;border:1px dashed var(--line)}
+.shots.drag{outline:2px solid var(--link);outline-offset:2px}
+.shots-status{font-size:.78rem;color:var(--muted);margin-top:6px}
+.shots-status.err{color:#c0392b}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:24px 16px;z-index:50}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+.lb-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:16px;font:inherit;background:#fff;color:#111;border:0;padding:6px 12px;border-radius:3px;cursor:pointer}
+.lightbox[hidden]{display:none}
+figure.wfig img{max-height:540px;width:auto}
+.figrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.figrow figure.wfig{margin:8px 0 18px}
+
+.wrap h4{font-size:1rem;margin:18px 0 6px;font-weight:700}
+figure.wfig img{max-height:540px;width:auto}
+.figrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.figrow figure.wfig{margin:8px 0 18px}
+.banner{border:1px solid var(--line);border-left:4px solid var(--todo-fg);background:var(--todo-bg);color:var(--fg);padding:8px 12px;margin:0 0 16px;font-size:.9rem}
+.privtag{color:var(--danger)}
+figure.dgfig{display:block;max-width:680px;padding:10px}
+figure.dgfig svg{display:block;width:100%;height:auto}
+.dgpic{padding:10px;background:var(--bg)!important}
+.lead{align-items:flex-end}
+@media (max-width:820px){.lead{align-items:stretch}}
+svg.dg text.l{text-anchor:start}
+svg.dg text.r{text-anchor:end}
+.dgpic svg{width:100%;height:auto;display:block}
+svg.dg text{font-family:var(--sans);font-size:12.5px;fill:var(--fg);text-anchor:middle}
+svg.dg text.s{font-size:11px;fill:var(--muted)}
+svg.dg text.h{font-size:13px;font-weight:700}
+svg.dg .b0{fill:var(--frame-soft);stroke:var(--frame);stroke-width:1.5}
+svg.dg .b1{fill:var(--bg);stroke:var(--frame);stroke-width:1.5}
+svg.dg .b2{fill:var(--bg);stroke:var(--muted);stroke-width:1.2}
+svg.dg .bx{fill:var(--bg);stroke:var(--danger);stroke-width:1.5}
+svg.dg .ar{fill:none;stroke:var(--muted);stroke-width:1.5}
+svg.dg .ar2{fill:none;stroke:var(--frame);stroke-width:1.5;stroke-dasharray:5 4}
+.key{border-left:4px solid var(--frame);background:var(--frame-soft);padding:8px 12px;margin:4px 0 14px;font-size:.93rem}
+.key b{color:var(--frame);margin-right:8px}
+.summary{border:2px solid var(--frame);margin:14px 0 20px}
+.summary-t{background:var(--frame);color:var(--frame-fg);font-weight:700;padding:6px 12px}
+.summary .tbl{margin:0;padding:8px}
+details.qa{margin:6px 0}
+details.qa summary{cursor:pointer;font-weight:500}
+details.qa > div{border-left:3px solid var(--frame);padding:6px 12px;margin:6px 0 10px}
+svg.dg .tick{stroke-width:1;opacity:.6}
+figure.dgfig.wide{max-width:760px}
+table.r8 td{font-size:.82rem;vertical-align:top;white-space:pre-line}
+.out{border:1px solid var(--line-soft);border-left:4px solid var(--ok);margin:-4px 0 12px;background:var(--bg)}.out b{display:block;font-size:.72rem;color:var(--muted);padding:3px 10px 0}.out pre{margin:0;background:transparent;padding:2px 12px 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<body>
+<div class="wrap">
+
+<div class="doc-head">
+  <h1>C#</h1>
+  <div class="meta">최근 수정 시각: 2026-11-10 | 분류: 프로그래밍 / .NET, Azure 개발 / 학습 기록</div>
+</div>
+
+<div class="top-frame">
+  <div class="row">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><path d="M8 10h32a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H22l-8 7v-7H8a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2z"/><path d="M14 18h20M14 25h12"/></g></svg>
+    <div class="names"><b>C#</b><small>.NET에서 쓰는 객체지향 프로그래밍 언어</small></div>
+  </div>
+  <hr>
+  <nav><a href="#at-a-glance">[ 한눈에 보기 ]</a><a href="#s20">[ 복습 문제 ]</a><a href="#s21">[ 용어 ]</a><a href="#nav">[ 관련 문서 ]</a></nav>
+</div>
+
+
+<div class="lead">
+  <details class="toc" open>
+    <summary>목차</summary>
+    <ol>
+      <li><a href="#s1"><span class="n">1.</span>개요</a>
+        <ol>
+          <li><a href="#s1-1"><span class="n">1.1.</span>C#, .NET, 런타임의 관계</a></li>
+          <li><a href="#s1-2"><span class="n">1.2.</span>버전과 지원 기간</a></li>
+          <li><a href="#s1-3"><span class="n">1.3.</span>학습 범위</a></li>
+          <li><a href="#s1-4"><span class="n">1.4.</span>읽는 순서</a></li>
+          <li><a href="#s1-5"><span class="n">1.5.</span>기준 환경</a></li>
+        </ol></li>
+      <li><a href="#s2"><span class="n">2.</span>시작하기</a>
+        <ol>
+          <li><a href="#s2-1"><span class="n">2.1.</span>프로젝트 만들기와 실행</a></li>
+          <li><a href="#s2-2"><span class="n">2.2.</span>프로젝트 파일(csproj)</a></li>
+          <li><a href="#s2-3"><span class="n">2.3.</span>최상위 문장과 Main</a></li>
+          <li><a href="#s2-4"><span class="n">2.4.</span>파일 기반 앱 (.NET 10)</a></li>
+          <li><a href="#s2-5"><span class="n">2.5.</span>네임스페이스와 using</a></li>
+        </ol></li>
+      <li><a href="#s3"><span class="n">3.</span>타입과 변수</a>
+        <ol>
+          <li><a href="#s3-1"><span class="n">3.1.</span>기본 형식</a></li>
+          <li><a href="#s3-2"><span class="n">3.2.</span>값 형식과 참조 형식</a></li>
+          <li><a href="#s3-3"><span class="n">3.3.</span>문자열</a></li>
+          <li><a href="#s3-4"><span class="n">3.4.</span>형 변환</a></li>
+          <li><a href="#s3-5"><span class="n">3.5.</span>null 처리</a></li>
+          <li><a href="#s3-6"><span class="n">3.6.</span>튜플, 열거형</a></li>
+        </ol></li>
+      <li><a href="#s4"><span class="n">4.</span>연산자와 제어 흐름</a>
+        <ol>
+          <li><a href="#s4-1"><span class="n">4.1.</span>연산자</a></li>
+          <li><a href="#s4-2"><span class="n">4.2.</span>반복문</a></li>
+          <li><a href="#s4-3"><span class="n">4.3.</span>switch 식과 패턴 매칭</a></li>
+        </ol></li>
+      <li><a href="#s5"><span class="n">5.</span>메서드</a>
+        <ol>
+          <li><a href="#s5-1"><span class="n">5.1.</span>선언과 호출</a></li>
+          <li><a href="#s5-2"><span class="n">5.2.</span>로컬 함수와 람다</a></li>
+          <li><a href="#s5-3"><span class="n">5.3.</span>확장 메서드와 C# 14 확장 멤버</a></li>
+        </ol></li>
+      <li><a href="#s6"><span class="n">6.</span>클래스와 객체</a>
+        <ol>
+          <li><a href="#s6-1"><span class="n">6.1.</span>클래스와 속성</a></li>
+          <li><a href="#s6-2"><span class="n">6.2.</span>상속과 다형성</a></li>
+          <li><a href="#s6-3"><span class="n">6.3.</span>인터페이스</a></li>
+          <li><a href="#s6-4"><span class="n">6.4.</span>record, struct, enum</a></li>
+          <li><a href="#s6-5"><span class="n">6.5.</span>인덱서, 연산자 오버로드, 객체 초기화</a></li>
+        </ol></li>
+      <li><a href="#s7"><span class="n">7.</span>제네릭</a>
+        <ol>
+          <li><a href="#s7-1"><span class="n">7.1.</span>제네릭 형식과 메서드</a></li>
+          <li><a href="#s7-2"><span class="n">7.2.</span>공변성과 반공변성</a></li>
+        </ol></li>
+      <li><a href="#s8"><span class="n">8.</span>컬렉션과 LINQ</a>
+        <ol>
+          <li><a href="#s8-1"><span class="n">8.1.</span>컬렉션</a></li>
+          <li><a href="#s8-2"><span class="n">8.2.</span>LINQ</a></li>
+          <li><a href="#s8-3"><span class="n">8.3.</span>지연 실행</a></li>
+        </ol></li>
+      <li><a href="#s9"><span class="n">9.</span>예외와 리소스 해제</a>
+        <ol>
+          <li><a href="#s9-1"><span class="n">9.1.</span>try, catch, finally</a></li>
+          <li><a href="#s9-2"><span class="n">9.2.</span>using과 리소스 해제</a></li>
+        </ol></li>
+      <li><a href="#s10"><span class="n">10.</span>비동기와 병렬</a>
+        <ol>
+          <li><a href="#s10-1"><span class="n">10.1.</span>async와 await</a></li>
+          <li><a href="#s10-2"><span class="n">10.2.</span>동시 실행</a></li>
+          <li><a href="#s10-3"><span class="n">10.3.</span>병렬 처리와 동기화</a></li>
+          <li><a href="#s10-4"><span class="n">10.4.</span>Channel: 생산자와 소비자</a></li>
+        </ol></li>
+      <li><a href="#s11"><span class="n">11.</span>델리게이트와 이벤트</a>
+        <ol>
+          <li><a href="#s11-1"><span class="n">11.1.</span>델리게이트</a></li>
+          <li><a href="#s11-2"><span class="n">11.2.</span>이벤트</a></li>
+        </ol></li>
+      <li><a href="#s12"><span class="n">12.</span>특성, 리플렉션, JSON</a>
+        <ol>
+          <li><a href="#s12-1"><span class="n">12.1.</span>특성과 리플렉션</a></li>
+          <li><a href="#s12-2"><span class="n">12.2.</span>System.Text.Json</a></li>
+        </ol></li>
+      <li><a href="#s13"><span class="n">13.</span>메모리와 성능</a>
+        <ol>
+          <li><a href="#s13-1"><span class="n">13.1.</span>가비지 수집</a></li>
+          <li><a href="#s13-2"><span class="n">13.2.</span>Span, 스택 할당, 풀</a></li>
+          <li><a href="#s13-3"><span class="n">13.3.</span>박싱과 문자열 이어 붙이기</a></li>
+        </ol></li>
+      <li><a href="#s14"><span class="n">14.</span>.NET 라이브러리</a>
+        <ol>
+          <li><a href="#s14-1"><span class="n">14.1.</span>파일과 스트림</a></li>
+          <li><a href="#s14-2"><span class="n">14.2.</span>HttpClient</a></li>
+          <li><a href="#s14-3"><span class="n">14.3.</span>의존성 주입, 구성, 로깅</a></li>
+          <li><a href="#s14-4"><span class="n">14.4.</span>시간과 정규식</a></li>
+        </ol></li>
+      <li><a href="#s15"><span class="n">15.</span>ASP.NET Core와 EF Core</a>
+        <ol>
+          <li><a href="#s15-1"><span class="n">15.1.</span>최소 API</a></li>
+          <li><a href="#s15-2"><span class="n">15.2.</span>EF Core</a></li>
+          <li><a href="#s15-3"><span class="n">15.3.</span>테스트</a></li>
+        </ol></li>
+      <li><a href="#s16"><span class="n">16.</span>Azure SDK와 인증</a>
+        <ol>
+          <li><a href="#s16-1"><span class="n">16.1.</span>Azure SDK for .NET의 공통 규칙</a></li>
+          <li><a href="#s16-2"><span class="n">16.2.</span>TokenCredential과 Entra ID</a></li>
+          <li><a href="#s16-3"><span class="n">16.3.</span>자격 증명 고르기</a></li>
+          <li><a href="#s16-4"><span class="n">16.4.</span>DI로 클라이언트 등록</a></li>
+          <li><a href="#s16-5"><span class="n">16.5.</span>역할 부여</a></li>
+        </ol></li>
+      <li><a href="#s17"><span class="n">17.</span>Azure 서비스별 C# 예제</a>
+        <ol>
+          <li><a href="#s17-1"><span class="n">17.1.</span>Blob Storage</a></li>
+          <li><a href="#s17-2"><span class="n">17.2.</span>Key Vault</a></li>
+          <li><a href="#s17-3"><span class="n">17.3.</span>Service Bus</a></li>
+          <li><a href="#s17-4"><span class="n">17.4.</span>Cosmos DB</a></li>
+          <li><a href="#s17-5"><span class="n">17.5.</span>Azure SQL Database</a></li>
+          <li><a href="#s17-6"><span class="n">17.6.</span>Azure OpenAI</a></li>
+          <li><a href="#s17-7"><span class="n">17.7.</span>Azure Functions</a></li>
+        </ol></li>
+      <li><a href="#s18"><span class="n">18.</span>C# 12, 13, 14 새 기능</a>
+        <ol>
+          <li><a href="#s18-1"><span class="n">18.1.</span>C# 12 (.NET 8)</a></li>
+          <li><a href="#s18-2"><span class="n">18.2.</span>C# 13 (.NET 9)</a></li>
+          <li><a href="#s18-3"><span class="n">18.3.</span>C# 14 (.NET 10)</a></li>
+        </ol></li>
+      <li><a href="#s19"><span class="n">19.</span>공식 문서로 다시 확인한 것</a></li>
+      <li><a href="#s20"><span class="n">20.</span>복습</a>
+        <ol>
+          <li><a href="#s20-1"><span class="n">20.1.</span>기억할 것</a></li>
+          <li><a href="#s20-2"><span class="n">20.2.</span>복습 문제</a></li>
+        </ol></li>
+      <li><a href="#s21"><span class="n">21.</span>용어 정리</a></li>
+    </ol>
+  </details>
+
+  <aside class="infobox" aria-label="문서 정보">
+    <div class="ib-title"><b>C#</b><small>C# 14, .NET 10 기준 문법과 Azure SDK</small></div>
+    <div class="pic dgpic">
+      <svg viewBox="0 0 300 130" class="dg" role="img" aria-label="C# 소스가 IL로 컴파일되어 .NET 런타임에서 실행되고 Azure 서비스에 접근하는 흐름"><rect x="8" y="8" width="128" height="34" rx="4" class="b0"/><text x="72.0" y="29.0" class="t">C# 소스</text><rect x="164" y="8" width="128" height="34" rx="4" class="b1"/><text x="228.0" y="29.0" class="t">IL (.dll)</text><path d="M136 25 L164 25" class="ar"/><path d="M157.0 29.5 L164 25 L157.0 20.5" class="ar"/><rect x="8" y="62" width="128" height="34" rx="4" class="b0"/><text x="72.0" y="83.0" class="t">.NET 런타임</text><rect x="164" y="62" width="128" height="34" rx="4" class="b2"/><text x="228.0" y="83.0" class="t">Azure 서비스</text><path d="M136 79 L164 79" class="ar"/><path d="M157.0 83.5 L164 79 L157.0 74.5" class="ar"/><text x="150" y="120" class="s">언어에서 클라우드 서비스까지</text></svg>
+    </div>
+    <div class="cap">소스에서 런타임, Azure 서비스까지</div>
+    <table>
+      <tr><th>분류</th><td>프로그래밍 언어, .NET 개발</td></tr>
+      <tr><th>도구</th><td>.NET 10 SDK, dotnet CLI, NuGet, ASP.NET Core, EF Core, Azure SDK, Azure Functions</td></tr>
+      <tr><th>핵심 개념</th><td>값/참조 형식, 패턴 매칭, record, 제네릭, LINQ, async/await, DI, TokenCredential</td></tr>
+      <tr><th>기준 버전</th><td>C# 14, .NET 10 (LTS)</td></tr>
+      <tr><th>실습 범위</th><td>모든 코드 조각을 .NET 10 SDK에서 컴파일하고 실행, Azure 호출 코드는 컴파일까지</td></tr>
+      <tr><th>출처</th><td>Microsoft Learn (2026-11-10 확인)</td></tr>
+    </table>
+  </aside>
+</div>
+
+<h2 id="s1"><span class="n">1.</span>개요<a class="edit" href="#s1">[편집]</a></h2>
+<p>C#은 .NET 위에서 도는 정적 타입 객체지향 언어다. 클래스와 인터페이스 중심의 구조에 제네릭, LINQ, async/await, 패턴 매칭, record 같은 기능이 차례로 붙어 지금은 함수형 스타일까지 자연스럽게 섞어 쓴다. 웹 API, 서버리스 함수, 배치, 데스크톱, 게임까지 같은 문법으로 짠다. Azure에서는 모든 서비스의 .NET SDK가 C#을 일급으로 지원하고 Azure Functions, App Service, Container Apps 같은 호스팅이 .NET을 바로 올릴 수 있다.</p>
+<p>아래는 문법 전체와 .NET 라이브러리, 그리고 Azure SDK까지 한 줄로 이어서 정리한 학습 노트다. 본문의 코드 조각과 2장의 dotnet 명령, 파일 기반 앱은 .NET 10 SDK에서 직접 실행해 본 것만 싣고, 실행 결과도 직접 나온 값만 적는다. Azure에 연결하는 코드는 서비스 계정이 필요해 컴파일까지만 했다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 136" class="dg" role="img" aria-label="시작하기부터 Azure SDK까지 이어지는 학습 흐름"><rect x="6" y="8" width="144" height="44" rx="4" class="b0"/><text x="78.0" y="26.5" class="t">1. 시작하기</text><text x="78.0" y="41.5" class="s">CLI, 프로젝트, 빌드</text><rect x="176" y="8" width="144" height="44" rx="4" class="b1"/><text x="248.0" y="26.5" class="t">2. 언어 기초</text><text x="248.0" y="41.5" class="s">타입, 흐름, 메서드</text><rect x="346" y="8" width="144" height="44" rx="4" class="b1"/><text x="418.0" y="26.5" class="t">3. 객체와 타입</text><text x="418.0" y="41.5" class="s">클래스, record, 제네릭</text><rect x="516" y="8" width="118" height="44" rx="4" class="b1"/><text x="575.0" y="26.5" class="t">4. 컬렉션</text><text x="575.0" y="41.5" class="s">LINQ</text><path d="M150 30 L176 30" class="ar"/><path d="M169.0 34.5 L176 30 L169.0 25.5" class="ar"/><path d="M320 30 L346 30" class="ar"/><path d="M339.0 34.5 L346 30 L339.0 25.5" class="ar"/><path d="M490 30 L516 30" class="ar"/><path d="M509.0 34.5 L516 30 L509.0 25.5" class="ar"/><rect x="6" y="80" width="144" height="44" rx="4" class="b1"/><text x="78.0" y="98.5" class="t">5. 오류와 비동기</text><text x="78.0" y="113.5" class="s">예외, async, 병렬</text><rect x="176" y="80" width="144" height="44" rx="4" class="b1"/><text x="248.0" y="98.5" class="t">6. 고급</text><text x="248.0" y="113.5" class="s">델리게이트, Span</text><rect x="346" y="80" width="144" height="44" rx="4" class="b2"/><text x="418.0" y="98.5" class="t">7. 라이브러리</text><text x="418.0" y="113.5" class="s">I/O, DI, 웹, EF Core</text><rect x="516" y="80" width="118" height="44" rx="4" class="b2"/><text x="575.0" y="98.5" class="t">8. Azure</text><text x="575.0" y="113.5" class="s">SDK, 인증, 서비스</text><path d="M150 102 L176 102" class="ar"/><path d="M169.0 106.5 L176 102 L169.0 97.5" class="ar"/><path d="M320 102 L346 102" class="ar"/><path d="M339.0 106.5 L346 102 L339.0 97.5" class="ar"/><path d="M490 102 L516 102" class="ar"/><path d="M509.0 106.5 L516 102 L509.0 97.5" class="ar"/><path d="M575 52 L575 66 L78 66 L78 80" class="ar2"/></svg>
+  <figcaption>학습 흐름</figcaption>
+</figure>
+<h3 id="s1-1"><span class="n">1.1.</span>C#, .NET, 런타임의 관계<a class="edit" href="#s1-1">[편집]</a></h3>
+<p>C#은 언어이고 .NET은 실행 환경과 라이브러리 묶음이다. 같은 .NET 위에서 F#과 Visual Basic도 돈다. C# 컴파일러(Roslyn)가 소스를 IL(중간 언어)로 바꾸고, 실행할 때 런타임(CLR)이 IL을 기계어로 바꿔 돌리며 메모리는 가비지 수집기(GC)가 맡는다. 우리가 쓰는 System.* 형식은 기본 클래스 라이브러리(BCL)이고, 그 위에 ASP.NET Core, EF Core, Azure SDK 같은 라이브러리가 얹힌다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 322" class="dg" role="img" aria-label="C# 소스가 IL로 컴파일되고 런타임과 라이브러리 위에서 실행되는 층 구조"><rect x="150" y="6" width="340" height="32" rx="4" class="b0"/><text x="320.0" y="26.0" class="t">C# 소스 코드 (.cs)</text><path d="M320 38 L320 52" class="ar"/><path d="M315.5 45.0 L320 52 L324.5 45.0" class="ar"/><rect x="150" y="52" width="340" height="32" rx="4" class="b1"/><text x="320.0" y="72.0" class="t">Roslyn 컴파일러</text><path d="M320 84 L320 98" class="ar"/><path d="M315.5 91.0 L320 98 L324.5 91.0" class="ar"/><rect x="150" y="98" width="340" height="32" rx="4" class="b1"/><text x="320.0" y="118.0" class="t">IL + 메타데이터 (어셈블리 .dll)</text><path d="M320 130 L320 144" class="ar"/><path d="M315.5 137.0 L320 144 L324.5 137.0" class="ar"/><rect x="90" y="144" width="460" height="76" rx="6" class="b2" style="fill:none"/><text x="320" y="160" class="h">런타임 (CLR)</text><rect x="104" y="170" width="130" height="38" rx="4" class="b0"/><text x="169.0" y="185.5" class="t">JIT</text><text x="169.0" y="200.5" class="s">IL을 기계어로</text><rect x="255" y="170" width="130" height="38" rx="4" class="b0"/><text x="320.0" y="185.5" class="t">GC</text><text x="320.0" y="200.5" class="s">힙 메모리 회수</text><rect x="406" y="170" width="130" height="38" rx="4" class="b0"/><text x="471.0" y="185.5" class="t">형식 시스템</text><text x="471.0" y="200.5" class="s">값/참조, 제네릭</text><path d="M320 220 L320 234" class="ar"/><path d="M315.5 227.0 L320 234 L324.5 227.0" class="ar"/><rect x="150" y="234" width="340" height="32" rx="4" class="b1"/><text x="320.0" y="254.0" class="t">기본 클래스 라이브러리 (System.*)</text><path d="M320 266 L320 280" class="ar"/><path d="M315.5 273.0 L320 280 L324.5 273.0" class="ar"/><rect x="150" y="280" width="340" height="32" rx="4" class="b2"/><text x="320.0" y="300.0" class="t">ASP.NET Core, EF Core, Azure SDK, Functions</text></svg>
+  <figcaption>소스에서 실행까지 층 구조</figcaption>
+</figure>
+<h3 id="s1-2"><span class="n">1.2.</span>버전과 지원 기간<a class="edit" href="#s1-2">[편집]</a></h3>
+<p>C#은 해마다 11월에 .NET과 함께 새 버전이 나온다. 컴파일러는 대상 프레임워크에 맞는 언어 버전을 기본으로 고르고, 프레임워크보다 높은 언어 버전을 강제로 쓰는 것은 지원되지 않는다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>대상 프레임워크</th><th>기본 C# 버전</th><th>지원 상태</th></tr>
+  <tr><td>.NET 11</td><td>C# 15</td><td>미리 보기 단계의 다음 버전</td></tr>
+  <tr><td>.NET 10 (LTS)</td><td>C# 14</td><td>2028년 11월 14일까지</td></tr>
+  <tr><td>.NET 9 (STS)</td><td>C# 13</td><td>2026년 11월 10일까지</td></tr>
+  <tr><td>.NET 8 (LTS)</td><td>C# 12</td><td>2026년 11월 10일까지</td></tr>
+  <tr><td>.NET Framework</td><td>C# 7.3</td><td>언어 버전 고정</td></tr>
+</table></div>
+<p>LTS는 최소 3년, STS는 24개월 지원한다. 짝수 버전이 LTS이고 홀수 버전이 STS다. 새 프로젝트는 LTS인 .NET 10을 기본으로 잡는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 136" class="dg" role="img" aria-label="C# 12에서 C# 15까지 .NET 버전과 함께 이어지는 시간 축"><path d="M20 74 L620 74" class="ar"/><rect x="6.0" y="8" width="145.0" height="40" rx="4" class="b2"/><text x="78.5" y="24.5" class="t">C# 12</text><text x="78.5" y="39.5" class="s">.NET 8</text><circle cx="78.5" cy="74" r="5" class="b1"/><text x="78.5" y="100" class="s">2023.11</text><rect x="167.0" y="8" width="145.0" height="40" rx="4" class="b1"/><text x="239.5" y="24.5" class="t">C# 13</text><text x="239.5" y="39.5" class="s">.NET 9</text><circle cx="239.5" cy="74" r="5" class="b1"/><text x="239.5" y="100" class="s">2024.11</text><rect x="328.0" y="8" width="145.0" height="40" rx="4" class="b0"/><text x="400.5" y="24.5" class="t">C# 14</text><text x="400.5" y="39.5" class="s">.NET 10</text><circle cx="400.5" cy="74" r="5" class="b1"/><text x="400.5" y="100" class="s">2025.11</text><rect x="489.0" y="8" width="145.0" height="40" rx="4" class="b2"/><text x="561.5" y="24.5" class="t">C# 15</text><text x="561.5" y="39.5" class="s">다음 버전</text><circle cx="561.5" cy="74" r="5" class="b1"/><text x="561.5" y="100" class="s">.NET 11</text><text x="320" y="124" class="s">대표 기능: primary constructor, 컬렉션 식 → params 컬렉션, Lock → extension 블록, field</text></svg>
+  <figcaption>언어 버전은 .NET 버전과 묶여 나온다</figcaption>
+</figure>
+<h3 id="s1-3"><span class="n">1.3.</span>학습 범위<a class="edit" href="#s1-3">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>부분</th><th>주제</th><th>핵심 질문</th></tr>
+  <tr><td>시작하기</td><td>dotnet CLI, 프로젝트 파일, 최상위 문장, 파일 기반 앱</td><td>코드 한 줄이 어떻게 실행 파일이 되는가</td></tr>
+  <tr><td>언어 기초</td><td>타입, 변환, null, 연산자, 제어문, 패턴 매칭, 메서드</td><td>값과 참조는 무엇이 다르고 null은 어떻게 다루는가</td></tr>
+  <tr><td>객체와 타입</td><td>클래스, 속성, 상속, 인터페이스, record, struct, 제네릭</td><td>무엇을 class로, record로, struct로 만드는가</td></tr>
+  <tr><td>컬렉션과 LINQ</td><td>List, Dictionary, 컬렉션 식, 쿼리, 지연 실행</td><td>데이터를 어떻게 모으고 변환하는가</td></tr>
+  <tr><td>오류와 비동기</td><td>예외, using, async/await, 병렬, Channel</td><td>기다리는 동안 스레드를 막지 않으려면</td></tr>
+  <tr><td>고급 기능</td><td>델리게이트, 이벤트, 특성, 리플렉션, JSON, Span</td><td>런타임 정보와 메모리를 어디까지 다루는가</td></tr>
+  <tr><td>.NET 라이브러리</td><td>파일, HTTP, DI, 구성, 로깅, ASP.NET Core, EF Core</td><td>표준 부품을 어떻게 조립하는가</td></tr>
+  <tr><td>Azure와 C#</td><td>인증, Blob, Key Vault, Service Bus, Cosmos DB, SQL, OpenAI, Functions</td><td>비밀번호 없이 서비스를 어떻게 쓰는가</td></tr>
+  <tr><td>새 기능</td><td>C# 12, 13, 14</td><td>버전마다 무엇이 바뀌었는가</td></tr>
+</table></div>
+<div class="summary" id="at-a-glance">
+  <div class="summary-t">한눈에 보기</div>
+  <div class="tbl"><table class="wiki">
+    <tr><th>주제</th><th>기억할 것</th><th>자세히</th></tr>
+    <tr><td>개요</td><td>C#과 .NET의 관계, 버전과 지원 기간</td><td><a href="#s1">1</a></td></tr>
+    <tr><td>시작하기</td><td>dotnet CLI, csproj, 최상위 문장, 파일 기반 앱</td><td><a href="#s2">2</a></td></tr>
+    <tr><td>타입과 변수</td><td>값/참조, 문자열, 변환, null</td><td><a href="#s3">3</a></td></tr>
+    <tr><td>연산자와 제어 흐름</td><td>반복, switch 식, 패턴 매칭</td><td><a href="#s4">4</a></td></tr>
+    <tr><td>메서드</td><td>params, ref/out/in, 람다, 확장 멤버</td><td><a href="#s5">5</a></td></tr>
+    <tr><td>클래스와 객체</td><td>속성, 상속, 인터페이스, record, struct</td><td><a href="#s6">6</a></td></tr>
+    <tr><td>제네릭</td><td>제약, 공변과 반공변</td><td><a href="#s7">7</a></td></tr>
+    <tr><td>컬렉션과 LINQ</td><td>컬렉션 고르기, 지연 실행</td><td><a href="#s8">8</a></td></tr>
+    <tr><td>예외와 리소스 해제</td><td>throw;, finally, using</td><td><a href="#s9">9</a></td></tr>
+    <tr><td>비동기와 병렬</td><td>async/await, WhenAll, Lock, Channel</td><td><a href="#s10">10</a></td></tr>
+    <tr><td>델리게이트와 이벤트</td><td>Func/Action, 이벤트 구독과 해지</td><td><a href="#s11">11</a></td></tr>
+    <tr><td>특성, 리플렉션, JSON</td><td>특성, 리플렉션, 소스 생성</td><td><a href="#s12">12</a></td></tr>
+    <tr><td>메모리와 성능</td><td>GC 세대, Span, 박싱</td><td><a href="#s13">13</a></td></tr>
+    <tr><td>.NET 라이브러리</td><td>파일, HttpClient, DI, 구성, 시간</td><td><a href="#s14">14</a></td></tr>
+    <tr><td>ASP.NET Core와 EF Core</td><td>최소 API, DbContext, 마이그레이션</td><td><a href="#s15">15</a></td></tr>
+    <tr><td>Azure SDK와 인증</td><td>TokenCredential, 체인, 역할</td><td><a href="#s16">16</a></td></tr>
+    <tr><td>Azure 서비스별 예제</td><td>Blob, Key Vault, Service Bus, Cosmos DB, SQL, OpenAI, Functions</td><td><a href="#s17">17</a></td></tr>
+    <tr><td>새 기능</td><td>C# 12, 13, 14</td><td><a href="#s18">18</a></td></tr>
+  </table></div>
+</div>
+<h3 id="s1-4"><span class="n">1.4.</span>읽는 순서<a class="edit" href="#s1-4">[편집]</a></h3>
+<p>처음 배운다면 2장부터 9장까지 순서대로 읽는다. 이미 다른 언어를 쓰고 있다면 3장의 타입과 4장의 패턴 매칭, 10장의 비동기만 먼저 보고 나머지는 필요할 때 찾아 읽어도 된다. 16장과 17장은 Azure SDK 쪽이라 앞 내용을 알고 있다는 전제로 쓴다. 18장은 버전별 기능 지도라 사전처럼 쓴다.</p>
+<ul><li>본문의 코드는 같은 이름의 조각을 컴파일한 것이라 복사해서 바로 실행해 볼 수 있다</li><li>실행 결과 상자는 실제로 찍힌 값이다</li><li>"공식 문서로 다시 확인한 것" 장에는 문서와 어긋나거나 버전에 따라 달라지는 항목만 모았다</li></ul>
+<h3 id="s1-5"><span class="n">1.5.</span>기준 환경<a class="edit" href="#s1-5">[편집]</a></h3>
+<p>이 정리의 기준은 .NET 10 SDK와 C# 14다. Azure 쪽 패키지는 2026-11-10에 NuGet에서 받은 최신 안정판이다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>패키지</th><th>버전</th><th>용도</th></tr>
+  <tr><td>Azure.Identity</td><td>1.21.0</td><td>자격 증명(DefaultAzureCredential, 관리 ID)</td></tr>
+  <tr><td>Azure.Storage.Blobs</td><td>12.30.1</td><td>Blob Storage</td></tr>
+  <tr><td>Azure.Security.KeyVault.Secrets</td><td>4.12.0</td><td>Key Vault 비밀</td></tr>
+  <tr><td>Azure.Messaging.ServiceBus</td><td>7.21.0</td><td>Service Bus</td></tr>
+  <tr><td>Microsoft.Azure.Cosmos</td><td>3.64.0</td><td>Cosmos DB</td></tr>
+  <tr><td>Microsoft.Extensions.Azure</td><td>1.14.1</td><td>Azure 클라이언트 DI 등록</td></tr>
+  <tr><td>Azure.AI.OpenAI</td><td>2.1.0</td><td>Azure OpenAI</td></tr>
+  <tr><td>Microsoft.EntityFrameworkCore.SqlServer</td><td>10.0.15</td><td>EF Core</td></tr>
+  <tr><td>Microsoft.Data.SqlClient</td><td>7.1.1</td><td>SQL 연결</td></tr>
+  <tr><td>Microsoft.Azure.Functions.Worker</td><td>2.52.0</td><td>Functions 격리 작업자</td></tr>
+</table></div>
+<h2 id="s2"><span class="n">2.</span>시작하기<a class="edit" href="#s2">[편집]</a></h2>
+<div class="key"><b>핵심</b>dotnet CLI 하나로 만들고, 빌드하고, 실행하고, 패키지를 추가한다. 소스는 IL로 컴파일되고 실행할 때 JIT가 기계어로 바꾼다</div>
+<h3 id="s2-1"><span class="n">2.1.</span>프로젝트 만들기와 실행<a class="edit" href="#s2-1">[편집]</a></h3>
+<pre><code>dotnet new console -o Hello      # Hello 폴더에 콘솔 프로젝트 생성
+cd Hello
+dotnet run                       # 빌드하고 바로 실행
+dotnet build                     # bin/ 과 obj/ 에 빌드 결과
+dotnet publish -c Release        # 배포용 출력
+dotnet add package Azure.Identity   # NuGet 패키지 추가
+dotnet test                      # 테스트 프로젝트 실행</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>명령</th><th>하는 일</th></tr>
+  <tr><td>dotnet new</td><td>템플릿으로 프로젝트나 파일 생성 (console, webapi, classlib, xunit 등)</td></tr>
+  <tr><td>dotnet run</td><td>필요하면 복원과 빌드를 하고 실행, -- 뒤의 값은 앱에 전달</td></tr>
+  <tr><td>dotnet build</td><td>컴파일만 수행</td></tr>
+  <tr><td>dotnet publish</td><td>배포용 출력 생성 (self-contained, AOT 등 옵션)</td></tr>
+  <tr><td>dotnet add package</td><td>csproj에 PackageReference 추가</td></tr>
+  <tr><td>dotnet restore</td><td>NuGet 패키지 복원 (build, run이 자동으로 호출)</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 156" class="dg" role="img" aria-label="소스가 IL로 컴파일되어 런타임에서 실행되고 publish 옵션으로 배포 방식이 갈리는 흐름"><rect x="6" y="8" width="110" height="44" rx="4" class="b0"/><text x="61.0" y="26.5" class="t">Program.cs</text><text x="61.0" y="41.5" class="s">C# 소스</text><rect x="150" y="8" width="110" height="44" rx="4" class="b1"/><text x="205.0" y="26.5" class="t">Roslyn</text><text x="205.0" y="41.5" class="s">컴파일</text><rect x="294" y="8" width="130" height="44" rx="4" class="b1"/><text x="359.0" y="26.5" class="t">Hello.dll</text><text x="359.0" y="41.5" class="s">IL + 메타데이터</text><rect x="458" y="8" width="176" height="44" rx="4" class="b0"/><text x="546.0" y="26.5" class="t">런타임이 실행</text><text x="546.0" y="41.5" class="s">JIT가 기계어로 변환</text><path d="M116 30 L150 30" class="ar"/><path d="M143.0 34.5 L150 30 L143.0 25.5" class="ar"/><path d="M260 30 L294 30" class="ar"/><path d="M287.0 34.5 L294 30 L287.0 25.5" class="ar"/><path d="M424 30 L458 30" class="ar"/><path d="M451.0 34.5 L458 30 L451.0 25.5" class="ar"/><rect x="6" y="80" width="190" height="40" rx="4" class="b2"/><text x="101.0" y="96.5" class="t">ReadyToRun</text><text x="101.0" y="111.5" class="s">미리 기계어를 일부 포함</text><rect x="226" y="80" width="190" height="40" rx="4" class="b2"/><text x="321.0" y="96.5" class="t">NativeAOT (PublishAot)</text><text x="321.0" y="111.5" class="s">완전한 기계어, JIT 없음</text><rect x="446" y="80" width="188" height="40" rx="4" class="b2"/><text x="540.0" y="96.5" class="t">프레임워크 의존 / 자체 포함</text><text x="540.0" y="111.5" class="s">런타임 설치 여부</text><text x="320" y="144" class="s">배포 방식은 publish 옵션으로 고른다</text></svg>
+  <figcaption>빌드와 실행 파이프라인</figcaption>
+</figure>
+<h3 id="s2-2"><span class="n">2.2.</span>프로젝트 파일(csproj)<a class="edit" href="#s2-2">[편집]</a></h3>
+<pre><code>&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include="Azure.Identity" Version="1.21.0" /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>속성</th><th>뜻</th></tr>
+  <tr><td>OutputType</td><td>Exe는 실행 파일, 생략하면 라이브러리(dll)</td></tr>
+  <tr><td>TargetFramework</td><td>net10.0 같은 대상 프레임워크, 기본 C# 버전이 여기서 정해짐</td></tr>
+  <tr><td>LangVersion</td><td>언어 버전 직접 지정, latest로 두면 컴퓨터마다 달라질 수 있어 권장하지 않음</td></tr>
+  <tr><td>Nullable</td><td>enable이면 null 가능성 분석을 켬 (참조 형식 기본이 non-nullable)</td></tr>
+  <tr><td>ImplicitUsings</td><td>System, System.Linq, System.IO 등 흔한 using을 자동 포함</td></tr>
+  <tr><td>PackageReference</td><td>NuGet 패키지 의존성</td></tr>
+  <tr><td>ProjectReference</td><td>다른 프로젝트 참조</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 226" class="dg" role="img" aria-label="콘솔 프로젝트 폴더 구조와 저장소에 올릴 파일"><rect x="6" y="8" width="170" height="36" rx="4" class="b0"/><text x="91.0" y="30.0" class="t">Hello/</text><rect x="40" y="58" width="160" height="30" rx="4" class="b1"/><text x="120.0" y="69.5" class="t">Hello.csproj</text><text x="120.0" y="84.5" class="s">빌드 설정</text><rect x="40" y="100" width="160" height="30" rx="4" class="b1"/><text x="120.0" y="111.5" class="t">Program.cs</text><text x="120.0" y="126.5" class="s">진입점</text><rect x="40" y="142" width="160" height="30" rx="4" class="b2"/><text x="120.0" y="153.5" class="t">obj/</text><text x="120.0" y="168.5" class="s">복원과 중간 산출물</text><rect x="40" y="184" width="160" height="30" rx="4" class="b2"/><text x="120.0" y="195.5" class="t">bin/Debug/net10.0/</text><text x="120.0" y="210.5" class="s">빌드 결과</text><path d="M20 44 L20 73 L40 73" class="ar"/><path d="M20 73 L20 115 L40 115" class="ar"/><path d="M20 115 L20 157 L40 157" class="ar"/><path d="M20 157 L20 199 L40 199" class="ar"/><text x="240" y="74" class="s l">← 이 둘만 저장소에 올린다</text><text x="240" y="164" class="s l">← 생성물, .gitignore 대상</text></svg>
+  <figcaption>프로젝트 폴더 구조</figcaption>
+</figure>
+<h3 id="s2-3"><span class="n">2.3.</span>최상위 문장과 Main<a class="edit" href="#s2-3">[편집]</a></h3>
+<p>최상위 문장을 쓰면 Main 메서드와 클래스 선언 없이 파일 맨 위에 문장을 바로 쓴다. 프로젝트에서 한 파일만 쓸 수 있고, 그 파일 안의 문장이 진입점이 된다. 명령줄 인수는 args 변수로 들어온다.</p>
+<pre><code>Console.WriteLine("안녕, C#");
+Console.WriteLine(args.Length);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>안녕, C#
+0</code></pre></div>
+<p>전통 방식은 static Main이 진입점이다. 두 방식은 결과가 같고, 비동기 코드는 최상위에서 await를 바로 쓸 수 있다.</p>
+<pre><code>static class Program
+{
+    static async Task Main(string[] args)
+    {
+        await Task.Delay(10);
+    }
+}</code></pre>
+<h3 id="s2-4"><span class="n">2.4.</span>파일 기반 앱 (.NET 10)<a class="edit" href="#s2-4">[편집]</a></h3>
+<p>.NET 10 SDK부터는 프로젝트 파일 없이 .cs 파일 하나를 바로 실행할 수 있다. 패키지와 빌드 속성은 파일 맨 위에 #: 지시문으로 적는다. 이 지시문은 C# 14에서 언어에 들어왔다. 간단한 스크립트나 학습 코드에 쓰기 좋다.</p>
+<pre><code>#!/usr/bin/env dotnet
+#:package Spectre.Console@*
+#:property PublishAot=false
+
+using Spectre.Console;
+AnsiConsole.MarkupLine("[green]Hello[/] from a file-based app!");</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>지시문</th><th>뜻</th></tr>
+  <tr><td>#!</td><td>유닉스에서 파일을 바로 실행하는 shebang 줄</td></tr>
+  <tr><td>#:package</td><td>NuGet 패키지 추가 (@버전, @*는 최신)</td></tr>
+  <tr><td>#:property</td><td>MSBuild 속성 지정</td></tr>
+  <tr><td>#:project</td><td>다른 프로젝트 참조</td></tr>
+  <tr><td>#:sdk</td><td>SDK 변경 (웹이면 Microsoft.NET.Sdk.Web)</td></tr>
+</table></div>
+<div class="note">실행은 dotnet run 파일이름.cs 형태다. 파일 기반 앱 지원은 .NET SDK 10.0.100에서 들어왔다. #:package와 #! 줄을 넣은 파일도 패키지를 복원하고 그대로 실행됐다.</div>
+<h3 id="s2-5"><span class="n">2.5.</span>네임스페이스와 using<a class="edit" href="#s2-5">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>문법</th><th>예</th><th>뜻</th></tr>
+  <tr><td>파일 범위 namespace</td><td>namespace MyApp.Orders;</td><td>파일 전체가 그 네임스페이스 (들여쓰기가 한 단계 줄어듦)</td></tr>
+  <tr><td>using</td><td>using System.Text;</td><td>네임스페이스의 형식을 이름만으로 사용</td></tr>
+  <tr><td>global using</td><td>global using System.Linq;</td><td>프로젝트 전체에 적용, ImplicitUsings가 이 방식</td></tr>
+  <tr><td>using static</td><td>using static System.Math;</td><td>정적 멤버를 이름만으로 사용</td></tr>
+  <tr><td>using 별칭</td><td>using Pair = (int Id, string Name);</td><td>C# 12부터 튜플 같은 어떤 형식에도 별칭 가능</td></tr>
+</table></div>
+<h2 id="s3"><span class="n">3.</span>타입과 변수<a class="edit" href="#s3">[편집]</a></h2>
+<div class="key"><b>핵심</b>값 형식은 값을 직접 들고 있고 참조 형식은 힙 객체의 주소를 들고 있다. 대입하면 값은 복사되고 참조는 같은 객체를 가리킨다</div>
+<h3 id="s3-1"><span class="n">3.1.</span>기본 형식<a class="edit" href="#s3-1">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>형식</th><th>크기</th><th>용도와 메모</th></tr>
+  <tr><td>bool</td><td>1바이트</td><td>true, false</td></tr>
+  <tr><td>byte, sbyte</td><td>1바이트</td><td>0~255 / -128~127</td></tr>
+  <tr><td>short, ushort</td><td>2바이트</td><td>16비트 정수</td></tr>
+  <tr><td>int, uint</td><td>4바이트</td><td>가장 흔한 정수, int는 약 -21억 ~ 21억</td></tr>
+  <tr><td>long, ulong</td><td>8바이트</td><td>큰 정수, 숫자 구분자 3_000_000_000 사용 가능</td></tr>
+  <tr><td>float, double</td><td>4, 8바이트</td><td>이진 부동소수점, 근사값</td></tr>
+  <tr><td>decimal</td><td>16바이트</td><td>10진 부동소수점, 돈 계산에 사용 (접미사 m)</td></tr>
+  <tr><td>char</td><td>2바이트</td><td>UTF-16 코드 단위 하나</td></tr>
+  <tr><td>string</td><td>참조</td><td>불변 문자열, UTF-16</td></tr>
+  <tr><td>object</td><td>참조</td><td>모든 형식의 뿌리</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 160" class="dg" role="img" aria-label="정수와 decimal 형식의 바이트 크기를 막대로 비교"><path d="M60 12 L60 150" class="ar"/><text x="54" y="30" class="t r">byte</text><rect x="66" y="14" width="30" height="20" rx="3" class="b0"/><text x="104" y="29" class="s l">1바이트</text><text x="54" y="58" class="t r">short</text><rect x="66" y="42" width="60" height="20" rx="3" class="b0"/><text x="134" y="57" class="s l">2바이트</text><text x="54" y="86" class="t r">int</text><rect x="66" y="70" width="120" height="20" rx="3" class="b0"/><text x="194" y="85" class="s l">4바이트</text><text x="54" y="114" class="t r">long</text><rect x="66" y="98" width="240" height="20" rx="3" class="b0"/><text x="314" y="113" class="s l">8바이트</text><text x="54" y="142" class="t r">decimal</text><rect x="66" y="126" width="480" height="20" rx="3" class="b0"/><text x="554" y="141" class="s l">16바이트</text></svg>
+  <figcaption>형식별 크기 비교</figcaption>
+</figure>
+<pre><code>int count = 42;              // 32비트 정수
+long big = 3_000_000_000;    // 숫자 구분자
+double ratio = 0.75;
+decimal price = 19.99m;      // 돈 계산에는 decimal
+bool ok = true;
+char c = 'A';
+var name = "Azure";          // 컴파일러가 string으로 추론
+const int Max = 100;         // 컴파일 타임 상수
+
+Console.WriteLine($"{count} {big} {ratio} {price} {ok} {c} {name} {Max}");</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>42 3000000000 0.75 19.99 True A Azure 100</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>선언</th><th>뜻</th></tr>
+  <tr><td>var</td><td>오른쪽 식에서 컴파일러가 형식을 정함 (정적 타입은 그대로)</td></tr>
+  <tr><td>const</td><td>컴파일 타임 상수, 숫자와 문자열 같은 리터럴만 가능</td></tr>
+  <tr><td>readonly</td><td>생성자나 선언에서만 대입 가능한 필드</td></tr>
+  <tr><td>static readonly</td><td>형식 단위로 한 번만 만드는 읽기 전용 필드</td></tr>
+  <tr><td>default</td><td>형식의 기본값 (숫자 0, 참조 null)</td></tr>
+</table></div>
+<h3 id="s3-2"><span class="n">3.2.</span>값 형식과 참조 형식<a class="edit" href="#s3-2">[편집]</a></h3>
+<p>값 형식은 struct, enum, 숫자 형식이고 참조 형식은 class, 배열, 델리게이트, string이다. 값 형식 변수를 다른 변수에 대입하면 값이 복사돼 서로 영향이 없다. 참조 형식 변수를 대입하면 주소만 복사돼 두 변수가 같은 객체를 본다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 164" class="dg" role="img" aria-label="값 형식은 변수마다 값이 따로 있고 참조 형식은 두 변수가 같은 힙 객체를 가리키는 모습"><text x="160" y="14" class="h">값 형식 (int, struct)</text><text x="480" y="14" class="h">참조 형식 (class, 배열, string)</text><rect x="70" y="28" width="80" height="30" rx="4" class="b0"/><text x="110.0" y="47.0" class="t">a = 10</text><rect x="170" y="28" width="80" height="30" rx="4" class="b0"/><text x="210.0" y="47.0" class="t">b = 10</text><text x="160" y="76" class="s">b = a 이후 a를 바꿔도 b는 그대로</text><rect x="390" y="28" width="80" height="30" rx="4" class="b1"/><text x="430.0" y="47.0" class="t">p</text><rect x="490" y="28" width="80" height="30" rx="4" class="b1"/><text x="530.0" y="47.0" class="t">q</text><path d="M430 58 L480 98" class="ar"/><path d="M471.7 97.1 L480 98 L477.3 90.1" class="ar"/><path d="M530 58 L500 98" class="ar"/><path d="M500.6 89.7 L500 98 L507.8 95.1" class="ar"/><rect x="430" y="98" width="130" height="36" rx="4" class="b0"/><text x="495.0" y="112.5" class="t">힙 객체</text><text x="495.0" y="127.5" class="s">Name = "민"</text><text x="480" y="152" class="s">q = p 이후 q.Name을 바꾸면 p에서도 보임</text><path d="M320 8 L320 160" class="ar2"/></svg>
+  <figcaption>값 복사와 참조 복사</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>값 형식</th><th>참조 형식</th></tr>
+  <tr><td>대입</td><td>값 전체를 복사</td><td>주소만 복사</td></tr>
+  <tr><td>null</td><td>기본적으로 불가 (int? 로 허용)</td><td>가능 (string? 으로 명시)</td></tr>
+  <tr><td>메모리</td><td>변수가 있는 자리 안에 직접 저장 (지역 변수면 스택, 클래스 필드면 그 객체 안)</td><td>힙의 객체, 가비지 수집 대상</td></tr>
+  <tr><td>동등성 기본</td><td>필드 값 비교 (struct의 기본 Equals)</td><td>참조 비교 (같은 객체인가)</td></tr>
+  <tr><td>대표 형식</td><td>int, double, bool, struct, enum, record struct</td><td>class, record, string, 배열, delegate</td></tr>
+</table></div>
+<div class="note">"값 형식은 스택, 참조 형식은 힙"은 절반만 맞다. 값 형식이 클래스의 필드이거나 배열 요소이면 그 객체와 함께 힙에 있다.</div>
+<h3 id="s3-3"><span class="n">3.3.</span>문자열<a class="edit" href="#s3-3">[편집]</a></h3>
+<p>string은 불변이라 바꾸는 것처럼 보이는 연산은 모두 새 문자열을 만든다. 반복해서 이어 붙일 때는 StringBuilder를 쓴다. 문자열 리터럴 종류는 보간, 축자, 원시, UTF-8 네 가지를 알아 두면 된다.</p>
+<pre><code>string who = "세계";
+string a = $"안녕, {who}!";                 // 보간 문자열
+string path = @"C:\temp\log.txt";           // 축자 문자열
+string json = """
+    {"name": "raw", "ok": true}
+    """;                                   // 원시 문자열 리터럴
+ReadOnlySpan&lt;byte&gt; utf8 = "hello"u8;        // UTF-8 리터럴
+Console.WriteLine(a);
+Console.WriteLine(json.Length &gt; 0);
+Console.WriteLine(utf8.Length);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>안녕, 세계!
+True
+5</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>리터럴</th><th>쓰는 곳</th></tr>
+  <tr><td>$"...{값}..."</td><td>값을 끼워 넣는 보간 문자열, 서식은 {값:F2}처럼</td></tr>
+  <tr><td>@"C:\path"</td><td>역슬래시를 그대로 쓰는 축자 문자열</td></tr>
+  <tr><td>"""...""" (C# 11)</td><td>따옴표와 줄바꿈을 그대로 담는 원시 문자열, JSON과 SQL에 편함</td></tr>
+  <tr><td>"abc"u8 (C# 11)</td><td>UTF-8 바이트 리터럴 (ReadOnlySpan<byte>)</td></tr>
+</table></div>
+<h3 id="s3-4"><span class="n">3.4.</span>형 변환<a class="edit" href="#s3-4">[편집]</a></h3>
+<p>작은 범위에서 큰 범위로는 암시적으로 변환되고, 반대는 캐스트가 필요하며 값이 잘릴 수 있다. 잘림을 오류로 만들고 싶으면 checked 블록을 쓴다. 문자열을 숫자로 바꿀 때는 예외 대신 TryParse를 쓴다.</p>
+<pre><code>int i = 300;
+long widened = i;               // 암시적 확대 변환
+byte narrowed = (byte)i;        // 명시적 변환, 값이 잘림
+Console.WriteLine(narrowed);    // 44
+
+checked
+{
+    try { byte b = (byte)(narrowed + 250); }
+    catch (OverflowException) { Console.WriteLine("overflow"); }
+}
+
+if (int.TryParse("123", out int parsed)) Console.WriteLine(parsed + 1);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>44
+overflow
+124</code></pre></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 152" class="dg" role="img" aria-label="정수 형식의 암시적 확대 변환 방향과 명시적 캐스트 방향"><rect x="6.0" y="12" width="106.4" height="34" rx="4" class="b0"/><text x="59.2" y="33.0" class="t">byte</text><path d="M112.4 29.0 L136.4 29.0" class="ar"/><path d="M129.4 33.5 L136.4 29.0 L129.4 24.5" class="ar"/><rect x="136.4" y="12" width="106.4" height="34" rx="4" class="b0"/><text x="189.6" y="33.0" class="t">short</text><path d="M242.8 29.0 L266.8 29.0" class="ar"/><path d="M259.8 33.5 L266.8 29.0 L259.8 24.5" class="ar"/><rect x="266.8" y="12" width="106.4" height="34" rx="4" class="b0"/><text x="320.0" y="33.0" class="t">int</text><path d="M373.2 29.0 L397.2 29.0" class="ar"/><path d="M390.2 33.5 L397.2 29.0 L390.2 24.5" class="ar"/><rect x="397.2" y="12" width="106.4" height="34" rx="4" class="b0"/><text x="450.4" y="33.0" class="t">long</text><path d="M503.6 29.0 L527.6 29.0" class="ar"/><path d="M520.6 33.5 L527.6 29.0 L520.6 24.5" class="ar"/><rect x="527.6" y="12" width="106.4" height="34" rx="4" class="b0"/><text x="580.8" y="33.0" class="t">decimal</text><text x="320" y="66" class="s">왼쪽에서 오른쪽은 암시적 확대 변환, 오른쪽에서 왼쪽은 (byte)x 같은 명시적 캐스트</text><rect x="6.0" y="86" width="162.0" height="34" rx="4" class="b1"/><text x="87.0" y="107.0" class="t">float</text><path d="M168.0 103.0 L192.0 103.0" class="ar"/><path d="M185.0 107.5 L192.0 103.0 L185.0 98.5" class="ar"/><rect x="192.0" y="86" width="162.0" height="34" rx="4" class="b1"/><text x="273.0" y="107.0" class="t">double</text><text x="180" y="140" class="s">double → decimal 은 캐스트 필요</text></svg>
+  <figcaption>변환 방향</figcaption>
+</figure>
+<h3 id="s3-5"><span class="n">3.5.</span>null 처리<a class="edit" href="#s3-5">[편집]</a></h3>
+<p>C# 8의 nullable reference types를 켜면(csproj의 Nullable=enable) string은 null이 아니라는 뜻이고 null을 허용하려면 string?이라고 쓴다. 컴파일러가 null 가능성을 흐름 분석으로 추적해 경고를 낸다. 런타임 동작은 달라지지 않으므로 외부 입력은 여전히 검사해야 한다.</p>
+<pre><code>int? maybe = null;                    // Nullable&lt;int&gt;
+Console.WriteLine(maybe ?? -1);       // null이면 -1
+Console.WriteLine(maybe.HasValue);
+
+string? title = null;                 // 참조 형식도 null 허용을 표시
+Console.WriteLine(title?.Length ?? 0);
+title ??= "기본값";                   // null일 때만 대입
+Console.WriteLine(title);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>-1
+False
+0
+기본값</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>연산자</th><th>뜻</th><th>예</th></tr>
+  <tr><td>?.</td><td>null이면 멤버 접근을 건너뛰고 null</td><td>title?.Length</td></tr>
+  <tr><td>??</td><td>null이면 오른쪽 값</td><td>maybe ?? -1</td></tr>
+  <tr><td>??=</td><td>null일 때만 대입</td><td>title ??= "기본값"</td></tr>
+  <tr><td>!</td><td>null이 아니라고 컴파일러에 알림 (경고만 끔)</td><td>name!.Length</td></tr>
+  <tr><td>is null, is not null</td><td>null 검사, ==를 재정의한 형식에도 안전</td><td>if (x is not null)</td></tr>
+  <tr><td>required</td><td>객체 초기화 때 반드시 설정할 멤버 (C# 11)</td><td>public required string Name { get; init; }</td></tr>
+</table></div>
+<h3 id="s3-6"><span class="n">3.6.</span>튜플, 열거형<a class="edit" href="#s3-6">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>형식</th><th>선언</th><th>메모</th></tr>
+  <tr><td>튜플</td><td>(int Min, int Max) r = (1, 9);</td><td>이름 있는 값 묶음, 반환값 여러 개에 편함, 값 형식</td></tr>
+  <tr><td>분해</td><td>var (lo, hi) = r;</td><td>튜플과 record를 변수로 풀어 받음</td></tr>
+  <tr><td>enum</td><td>enum Level { Low = 1, Mid, High }</td><td>정수에 이름을 붙임, [Flags]로 비트 조합</td></tr>
+  <tr><td>배열</td><td>int[] a = [1, 2, 3];</td><td>고정 길이, 참조 형식</td></tr>
+</table></div>
+<h2 id="s4"><span class="n">4.</span>연산자와 제어 흐름<a class="edit" href="#s4">[편집]</a></h2>
+<div class="key"><b>핵심</b>반복은 for/foreach/while, 분기는 if와 switch 식이다. 패턴 매칭을 쓰면 형식, 속성, 범위, 배열 모양까지 한 식으로 나눈다</div>
+<h3 id="s4-1"><span class="n">4.1.</span>연산자<a class="edit" href="#s4-1">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>분류</th><th>연산자</th><th>메모</th></tr>
+  <tr><td>산술</td><td>+ - * / % ++ --</td><td>정수끼리 /는 몫만 (7 / 2 = 3), %는 나머지, 부호는 왼쪽 피연산자를 따름</td></tr>
+  <tr><td>비교</td><td>== != < > <= >=</td><td>string의 ==는 내용 비교</td></tr>
+  <tr><td>논리</td><td>&& || !</td><td>단락 평가, 왼쪽으로 결과가 정해지면 오른쪽은 실행 안 됨</td></tr>
+  <tr><td>비트</td><td>& | ^ ~ << >> >>></td><td>>>>는 부호 없는 오른쪽 시프트 (C# 11)</td></tr>
+  <tr><td>null</td><td>?? ??= ?. ?[]</td><td>3.5절</td></tr>
+  <tr><td>조건</td><td>a ? b : c</td><td>삼항 연산자</td></tr>
+  <tr><td>범위</td><td>^1  1..3  ..2</td><td>끝에서부터 인덱스와 범위</td></tr>
+  <tr><td>형식</td><td>is as typeof nameof sizeof default</td><td>nameof는 이름을 문자열로 (리팩터링에 안전)</td></tr>
+  <tr><td>checked</td><td>checked(x + y)</td><td>오버플로가 나면 OverflowException</td></tr>
+</table></div>
+<pre><code>int[] a = [10, 20, 30, 40, 50];
+Console.WriteLine(a[^1]);                 // 50, 끝에서 첫 번째
+Console.WriteLine(string.Join(",", a[1..3]));   // 20,30
+Console.WriteLine(string.Join(",", a[..2]));    // 10,20</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>50
+20,30
+10,20</code></pre></div>
+<h3 id="s4-2"><span class="n">4.2.</span>반복문<a class="edit" href="#s4-2">[편집]</a></h3>
+<pre><code>for (int i = 0; i &lt; 3; i++) Console.Write(i);
+foreach (var ch in "abc") Console.Write(ch);
+int n = 3;
+while (n-- &gt; 0) Console.Write(n);
+do { n++; } while (n &lt; 2);
+Console.WriteLine();</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>012abc210</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>문</th><th>쓰는 곳</th><th>주의</th></tr>
+  <tr><td>for</td><td>횟수를 알 때</td><td>인덱스 범위 실수 (off-by-one)</td></tr>
+  <tr><td>foreach</td><td>컬렉션 순회</td><td>순회 중 컬렉션을 바꾸면 예외 (List)</td></tr>
+  <tr><td>while</td><td>조건이 참인 동안</td><td>조건을 바꾸는 코드가 있어야 끝남</td></tr>
+  <tr><td>do-while</td><td>최소 한 번은 실행</td><td>조건 검사가 뒤</td></tr>
+  <tr><td>break, continue</td><td>반복 탈출, 다음 반복</td><td>goto는 거의 쓰지 않음</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 124" class="dg" role="img" aria-label="반복과 분기 중 상황에 맞는 문장을 고르는 그림"><rect x="240" y="6" width="160" height="34" rx="4" class="b0"/><text x="320.0" y="27.0" class="t">무엇을 고르나</text><rect x="6" y="70" width="140" height="40" rx="4" class="b1"/><text x="76.0" y="86.5" class="t">반복할 횟수를 안다</text><text x="76.0" y="101.5" class="s">for</text><rect x="166" y="70" width="140" height="40" rx="4" class="b1"/><text x="236.0" y="86.5" class="t">컬렉션의 각 원소</text><text x="236.0" y="101.5" class="s">foreach</text><rect x="326" y="70" width="140" height="40" rx="4" class="b1"/><text x="396.0" y="86.5" class="t">조건이 참인 동안</text><text x="396.0" y="101.5" class="s">while</text><rect x="486" y="70" width="148" height="40" rx="4" class="b1"/><text x="560.0" y="86.5" class="t">값에 따라 갈래</text><text x="560.0" y="101.5" class="s">switch 식</text><path d="M290 40 L76 70" class="ar"/><path d="M82.3 64.6 L76 70 L83.6 73.5" class="ar"/><path d="M310 40 L236 70" class="ar"/><path d="M240.8 63.2 L236 70 L244.2 71.5" class="ar"/><path d="M330 40 L396 70" class="ar"/><path d="M387.8 71.2 L396 70 L391.5 63.0" class="ar"/><path d="M350 40 L560 70" class="ar"/><path d="M552.4 73.5 L560 70 L553.7 64.6" class="ar"/></svg>
+  <figcaption>제어문 고르기</figcaption>
+</figure>
+<h3 id="s4-3"><span class="n">4.3.</span>switch 식과 패턴 매칭<a class="edit" href="#s4-3">[편집]</a></h3>
+<p>switch 식은 값을 돌려주는 식이고 모든 경우를 다뤄야 한다. 빠뜨리면 경고가 나고, 런타임에 맞는 갈래가 없으면 예외가 난다. 패턴은 is 식, switch 문, switch 식에서 똑같이 쓴다.</p>
+<pre><code>public record Point(int X, int Y);
+public abstract record Shape;
+public record Circle(double R) : Shape;
+public record Rect(double W, double H) : Shape;</code></pre>
+<pre><code>public static string Grade(int score) =&gt; score switch
+{
+    &gt;= 90 =&gt; "A",
+    &gt;= 80 =&gt; "B",
+    &gt;= 70 =&gt; "C",
+    _ =&gt; "F",
+};
+
+public static double Area(Shape s) =&gt; s switch
+{
+    Circle { R: var r } =&gt; Math.PI * r * r,
+    Rect(var w, var h) =&gt; w * h,
+    _ =&gt; throw new ArgumentException("unknown shape"),
+};
+
+public static string Describe(object o) =&gt; o switch
+{
+    null =&gt; "null",
+    int n when n &lt; 0 =&gt; "음수",
+    int =&gt; "정수",
+    string { Length: 0 } =&gt; "빈 문자열",
+    string s =&gt; $"문자열 {s}",
+    Point { X: 0, Y: 0 } =&gt; "원점",
+    Point(var x, _) when x &gt; 0 =&gt; "오른쪽",
+    int[] { Length: &gt; 2 } =&gt; "긴 배열",
+    _ =&gt; "기타",
+};
+
+public static string Ends(int[] a) =&gt; a switch
+{
+    [] =&gt; "빈 배열",
+    [1, .., 9] =&gt; "1로 시작해 9로 끝남",
+    [var first, ..] =&gt; $"첫 원소 {first}",
+};</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>B
+3.14
+긴 배열
+1로 시작해 9로 끝남 / 첫 원소 7 / 빈 배열
+원점 빈 문자열 음수</code></pre></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 180" class="dg" role="img" aria-label="switch에서 쓰는 패턴 종류 아홉 가지"><rect x="6.0" y="8" width="200.0" height="44" rx="4" class="b0"/><text x="106.0" y="26.5" class="t">상수</text><text x="106.0" y="41.5" class="s">null, 0, "a"</text><rect x="220.0" y="8" width="200.0" height="44" rx="4" class="b0"/><text x="320.0" y="26.5" class="t">관계</text><text x="320.0" y="41.5" class="s">&gt;= 90, &lt; 0</text><rect x="434.0" y="8" width="200.0" height="44" rx="4" class="b0"/><text x="534.0" y="26.5" class="t">형식</text><text x="534.0" y="41.5" class="s">int n, string</text><rect x="6.0" y="64" width="200.0" height="44" rx="4" class="b0"/><text x="106.0" y="82.5" class="t">속성</text><text x="106.0" y="97.5" class="s">{ Length: &gt; 2 }</text><rect x="220.0" y="64" width="200.0" height="44" rx="4" class="b0"/><text x="320.0" y="82.5" class="t">위치</text><text x="320.0" y="97.5" class="s">Point(var x, _)</text><rect x="434.0" y="64" width="200.0" height="44" rx="4" class="b0"/><text x="534.0" y="82.5" class="t">리스트</text><text x="534.0" y="97.5" class="s">[1, .., 9]</text><rect x="6.0" y="120" width="200.0" height="44" rx="4" class="b1"/><text x="106.0" y="138.5" class="t">논리</text><text x="106.0" y="153.5" class="s">and, or, not</text><rect x="220.0" y="120" width="200.0" height="44" rx="4" class="b1"/><text x="320.0" y="138.5" class="t">var / 버림</text><text x="320.0" y="153.5" class="s">var x, _</text><rect x="434.0" y="120" width="200.0" height="44" rx="4" class="b1"/><text x="534.0" y="138.5" class="t">when 조건</text><text x="534.0" y="153.5" class="s">int n when n &lt; 0</text></svg>
+  <figcaption>패턴 지도</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>패턴</th><th>예</th><th>뜻</th></tr>
+  <tr><td>상수</td><td>null => "null"</td><td>값이 같은가</td></tr>
+  <tr><td>관계</td><td>>= 90 => "A"</td><td>비교 (C# 9)</td></tr>
+  <tr><td>형식</td><td>int => "정수"</td><td>형식이 맞으면 매칭</td></tr>
+  <tr><td>속성</td><td>string { Length: 0 }</td><td>속성 값이 조건에 맞는가, 중첩 가능</td></tr>
+  <tr><td>위치</td><td>Rect(var w, var h)</td><td>record나 튜플을 분해해서 검사</td></tr>
+  <tr><td>리스트</td><td>[1, .., 9]</td><td>배열이나 리스트의 모양 검사 (C# 11)</td></tr>
+  <tr><td>논리</td><td>>= 0 and < 10</td><td>and, or, not 결합</td></tr>
+  <tr><td>when</td><td>int n when n < 0</td><td>패턴 뒤에 추가 조건</td></tr>
+</table></div>
+<div class="note">switch 식의 마지막 _ 는 나머지 전부를 받는 버림 패턴이다. sealed 계층이나 enum에서도 모든 경우를 나열하면 컴파일러가 빠진 경우를 알려 준다.</div>
+<h2 id="s5"><span class="n">5.</span>메서드<a class="edit" href="#s5">[편집]</a></h2>
+<div class="key"><b>핵심</b>매개변수는 값, ref, out, in으로 전달 방식을 고르고, 선택 매개변수와 명명된 인수로 호출을 읽기 쉽게 만든다</div>
+<h3 id="s5-1"><span class="n">5.1.</span>선언과 호출<a class="edit" href="#s5-1">[편집]</a></h3>
+<pre><code>static int Sum(params ReadOnlySpan&lt;int&gt; xs)   // C# 13: params 컬렉션
+{
+    int t = 0;
+    foreach (var x in xs) t += x;
+    return t;
+}
+
+static void Greet(string name, string greeting = "안녕") =&gt;
+    Console.WriteLine($"{greeting}, {name}");
+
+static bool TryDivide(int a, int b, out int result)
+{
+    result = 0;
+    if (b == 0) return false;
+    result = a / b;
+    return true;
+}
+
+static void Swap(ref int a, ref int b) =&gt; (a, b) = (b, a);
+
+static (int Min, int Max) MinMax(int[] xs) =&gt; (xs.Min(), xs.Max());   // 튜플 반환</code></pre>
+<pre><code>Console.WriteLine(Sum(1, 2, 3));
+Greet("민", greeting: "반가워");        // 명명된 인수
+if (TryDivide(7, 2, out var q)) Console.WriteLine(q);
+int x = 1, y = 2; Swap(ref x, ref y); Console.WriteLine($"{x} {y}");
+var (lo, hi) = MinMax([4, 9, 2]);
+Console.WriteLine($"{lo} {hi}");</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>6
+반가워, 민
+3
+2 1
+2 9</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>요소</th><th>문법</th><th>메모</th></tr>
+  <tr><td>식 본문</td><td>int Sq(int x) => x * x;</td><td>한 식이면 화살표로</td></tr>
+  <tr><td>선택 매개변수</td><td>string g = "안녕"</td><td>기본값은 컴파일 타임 상수</td></tr>
+  <tr><td>명명된 인수</td><td>Greet("민", greeting: "반가워")</td><td>순서와 상관없이 의미를 드러냄</td></tr>
+  <tr><td>params</td><td>params ReadOnlySpan<int> xs</td><td>C# 13부터 배열 말고 span, List 등도 가능</td></tr>
+  <tr><td>튜플 반환</td><td>(int Min, int Max) M()</td><td>값 여러 개를 이름 붙여 반환</td></tr>
+  <tr><td>오버로드</td><td>같은 이름, 다른 매개변수</td><td>반환 형식만 다른 것은 불가</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 140" class="dg" role="img" aria-label="값, ref, out, in 네 가지 매개변수 전달 방식 비교"><rect x="6.0" y="10" width="146.5" height="34" rx="4" class="b2"/><text x="79.2" y="31.0" class="t">값 (기본)</text><path d="M79.2 44 L79.2 62" class="ar"/><path d="M74.7 55.0 L79.2 62 L83.7 55.0" class="ar"/><rect x="6.0" y="62" width="146.5" height="44" rx="4" class="b2"/><text x="79.2" y="80.5" class="t">복사본 전달</text><text x="79.2" y="95.5" class="s">호출한 쪽 변수는 그대로</text><rect x="166.5" y="10" width="146.5" height="34" rx="4" class="b1"/><text x="239.8" y="31.0" class="t">ref</text><path d="M239.8 44 L239.8 62" class="ar"/><path d="M235.3 55.0 L239.8 62 L244.3 55.0" class="ar"/><rect x="166.5" y="62" width="146.5" height="44" rx="4" class="b2"/><text x="239.8" y="80.5" class="t">변수 자체를 전달</text><text x="239.8" y="95.5" class="s">읽기/쓰기, 먼저 초기화</text><rect x="327.0" y="10" width="146.5" height="34" rx="4" class="b1"/><text x="400.2" y="31.0" class="t">out</text><path d="M400.2 44 L400.2 62" class="ar"/><path d="M395.7 55.0 L400.2 62 L404.7 55.0" class="ar"/><rect x="327.0" y="62" width="146.5" height="44" rx="4" class="b2"/><text x="400.2" y="80.5" class="t">변수 자체를 전달</text><text x="400.2" y="95.5" class="s">메서드가 반드시 대입</text><rect x="487.5" y="10" width="146.5" height="34" rx="4" class="b0"/><text x="560.8" y="31.0" class="t">in</text><path d="M560.8 44 L560.8 62" class="ar"/><path d="M556.3 55.0 L560.8 62 L565.3 55.0" class="ar"/><rect x="487.5" y="62" width="146.5" height="44" rx="4" class="b2"/><text x="560.8" y="80.5" class="t">읽기 전용 참조</text><text x="560.8" y="95.5" class="s">큰 struct 복사 비용 절약</text><text x="320" y="128" class="s">호출 문법: M(x)  M(ref x)  M(out x)  M(in x) 또는 M(x)</text></svg>
+  <figcaption>매개변수 전달 방식</figcaption>
+</figure>
+<h3 id="s5-2"><span class="n">5.2.</span>로컬 함수와 람다<a class="edit" href="#s5-2">[편집]</a></h3>
+<pre><code>int Fib(int n) =&gt; n &lt; 2 ? n : Fib(n - 1) + Fib(n - 2);   // 로컬 함수
+Func&lt;int, int&gt; square = v =&gt; v * v;                       // 람다
+Func&lt;int, int&gt; twice = static v =&gt; v * 2;                 // 캡처 없는 static 람다
+Console.WriteLine($"{Fib(10)} {square(7)} {twice(4)}");
+Console.WriteLine("  hello  ".IsBlank + " " + "abcdef".Truncate(3) + " " + string.Join2("a", "b"));</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>55 49 8
+False abc... a-b</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>요소</th><th>메모</th></tr>
+  <tr><td>로컬 함수</td><td>메서드 안에 선언, 재귀 가능, 이름이 있어 읽기 쉬움</td></tr>
+  <tr><td>람다</td><td>x => x * x, Func나 Action에 담음, 바깥 변수를 캡처할 수 있음</td></tr>
+  <tr><td>static 람다</td><td>캡처 금지, 의도치 않은 클로저 할당을 막음</td></tr>
+  <tr><td>식 본문과 블록 본문</td><td>x => x + 1  /  x => { ...; return y; }</td></tr>
+</table></div>
+<h3 id="s5-3"><span class="n">5.3.</span>확장 메서드와 C# 14 확장 멤버<a class="edit" href="#s5-3">[편집]</a></h3>
+<p>확장 메서드는 기존 형식을 건드리지 않고 메서드처럼 호출되는 정적 메서드를 붙이는 방법이다. 정적 클래스 안에서 첫 매개변수에 this를 붙인다. LINQ도 이 방식이다. C# 14의 extension 블록은 메서드뿐 아니라 속성과 정적 멤버도 확장하게 해 준다.</p>
+<pre><code>// C# 14: extension 블록으로 확장 속성과 정적 확장을 선언한다
+extension(string s)
+{
+    public bool IsBlank =&gt; string.IsNullOrWhiteSpace(s);
+    public string Truncate(int max) =&gt; s.Length &lt;= max ? s : s[..max] + "...";
+}
+
+extension(string)
+{
+    public static string Join2(string a, string b) =&gt; a + "-" + b;
+}</code></pre>
+<div class="note">this 방식도 계속 지원되고 호출 코드는 같다. 새 코드에서 속성이나 정적 확장이 필요할 때 extension 블록을 쓴다.</div>
+<h2 id="s6"><span class="n">6.</span>클래스와 객체<a class="edit" href="#s6">[편집]</a></h2>
+<div class="key"><b>핵심</b>class는 동작과 상태를 가진 참조 형식, record는 값 기반 동등성이 붙은 데이터용 형식, struct는 작고 불변인 값이다</div>
+<h3 id="s6-1"><span class="n">6.1.</span>클래스와 속성<a class="edit" href="#s6-1">[편집]</a></h3>
+<p>속성(property)은 필드를 감싼 get/set 쌍이다. init은 객체 초기화 때만 설정을 허용하고, required는 그 멤버를 빠뜨리면 컴파일 오류로 막는다. C# 14의 field 키워드는 자동 속성에 검증 로직을 붙일 때 별도 필드를 선언하지 않고 컴파일러가 만든 백킹 필드를 가리킨다.</p>
+<pre><code>public class Person
+{
+    public required string Name { get; init; }       // 필수 + 초기화 때만 설정
+    public int Age { get; set; }
+
+    public string Email
+    {
+        get;
+        set =&gt; field = value?.Trim().ToLowerInvariant() ?? "";   // C# 14: field 키워드
+    } = "";
+
+    public string Display =&gt; $"{Name} ({Age})";
+}</code></pre>
+<pre><code>public class Service(string name, int retry = 3)    // 주 생성자(C# 12)
+{
+    public string Name { get; } = name;
+    public int Retry =&gt; retry;                        // 매개변수를 필드처럼 캡처
+}</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>접근 한정자</th><th>접근 범위</th></tr>
+  <tr><td>public</td><td>어디서나</td></tr>
+  <tr><td>internal</td><td>같은 어셈블리 (기본값, 최상위 형식)</td></tr>
+  <tr><td>private</td><td>같은 형식 안 (기본값, 멤버)</td></tr>
+  <tr><td>protected</td><td>같은 형식과 파생 형식</td></tr>
+  <tr><td>private protected</td><td>같은 어셈블리의 파생 형식</td></tr>
+  <tr><td>protected internal</td><td>같은 어셈블리 또는 파생 형식</td></tr>
+  <tr><td>file</td><td>같은 소스 파일 (C# 11)</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 210" class="dg" role="img" aria-label="접근 한정자를 범위가 넓은 순서로 겹쳐 놓은 그림"><rect x="40" y="10" width="560" height="40" rx="4" class="b2"/><text x="320.0" y="34.0" class="t">public: 어디서나</text><rect x="100" y="60" width="440" height="40" rx="4" class="b1"/><text x="320.0" y="84.0" class="t">internal / protected internal: 같은 어셈블리 또는 파생</text><rect x="160" y="110" width="320" height="40" rx="4" class="b1"/><text x="320.0" y="134.0" class="t">protected / private protected: 파생 형식</text><rect x="220" y="160" width="200" height="40" rx="4" class="b0"/><text x="320.0" y="184.0" class="t">private: 같은 형식</text></svg>
+  <figcaption>접근 범위는 안쪽일수록 좁다</figcaption>
+</figure>
+<h3 id="s6-2"><span class="n">6.2.</span>상속과 다형성<a class="edit" href="#s6-2">[편집]</a></h3>
+<p>C#은 클래스를 하나만 상속하고 인터페이스는 여러 개 구현한다. 파생 형식이 재정의할 메서드는 부모에서 virtual 또는 abstract로 표시하고 자식에서 override한다. sealed는 더 이상 상속하거나 재정의하지 못하게 막는다. 부모 타입 변수에 자식 객체를 담아 호출하면 실제 객체의 메서드가 불린다.</p>
+<pre><code>public abstract class Animal(string name)
+{
+    public string Name { get; } = name;
+    public abstract string Sound();
+    public virtual string Speak() =&gt; $"{Name}: {Sound()}";
+}
+public class Dog(string name) : Animal(name)
+{
+    public override string Sound() =&gt; "멍";
+}
+public sealed class Puppy(string name) : Dog(name)
+{
+    public override string Sound() =&gt; "낑";
+}</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 200" class="dg" role="img" aria-label="Animal을 Dog가, Dog를 Puppy가 상속하고 Sound를 override하는 구조"><rect x="250" y="8" width="140" height="40" rx="4" class="b0"/><text x="320.0" y="24.5" class="t">Animal (abstract)</text><text x="320.0" y="39.5" class="s">Sound() 추상</text><rect x="250" y="78" width="140" height="40" rx="4" class="b1"/><text x="320.0" y="94.5" class="t">Dog</text><text x="320.0" y="109.5" class="s">Sound() =&gt; "멍"</text><rect x="250" y="148" width="140" height="40" rx="4" class="b1"/><text x="320.0" y="164.5" class="t">Puppy (sealed)</text><text x="320.0" y="179.5" class="s">Sound() =&gt; "낑"</text><path d="M320 78 L320 48" class="ar"/><path d="M324.5 55.0 L320 48 L315.5 55.0" class="ar"/><path d="M320 148 L320 118" class="ar"/><path d="M324.5 125.0 L320 118 L315.5 125.0" class="ar"/><text x="430" y="100" class="s l">파생 → 부모 화살표</text><text x="430" y="170" class="s l">Animal a = new Puppy("몽이")</text><text x="430" y="186" class="s l">a.Speak() → 몽이: 낑</text></svg>
+  <figcaption>상속 구조</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>키워드</th><th>뜻</th></tr>
+  <tr><td>virtual</td><td>파생 형식이 재정의할 수 있는 메서드</td></tr>
+  <tr><td>abstract</td><td>구현 없이 선언만, 파생 형식이 반드시 구현</td></tr>
+  <tr><td>override</td><td>부모의 virtual, abstract 재정의</td></tr>
+  <tr><td>sealed</td><td>더 이상 상속이나 재정의 금지</td></tr>
+  <tr><td>new</td><td>이름 숨김 (다형성이 아님, 거의 쓰지 않음)</td></tr>
+  <tr><td>base</td><td>부모 멤버 호출</td></tr>
+</table></div>
+<h3 id="s6-3"><span class="n">6.3.</span>인터페이스<a class="edit" href="#s6-3">[편집]</a></h3>
+<p>인터페이스는 구현이 지켜야 할 계약이다. C# 8부터 기본 구현 메서드를 둘 수 있고, static abstract 멤버는 제네릭 수학 같은 형식 수준 계약을 표현한다. 의존성 주입에서 구체 형식 대신 인터페이스를 받으면 테스트 때 가짜 구현으로 바꿔 끼우기 쉽다.</p>
+<pre><code>public interface ILogger
+{
+    void Log(string msg);
+    void Warn(string msg) =&gt; Log("WARN " + msg);      // 기본 구현 메서드
+}
+public class ConsoleLogger : ILogger
+{
+    public void Log(string msg) =&gt; Console.WriteLine(msg);
+}
+public interface IParse&lt;T&gt; where T : IParse&lt;T&gt;
+{
+    static abstract T Parse(string s);                // static abstract 멤버
+}</code></pre>
+<h3 id="s6-4"><span class="n">6.4.</span>record, struct, enum<a class="edit" href="#s6-4">[편집]</a></h3>
+<p>record는 속성 몇 개로 데이터를 표현하고 값 기반 동등성, 읽기 좋은 ToString, with 식을 컴파일러가 만들어 준다. record class는 참조 형식이고 record struct는 값 형식이다. readonly struct는 모든 필드가 읽기 전용임을 컴파일러가 강제한다.</p>
+<pre><code>public record Customer(string Id, string Name);        // 값 기반 동등성, with 식, Deconstruct
+public record struct Money(decimal Amount, string Currency);
+public readonly struct Vec(double x, double y)
+{
+    public double X { get; } = x;
+    public double Y { get; } = y;
+    public static Vec operator +(Vec a, Vec b) =&gt; new(a.X + b.X, a.Y + b.Y);
+}
+public enum Level { Low = 1, Mid, High }</code></pre>
+<pre><code>var p = new Person { Name = "민", Age = 30, Email = "  Min@Example.COM " };
+Console.WriteLine(p.Display + " " + p.Email);
+
+var c1 = new Customer("c1", "Kim");
+var c2 = c1 with { Name = "Lee" };            // 비파괴적 변경
+Console.WriteLine($"{c1} {c2} {c1 == new Customer("c1", "Kim")}");
+
+Animal a = new Puppy("몽이");
+Console.WriteLine(a.Speak());
+
+var g = new Grid(); g[1, 2] = 7; Console.WriteLine(g[1, 2]);
+Console.WriteLine(new Service("api").Retry + " " + (new Vec(1, 2) + new Vec(3, 4)).X);
+Console.WriteLine(Level.Mid + " " + (int)Level.High);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>민 (30) min@example.com
+Customer { Id = c1, Name = Kim } Customer { Id = c1, Name = Lee } True
+몽이: 낑
+7
+3 4
+Mid 3</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>형식</th><th>종류</th><th>동등성</th><th>언제 쓰나</th></tr>
+  <tr><td>class</td><td>참조</td><td>참조 비교</td><td>동작과 변경 가능한 상태가 있는 객체, 서비스</td></tr>
+  <tr><td>record (class)</td><td>참조</td><td>값 비교</td><td>DTO, 메시지, 불변 데이터, with로 복사 변경</td></tr>
+  <tr><td>struct</td><td>값</td><td>필드 비교</td><td>작고 단일 값에 가까운 것 (좌표, 금액)</td></tr>
+  <tr><td>record struct</td><td>값</td><td>값 비교</td><td>작은 불변 값 + 값 동등성</td></tr>
+  <tr><td>enum</td><td>값</td><td>값 비교</td><td>이름 붙은 고정 선택지</td></tr>
+  <tr><td>interface</td><td>계약</td><td>-</td><td>구현 교체와 다중 구현</td></tr>
+</table></div>
+<p>struct를 고르는 기준은 두 가지 권고가 함께 있다. 옛 설계 지침은 단일 값, 16바이트 미만, 불변, 박싱이 드문 경우를 조건으로 들었고, 현재 형식 선택 안내는 대략 64바이트 이하의 작은 데이터와 값 의미가 필요할 때를 든다. 기본은 class이고 struct는 측정이나 의미가 분명할 때만 쓴다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 176" class="dg" role="img" aria-label="새 형식을 만들 때 class, record, struct, enum, interface 중 고르는 흐름"><rect x="240" y="6" width="160" height="34" rx="4" class="b0"/><text x="320.0" y="27.0" class="t">새 형식이 필요하다</text><rect x="6" y="70" width="140" height="40" rx="4" class="b1"/><text x="76.0" y="86.5" class="t">동작과 상태</text><text x="76.0" y="101.5" class="s">class</text><rect x="166" y="70" width="140" height="40" rx="4" class="b1"/><text x="236.0" y="86.5" class="t">데이터 위주 참조</text><text x="236.0" y="101.5" class="s">record</text><rect x="326" y="70" width="140" height="40" rx="4" class="b1"/><text x="396.0" y="86.5" class="t">작은 값 하나</text><text x="396.0" y="101.5" class="s">struct / record struct</text><rect x="486" y="70" width="148" height="40" rx="4" class="b1"/><text x="560.0" y="86.5" class="t">고정 선택지</text><text x="560.0" y="101.5" class="s">enum</text><path d="M290 40 L76 70" class="ar"/><path d="M82.3 64.6 L76 70 L83.6 73.5" class="ar"/><path d="M310 40 L236 70" class="ar"/><path d="M240.8 63.2 L236 70 L244.2 71.5" class="ar"/><path d="M330 40 L396 70" class="ar"/><path d="M387.8 71.2 L396 70 L391.5 63.0" class="ar"/><path d="M350 40 L560 70" class="ar"/><path d="M552.4 73.5 L560 70 L553.7 64.6" class="ar"/><rect x="166" y="130" width="300" height="34" rx="4" class="b2"/><text x="316.0" y="151.0" class="t">계약만 필요하면 interface</text></svg>
+  <figcaption>형식 고르기</figcaption>
+</figure>
+<h3 id="s6-5"><span class="n">6.5.</span>인덱서, 연산자 오버로드, 객체 초기화<a class="edit" href="#s6-5">[편집]</a></h3>
+<pre><code>public class Grid
+{
+    private readonly int[,] _cells = new int[3, 3];
+    public int this[int r, int c]                       // 인덱서
+    {
+        get =&gt; _cells[r, c];
+        set =&gt; _cells[r, c] = value;
+    }
+}</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>요소</th><th>예</th><th>메모</th></tr>
+  <tr><td>인덱서</td><td>public int this[int r, int c]</td><td>객체를 배열처럼 접근</td></tr>
+  <tr><td>연산자 오버로드</td><td>public static Vec operator +(Vec a, Vec b)</td><td>값 형식에 자연스러움, 정적 메서드</td></tr>
+  <tr><td>객체 초기화</td><td>new Person { Name = "민", Age = 30 }</td><td>init 속성도 여기서 설정</td></tr>
+  <tr><td>대상 형식 new</td><td>Person p = new() { ... };</td><td>왼쪽 형식으로 추론</td></tr>
+  <tr><td>분해</td><td>var (id, name) = customer;</td><td>record는 자동, 직접 Deconstruct 정의 가능</td></tr>
+  <tr><td>partial</td><td>partial class</td><td>한 형식을 여러 파일로 나눔, 소스 생성기와 함께 씀</td></tr>
+  <tr><td>static</td><td>static class</td><td>인스턴스 없이 멤버만, 유틸리티와 확장 메서드</td></tr>
+</table></div>
+<h2 id="s7"><span class="n">7.</span>제네릭<a class="edit" href="#s7">[편집]</a></h2>
+<div class="key"><b>핵심</b>제네릭은 형식을 매개변수로 받아 박싱 없이 안전하게 재사용한다. where 제약으로 쓸 수 있는 연산을 제한하고, 공변과 반공변으로 대입 가능성을 넓힌다</div>
+<h3 id="s7-1"><span class="n">7.1.</span>제네릭 형식과 메서드<a class="edit" href="#s7-1">[편집]</a></h3>
+<p>List<T>, Dictionary<K,V>처럼 형식을 <T>로 받는다. 컴파일 타임에 형식이 검사되므로 object를 거치는 캐스트와 박싱이 없다. 쓰는 쪽은 대부분 형식 인수를 컴파일러가 추론한다.</p>
+<pre><code>public class Box&lt;T&gt;(T value) where T : notnull
+{
+    public T Value { get; } = value;
+    public Box&lt;TOut&gt; Map&lt;TOut&gt;(Func&lt;T, TOut&gt; f) where TOut : notnull =&gt; new(f(Value));
+}
+
+public static class Util
+{
+    public static T Max&lt;T&gt;(T a, T b) where T : IComparable&lt;T&gt; =&gt; a.CompareTo(b) &gt;= 0 ? a : b;
+    public static T Sum&lt;T&gt;(IEnumerable&lt;T&gt; xs) where T : INumber&lt;T&gt;   // 제네릭 수학
+    {
+        T total = T.Zero;
+        foreach (var x in xs) total += x;
+        return total;
+    }
+    public static T Create&lt;T&gt;() where T : new() =&gt; new T();
+}</code></pre>
+<div class="tbl"><table class="wiki">
+  <tr><th>제약</th><th>뜻</th></tr>
+  <tr><td>where T : class / struct</td><td>참조 형식 / 값 형식만</td></tr>
+  <tr><td>where T : notnull</td><td>null이 아닌 형식</td></tr>
+  <tr><td>where T : new()</td><td>매개변수 없는 생성자 필요</td></tr>
+  <tr><td>where T : IComparable<T></td><td>특정 인터페이스 구현</td></tr>
+  <tr><td>where T : BaseClass</td><td>특정 기반 클래스 파생</td></tr>
+  <tr><td>where T : INumber<T></td><td>산술 연산이 있는 숫자 형식 (제네릭 수학)</td></tr>
+  <tr><td>where T : allows ref struct</td><td>ref struct도 허용 (C# 13)</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 148" class="dg" role="img" aria-label="제약 없는 T에서 제약이 붙을수록 사용할 수 있는 멤버가 늘어나는 구조"><rect x="220" y="6" width="200" height="34" rx="4" class="b0"/><text x="320.0" y="19.5" class="t">T (제약 없음)</text><text x="320.0" y="34.5" class="s">object 멤버만</text><rect x="30" y="70" width="180" height="40" rx="4" class="b1"/><text x="120.0" y="86.5" class="t">where T : IComparable&lt;T&gt;</text><text x="120.0" y="101.5" class="s">CompareTo 사용</text><rect x="230" y="70" width="180" height="40" rx="4" class="b1"/><text x="320.0" y="86.5" class="t">where T : new()</text><text x="320.0" y="101.5" class="s">new T() 사용</text><rect x="430" y="70" width="180" height="40" rx="4" class="b1"/><text x="520.0" y="86.5" class="t">where T : INumber&lt;T&gt;</text><text x="520.0" y="101.5" class="s">+ - * / 연산</text><path d="M260 40 L120 70" class="ar"/><path d="M125.9 64.1 L120 70 L127.8 72.9" class="ar"/><path d="M320 40 L320 70" class="ar"/><path d="M315.5 63.0 L320 70 L324.5 63.0" class="ar"/><path d="M380 40 L520 70" class="ar"/><path d="M512.2 72.9 L520 70 L514.1 64.1" class="ar"/><text x="320" y="136" class="s">제약을 붙일수록 T로 할 수 있는 일이 늘고 쓸 수 있는 형식은 줄어든다</text></svg>
+  <figcaption>제약과 가능한 일</figcaption>
+</figure>
+<h3 id="s7-2"><span class="n">7.2.</span>공변성과 반공변성<a class="edit" href="#s7-2">[편집]</a></h3>
+<p>IEnumerable<string>을 IEnumerable<object>에 대입할 수 있는 것이 공변성이다. 꺼내기만 하는 인터페이스는 out T, 넣기만 하는 인터페이스는 in T로 표시하면 컴파일러가 방향을 허용한다.</p>
+<pre><code>public interface IProducer&lt;out T&gt; { T Get(); }       // 공변: 꺼내기만
+public interface IConsumer&lt;in T&gt; { void Put(T t); }  // 반공변: 넣기만</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 144" class="dg" role="img" aria-label="공변은 파생에서 부모로, 반공변은 부모에서 파생으로 대입되는 방향"><rect x="30" y="20" width="150" height="36" rx="4" class="b2"/><text x="105.0" y="42.0" class="t">IProducer&lt;string&gt;</text><rect x="250" y="20" width="150" height="36" rx="4" class="b2"/><text x="325.0" y="42.0" class="t">IProducer&lt;object&gt;</text><path d="M180 38 L250 38" class="ar"/><path d="M243.0 42.5 L250 38 L243.0 33.5" class="ar"/><text x="215" y="14" class="s">공변 out</text><rect x="30" y="90" width="150" height="36" rx="4" class="b2"/><text x="105.0" y="112.0" class="t">IConsumer&lt;object&gt;</text><rect x="250" y="90" width="150" height="36" rx="4" class="b2"/><text x="325.0" y="112.0" class="t">IConsumer&lt;string&gt;</text><path d="M180 108 L250 108" class="ar"/><path d="M243.0 112.5 L250 108 L243.0 103.5" class="ar"/><text x="215" y="84" class="s">반공변 in</text><text x="520" y="40" class="s">파생 → 부모 방향 대입</text><text x="520" y="110" class="s">부모 → 파생 방향 대입</text></svg>
+  <figcaption>대입 방향</figcaption>
+</figure>
+<div class="note">List<string>은 List<object>에 대입되지 않는다. 읽기와 쓰기가 모두 있어 안전하지 않기 때문이다. 공변은 IEnumerable<T>, IReadOnlyList<T> 같은 읽기 전용 인터페이스에서 열려 있다.</div>
+<h2 id="s8"><span class="n">8.</span>컬렉션과 LINQ<a class="edit" href="#s8">[편집]</a></h2>
+<div class="key"><b>핵심</b>상황에 맞는 컬렉션을 고르고 LINQ로 선언적으로 변환한다. 쿼리는 열거할 때 실행되는 지연 실행이다</div>
+<h3 id="s8-1"><span class="n">8.1.</span>컬렉션<a class="edit" href="#s8-1">[편집]</a></h3>
+<p>컬렉션 식([...])은 C# 12부터 배열, List, Span, 읽기 전용 인터페이스 등 여러 형식을 같은 문법으로 만든다. 스프레드(..)로 다른 컬렉션을 풀어 넣는다.</p>
+<pre><code>List&lt;int&gt; list = [3, 1, 2];                          // 컬렉션 식(C# 12)
+int[] more = [.. list, 10, 11];                     // 스프레드
+var dict = new Dictionary&lt;string, int&gt; { ["a"] = 1, ["b"] = 2 };
+var set = new HashSet&lt;string&gt; { "x", "y", "x" };
+var queue = new Queue&lt;int&gt;(); queue.Enqueue(1); queue.Enqueue(2);
+var stack = new Stack&lt;int&gt;(); stack.Push(1); stack.Push(2);
+
+list.Sort();
+Console.WriteLine($"{string.Join(",", list)} {more.Length} {dict["b"]} {set.Count} {queue.Dequeue()} {stack.Pop()}");
+if (dict.TryGetValue("z", out var v)) Console.WriteLine(v); else Console.WriteLine("z 없음");
+
+ImmutableList&lt;int&gt; frozen1 = list.ToImmutableList();       // 변경하면 새 객체
+FrozenDictionary&lt;string, int&gt; fd = dict.ToFrozenDictionary();  // 읽기 전용, 조회에 최적화
+Console.WriteLine(frozen1.Add(99).Count + " " + frozen1.Count + " " + fd["a"]);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>1,2,3 5 2 2 1 2
+z 없음
+4 3 1</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>컬렉션</th><th>특징</th><th>쓰는 곳</th></tr>
+  <tr><td>T[]</td><td>고정 길이, 가장 빠름</td><td>크기가 정해진 데이터</td></tr>
+  <tr><td>List<T></td><td>가변 배열, 인덱스 접근</td><td>기본 선택</td></tr>
+  <tr><td>Dictionary<K,V></td><td>해시 기반 키 조회</td><td>ID로 찾기</td></tr>
+  <tr><td>HashSet<T></td><td>중복 없는 집합, 집합 연산</td><td>존재 확인, 중복 제거</td></tr>
+  <tr><td>Queue<T> / Stack<T></td><td>선입선출 / 후입선출</td><td>작업 대기열, 되돌리기</td></tr>
+  <tr><td>SortedDictionary<K,V></td><td>키 정렬 유지</td><td>정렬된 순회</td></tr>
+  <tr><td>ImmutableList<T></td><td>변경하면 새 객체</td><td>스레드 간 공유 읽기</td></tr>
+  <tr><td>FrozenDictionary<K,V></td><td>만든 뒤 읽기 전용, 조회 최적화</td><td>시작 시 한 번 만들고 계속 읽는 조회표</td></tr>
+  <tr><td>ConcurrentDictionary<K,V></td><td>스레드 안전</td><td>여러 스레드가 동시에 갱신</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 124" class="dg" role="img" aria-label="용도에 따라 List, Dictionary, HashSet, Queue, 동시성 컬렉션을 고르는 그림"><rect x="240" y="6" width="160" height="34" rx="4" class="b0"/><text x="320.0" y="27.0" class="t">어떤 컬렉션?</text><rect x="6" y="70" width="112" height="44" rx="4" class="b1"/><text x="62.0" y="88.5" class="t">순서대로 담기</text><text x="62.0" y="103.5" class="s">List&lt;T&gt;</text><rect x="132" y="70" width="112" height="44" rx="4" class="b1"/><text x="188.0" y="88.5" class="t">키로 찾기</text><text x="188.0" y="103.5" class="s">Dictionary</text><rect x="258" y="70" width="112" height="44" rx="4" class="b1"/><text x="314.0" y="88.5" class="t">중복 제거</text><text x="314.0" y="103.5" class="s">HashSet&lt;T&gt;</text><rect x="384" y="70" width="112" height="44" rx="4" class="b1"/><text x="440.0" y="88.5" class="t">선입선출</text><text x="440.0" y="103.5" class="s">Queue&lt;T&gt;</text><rect x="510" y="70" width="124" height="44" rx="4" class="b1"/><text x="572.0" y="88.5" class="t">동시 갱신</text><text x="572.0" y="103.5" class="s">Concurrent*</text><path d="M290 40 L62 70" class="ar"/><path d="M68.4 64.6 L62 70 L69.5 73.5" class="ar"/><path d="M305 40 L188 70" class="ar"/><path d="M193.7 63.9 L188 70 L195.9 72.6" class="ar"/><path d="M320 40 L314 70" class="ar"/><path d="M311.0 62.3 L314 70 L319.8 64.0" class="ar"/><path d="M335 40 L440 70" class="ar"/><path d="M432.0 72.4 L440 70 L434.5 63.8" class="ar"/><path d="M350 40 L570 70" class="ar"/><path d="M562.5 73.5 L570 70 L563.7 64.6" class="ar"/></svg>
+  <figcaption>컬렉션 고르기</figcaption>
+</figure>
+<h3 id="s8-2"><span class="n">8.2.</span>LINQ<a class="edit" href="#s8-2">[편집]</a></h3>
+<p>LINQ는 컬렉션, 데이터베이스(EF Core), XML 등을 같은 연산자로 질의한다. 메서드 구문과 쿼리 구문이 있고, 메서드 구문을 훨씬 많이 쓴다. .NET 9부터 CountBy와 AggregateBy가 추가됐다.</p>
+<pre><code>List&lt;Order&gt; orders =
+[
+    new(1, "kim", 120m, "KR"), new(2, "lee", 80m, "KR"),
+    new(3, "kim", 200m, "US"), new(4, "park", 50m, "US"),
+];
+
+var top = orders
+    .Where(o =&gt; o.Total &gt;= 80m)
+    .OrderByDescending(o =&gt; o.Total)
+    .Select(o =&gt; new { o.Customer, o.Total })
+    .ToList();
+
+var byRegion = orders
+    .GroupBy(o =&gt; o.Region)
+    .Select(g =&gt; new { Region = g.Key, Sum = g.Sum(o =&gt; o.Total), Count = g.Count() });
+
+foreach (var r in byRegion) Console.WriteLine($"{r.Region} {r.Sum} {r.Count}");
+Console.WriteLine(string.Join(",", top.Select(t =&gt; t.Customer)));
+
+// 쿼리 구문
+var q = from o in orders where o.Region == "KR" orderby o.Total select o.Id;
+Console.WriteLine(string.Join(",", q));
+
+// CountBy, AggregateBy (.NET 9)
+foreach (var (k, n) in orders.CountBy(o =&gt; o.Customer)) Console.Write($"{k}:{n} ");
+Console.WriteLine();</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>KR 200 2
+US 250 2
+kim,kim,lee
+2,1
+kim:2 lee:1 park:1 </code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>연산자</th><th>뜻</th></tr>
+  <tr><td>Where</td><td>조건으로 거름</td></tr>
+  <tr><td>Select, SelectMany</td><td>변환 / 펼쳐서 변환</td></tr>
+  <tr><td>OrderBy, ThenBy</td><td>정렬 (Descending 버전 있음)</td></tr>
+  <tr><td>GroupBy</td><td>키로 묶기, 각 그룹은 IGrouping</td></tr>
+  <tr><td>Join, GroupJoin</td><td>키로 두 시퀀스 결합</td></tr>
+  <tr><td>Any, All, Count, Sum, Min, Max, Average</td><td>집계와 존재 검사</td></tr>
+  <tr><td>First, FirstOrDefault, Single</td><td>원소 하나 (없을 때 예외 / 기본값)</td></tr>
+  <tr><td>Take, Skip, Distinct, Zip</td><td>자르기, 중복 제거, 두 시퀀스 짝짓기</td></tr>
+  <tr><td>ToList, ToArray, ToDictionary</td><td>결과를 컬렉션으로 확정</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 104" class="dg" role="img" aria-label="orders에 Where, OrderBy, Select를 이어 붙이고 ToList로 확정하는 LINQ 파이프라인"><rect x="6.0" y="20" width="111.2" height="44" rx="4" class="b0"/><text x="61.6" y="46.0" class="t">orders</text><path d="M117.2 42.0 L135.2 42.0" class="ar"/><path d="M128.2 46.5 L135.2 42.0 L128.2 37.5" class="ar"/><rect x="135.2" y="20" width="111.2" height="44" rx="4" class="b1"/><text x="190.8" y="38.5" class="t">Where</text><text x="190.8" y="53.5" class="s">Total &gt;= 80</text><path d="M246.4 42.0 L264.4 42.0" class="ar"/><path d="M257.4 46.5 L264.4 42.0 L257.4 37.5" class="ar"/><rect x="264.4" y="20" width="111.2" height="44" rx="4" class="b1"/><text x="320.0" y="38.5" class="t">OrderBy</text><text x="320.0" y="53.5" class="s">Total 내림차순</text><path d="M375.6 42.0 L393.6 42.0" class="ar"/><path d="M386.6 46.5 L393.6 42.0 L386.6 37.5" class="ar"/><rect x="393.6" y="20" width="111.2" height="44" rx="4" class="b1"/><text x="449.2" y="38.5" class="t">Select</text><text x="449.2" y="53.5" class="s">필요한 속성만</text><path d="M504.8 42.0 L522.8 42.0" class="ar"/><path d="M515.8 46.5 L522.8 42.0 L515.8 37.5" class="ar"/><rect x="522.8" y="20" width="111.2" height="44" rx="4" class="b0"/><text x="578.4" y="38.5" class="t">ToList()</text><text x="578.4" y="53.5" class="s">실행 + 결과</text><text x="320" y="90" class="s">연산자를 점으로 이어 붙이면 파이프라인이 되고 마지막 ToList에서 한 번에 실행된다</text></svg>
+  <figcaption>LINQ 파이프라인</figcaption>
+</figure>
+<h3 id="s8-3"><span class="n">8.3.</span>지연 실행<a class="edit" href="#s8-3">[편집]</a></h3>
+<p>Where, Select 같은 연산자는 쿼리 객체만 만들고 실행하지 않는다. foreach나 ToList를 만나야 원본을 순회한다. 같은 쿼리를 여러 번 열거하면 매번 다시 실행되므로 한 번만 쓸 결과는 ToList로 확정한다. yield return으로 직접 만든 시퀀스도 같은 방식이다.</p>
+<pre><code>var calls = 0;
+var query = orders.Where(o =&gt; { calls++; return o.Total &gt; 60m; });
+Console.WriteLine(calls);                  // 0, 아직 실행 전
+var materialized = query.ToList();         // 여기서 실행
+Console.WriteLine($"{calls} {materialized.Count}");
+Console.WriteLine(string.Join(",", Evens(8)));</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>0
+4 3
+0,2,4,6,8</code></pre></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 100" class="dg" role="img" aria-label="쿼리를 정의하고 ToList를 호출하는 시점에야 조건 람다가 실행되는 시간 축"><path d="M30 70 L610 70" class="ar"/><circle cx="80" cy="70" r="5" class="b1"/><rect x="25" y="8" width="110" height="38" rx="4" class="b0"/><text x="80.0" y="23.5" class="t">쿼리 정의</text><text x="80.0" y="38.5" class="s">calls = 0</text><path d="M80 46 L80 62" class="ar"/><path d="M75.5 55.0 L80 62 L84.5 55.0" class="ar"/><circle cx="240" cy="70" r="5" class="b1"/><rect x="185" y="8" width="110" height="38" rx="4" class="b0"/><text x="240.0" y="23.5" class="t">확인</text><text x="240.0" y="38.5" class="s">calls = 0</text><path d="M240 46 L240 62" class="ar"/><path d="M235.5 55.0 L240 62 L244.5 55.0" class="ar"/><circle cx="400" cy="70" r="5" class="b1"/><rect x="345" y="8" width="110" height="38" rx="4" class="b1"/><text x="400.0" y="23.5" class="t">ToList()</text><text x="400.0" y="38.5" class="s">순회 시작</text><path d="M400 46 L400 62" class="ar"/><path d="M395.5 55.0 L400 62 L404.5 55.0" class="ar"/><circle cx="540" cy="70" r="5" class="b1"/><rect x="485" y="8" width="110" height="38" rx="4" class="b0"/><text x="540.0" y="23.5" class="t">결과</text><text x="540.0" y="38.5" class="s">calls = 4, 3건</text><path d="M540 46 L540 62" class="ar"/><path d="M535.5 55.0 L540 62 L544.5 55.0" class="ar"/></svg>
+  <figcaption>실행은 마지막에</figcaption>
+</figure>
+<div class="note">Single은 정확히 하나가 아니면 예외, FirstOrDefault는 없으면 기본값이다. 컬렉션이 크면 Count() > 0 대신 Any()를 쓴다.</div>
+<h2 id="s9"><span class="n">9.</span>예외와 리소스 해제<a class="edit" href="#s9">[편집]</a></h2>
+<div class="key"><b>핵심</b>예외는 예상 밖의 실패에만 쓰고, 잡을 수 있을 때만 잡는다. 해제가 필요한 리소스는 using으로 감싼다</div>
+<h3 id="s9-1"><span class="n">9.1.</span>try, catch, finally<a class="edit" href="#s9-1">[편집]</a></h3>
+<p>예외가 나면 호출 스택을 거슬러 올라가며 맞는 catch를 찾는다. when 필터는 조건이 참일 때만 그 catch로 들어가게 하고, 조건이 거짓이면 스택이 풀리지 않은 채 다음 catch를 찾는다. 다시 던질 때는 throw; 로 스택 트레이스를 유지한다. throw ex; 는 스택 트레이스를 새로 시작하므로 쓰지 않는다.</p>
+<pre><code>public class OrderNotFoundException(int id) : Exception($"주문 {id}를 찾을 수 없다")
+{
+    public int OrderId { get; } = id;
+}</code></pre>
+<pre><code>try
+{
+    Find(7);
+}
+catch (OrderNotFoundException ex) when (ex.OrderId &gt; 5)   // 예외 필터
+{
+    Console.WriteLine($"필터 통과: {ex.Message}");
+}
+catch (Exception ex)
+{
+    Console.WriteLine("그 외: " + ex.Message);
+    throw;                                                  // 스택 트레이스 유지
+}
+finally
+{
+    Console.WriteLine("finally는 항상 실행");
+}</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>필터 통과: 주문 7를 찾을 수 없다
+finally는 항상 실행</code></pre></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 196" class="dg" role="img" aria-label="try에서 예외가 나면 catch를 고르고 정상 종료이든 예외이든 finally가 실행되는 흐름"><rect x="30" y="8" width="120" height="40" rx="4" class="b0"/><text x="90.0" y="24.5" class="t">try 블록</text><text x="90.0" y="39.5" class="s">실행</text><rect x="200" y="8" width="160" height="40" rx="4" class="b1"/><text x="280.0" y="32.0" class="t">예외 발생?</text><rect x="30" y="76" width="120" height="40" rx="4" class="b2"/><text x="90.0" y="92.5" class="t">정상 종료</text><text x="90.0" y="107.5" class="s">다음 문장</text><rect x="200" y="76" width="160" height="40" rx="4" class="b1"/><text x="280.0" y="92.5" class="t">맞는 catch 선택</text><text x="280.0" y="107.5" class="s">when 필터 확인</text><rect x="410" y="76" width="140" height="40" rx="4" class="b1"/><text x="480.0" y="92.5" class="t">catch 실행</text><text x="480.0" y="107.5" class="s">throw; 로 재던짐</text><rect x="200" y="144" width="160" height="40" rx="4" class="b0"/><text x="280.0" y="160.5" class="t">finally</text><text x="280.0" y="175.5" class="s">항상 실행</text><path d="M150 28 L200 28" class="ar"/><path d="M193.0 32.5 L200 28 L193.0 23.5" class="ar"/><path d="M280 48 L280 76" class="ar"/><path d="M275.5 69.0 L280 76 L284.5 69.0" class="ar"/><path d="M230 48 L150 78" class="ar"/><path d="M155.0 71.3 L150 78 L158.1 79.8" class="ar"/><path d="M360 96 L410 96" class="ar"/><path d="M403.0 100.5 L410 96 L403.0 91.5" class="ar"/><path d="M90 116 L90 164" class="ar"/><path d="M85.5 157.0 L90 164 L94.5 157.0" class="ar"/><path d="M90 164 L200 164" class="ar"/><path d="M193.0 168.5 L200 164 L193.0 159.5" class="ar"/><path d="M480 116 L480 164" class="ar"/><path d="M475.5 157.0 L480 164 L484.5 157.0" class="ar"/><path d="M480 164 L360 164" class="ar"/><path d="M367.0 159.5 L360 164 L367.0 168.5" class="ar"/><text x="288" y="68" class="s l">예</text><text x="176" y="56" class="s r">아니오</text></svg>
+  <figcaption>finally는 항상 실행</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>예외</th><th>언제 던지나</th></tr>
+  <tr><td>ArgumentException, ArgumentNullException</td><td>인수 검증 실패 (ArgumentNullException.ThrowIfNull 도우미)</td></tr>
+  <tr><td>InvalidOperationException</td><td>현재 상태에서 할 수 없는 호출</td></tr>
+  <tr><td>KeyNotFoundException</td><td>사전에 없는 키 (TryGetValue를 쓰면 피함)</td></tr>
+  <tr><td>FormatException, OverflowException</td><td>파싱 실패, checked 오버플로</td></tr>
+  <tr><td>NullReferenceException</td><td>null 역참조, 던지는 게 아니라 고쳐야 할 버그</td></tr>
+  <tr><td>OperationCanceledException</td><td>취소 토큰으로 중단</td></tr>
+  <tr><td>HttpRequestException</td><td>HTTP 호출 실패</td></tr>
+</table></div>
+<ul><li>catch (Exception)은 최상위 경계(요청 처리기, 작업 루프)에서만 쓴다</li><li>흐름 제어에 예외를 쓰지 않는다: TryParse, TryGetValue 같은 Try 패턴이 먼저</li><li>사용자 정의 예외는 도메인 의미가 분명할 때만 만들고 Exception을 상속한다</li></ul>
+<h3 id="s9-2"><span class="n">9.2.</span>using과 리소스 해제<a class="edit" href="#s9-2">[편집]</a></h3>
+<p>파일, 소켓, DB 연결처럼 해제가 필요한 객체는 IDisposable을 구현한다. using 문이나 선언은 범위가 끝날 때 Dispose를 호출하고, 비동기 정리가 필요하면 await using과 IAsyncDisposable을 쓴다. 한 범위에 using 선언이 여러 개면 선언의 역순으로 해제된다. 가비지 수집기는 메모리만 회수하고 파일 핸들 같은 비관리 리소스는 Dispose가 해제한다.</p>
+<pre><code>using (var r = new Resource()) { Console.WriteLine("사용 중"); }   // 블록 끝에서 Dispose
+
+using var r2 = new Resource();            // 선언형 using, 범위 끝에서 Dispose
+await using var r3 = new Resource();      // 비동기 해제
+
+ArgumentNullException.ThrowIfNull(r2);    // 인수 검사 도우미</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>사용 중
+Dispose
+DisposeAsync
+Dispose</code></pre></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 160" class="dg" role="img" aria-label="using 선언 두 개가 범위를 벗어날 때 선언 역순으로 해제되는 순서"><rect x="30" y="8" width="140" height="34" rx="4" class="b0"/><text x="100.0" y="29.0" class="t">using var r2</text><rect x="30" y="52" width="140" height="34" rx="4" class="b0"/><text x="100.0" y="73.0" class="t">await using var r3</text><rect x="30" y="96" width="140" height="34" rx="4" class="b1"/><text x="100.0" y="117.0" class="t">메서드 본문</text><text x="90" y="150" class="s">선언 순서 r2 → r3</text><rect x="300" y="8" width="160" height="34" rx="4" class="b2"/><text x="380.0" y="29.0" class="t">1. r3.DisposeAsync()</text><rect x="300" y="52" width="160" height="34" rx="4" class="b2"/><text x="380.0" y="73.0" class="t">2. r2.Dispose()</text><path d="M170 113 L300 28" class="ar"/><path d="M296.6 35.6 L300 28 L291.7 28.1" class="ar"/><path d="M170 113 L300 70" class="ar"/><path d="M294.8 76.5 L300 70 L291.9 67.9" class="ar"/><text x="380" y="108" class="s">범위를 벗어나면 역순으로 해제</text></svg>
+  <figcaption>해제는 선언의 역순</figcaption>
+</figure>
+<div class="note">Dispose 패턴에서 직접 finalizer를 만드는 일은 거의 없다. 비관리 리소스를 직접 쥘 때만 SafeHandle을 쓰고, 나머지는 IDisposable 필드를 가진 클래스에서 그 필드를 Dispose하면 된다.</div>
+<h2 id="s10"><span class="n">10.</span>비동기와 병렬<a class="edit" href="#s10">[편집]</a></h2>
+<div class="key"><b>핵심</b>await는 스레드를 막지 않고 기다린다. I/O는 async/await, CPU 계산은 병렬화, 동시 실행은 Task.WhenAll로 모은다</div>
+<h3 id="s10-1"><span class="n">10.1.</span>async와 await<a class="edit" href="#s10-1">[편집]</a></h3>
+<p>async 메서드는 Task나 Task<T>를 반환한다. await를 만나면 작업이 끝날 때까지 스레드를 호출자에게 돌려주고, 끝나면 이어서 실행한다. 컴파일러가 메서드를 상태 머신으로 바꿔 이 이어 달리기를 처리한다.</p>
+<pre><code>static async Task&lt;int&gt; FetchAsync(int id, CancellationToken ct)
+{
+    await Task.Delay(50, ct);                 // 스레드를 막지 않고 기다림
+    return id * 10;
+}
+
+static async IAsyncEnumerable&lt;int&gt; CountAsync(int n)
+{
+    for (int i = 1; i &lt;= n; i++)
+    {
+        await Task.Delay(10);
+        yield return i;
+    }
+}</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="await 동안 스레드가 풀에 반환되고 I/O 완료 후 이어서 실행되는 타임라인"><text x="60" y="14" class="h">스레드</text><rect x="90" y="24" width="120" height="24" rx="3" class="b0"/><rect x="210" y="24" width="250" height="24" rx="3" class="b2" style="stroke-dasharray:4 3"/><rect x="460" y="24" width="120" height="24" rx="3" class="b0"/><text x="150" y="41" class="s">요청 처리 시작</text><text x="335" y="41" class="s">대기 중: 다른 요청에 반환</text><text x="520" y="41" class="s">이어서 실행</text><text x="60" y="78" class="h">I/O</text><rect x="210" y="64" width="250" height="24" rx="3" class="b1"/><text x="335" y="81" class="s">DB, 네트워크가 처리하는 동안</text><path d="M210 48 L210 64" class="ar"/><path d="M205.5 57.0 L210 64 L214.5 57.0" class="ar"/><path d="M460 64 L460 48" class="ar"/><path d="M464.5 55.0 L460 48 L455.5 55.0" class="ar"/><text x="320" y="118" class="s">await 지점에서 스레드는 풀로 돌아가고, 끝나면 풀의 스레드가 이어 받는다</text></svg>
+  <figcaption>await는 스레드를 놓아 준다</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>규칙</th><th>이유</th></tr>
+  <tr><td>메서드 이름 끝에 Async</td><td>관례, 호출자가 비동기임을 알게 함</td></tr>
+  <tr><td>async void 피하기</td><td>예외를 잡을 수 없음, 이벤트 처리기에만 허용</td></tr>
+  <tr><td>.Result, .Wait() 피하기</td><td>스레드를 막고 교착 위험, Cosmos DB 문서도 피하라고 안내</td></tr>
+  <tr><td>CancellationToken 전달</td><td>취소와 시간 제한을 끝까지 전파</td></tr>
+  <tr><td>I/O는 await, CPU는 Task.Run</td><td>Task.Run은 계산을 풀 스레드로 보냄, 웹 요청 안에서는 신중히</td></tr>
+  <tr><td>ValueTask</td><td>자주 동기로 끝나는 경우의 할당 절약, 두 번 await 금지</td></tr>
+  <tr><td>ConfigureAwait(false)</td><td>UI 앱과 라이브러리에서 의미, ASP.NET Core 앱 코드는 대개 불필요</td></tr>
+</table></div>
+<h3 id="s10-2"><span class="n">10.2.</span>동시 실행<a class="edit" href="#s10-2">[편집]</a></h3>
+<p>독립적인 작업은 시작을 먼저 하고 나중에 모아서 기다린다. Task.WhenAll은 모두 끝나길 기다리고 결과를 배열로 주며, 하나라도 실패하면 await에서 예외가 난다. WhenAny는 가장 먼저 끝난 작업을 돌려준다. IAsyncEnumerable<T>와 await foreach는 비동기로 흘러나오는 시퀀스를 처리한다.</p>
+<pre><code>using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+
+Task&lt;int&gt; t1 = FetchAsync(1, cts.Token);
+Task&lt;int&gt; t2 = FetchAsync(2, cts.Token);
+int[] results = await Task.WhenAll(t1, t2);       // 동시에 실행하고 모두 기다림
+Console.WriteLine(string.Join(",", results));
+
+await foreach (var n in CountAsync(3)) Console.Write(n);
+Console.WriteLine();</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>10,20
+123</code></pre></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 138" class="dg" role="img" aria-label="두 호출을 순차로 기다릴 때와 WhenAll로 동시에 기다릴 때의 소요 시간 비교"><text x="70" y="18" class="h">순차</text><rect x="110" y="6" width="120" height="22" rx="3" class="b0"/><rect x="230" y="6" width="120" height="22" rx="3" class="b1"/><text x="170" y="21" class="s">Fetch(1)</text><text x="290" y="21" class="s">Fetch(2)</text><text x="430" y="21" class="s">합계 = 두 시간의 합</text><text x="70" y="62" class="h">WhenAll</text><rect x="110" y="50" width="120" height="22" rx="3" class="b0"/><rect x="110" y="76" width="120" height="22" rx="3" class="b1"/><text x="170" y="65" class="s">Fetch(1)</text><text x="170" y="91" class="s">Fetch(2)</text><text x="430" y="74" class="s">합계 = 더 긴 한 쪽</text><path d="M110 112 L350 112" class="ar"/><text x="230" y="128" class="s">시간</text></svg>
+  <figcaption>순차와 동시 비교</figcaption>
+</figure>
+<h3 id="s10-3"><span class="n">10.3.</span>병렬 처리와 동기화<a class="edit" href="#s10-3">[편집]</a></h3>
+<p>여러 스레드가 같은 값을 바꾸면 경쟁 상태가 생긴다. 원자 연산이 필요하면 Interlocked, 구간 보호가 필요하면 lock을 쓴다. .NET 9의 System.Threading.Lock을 lock 대상으로 쓰면 컴파일러가 더 가벼운 Lock.EnterScope 코드를 만든다. 공유 상태를 줄이는 쪽이 항상 먼저다.</p>
+<pre><code>var sum = 0L;
+await Parallel.ForEachAsync(Enumerable.Range(1, 100), async (i, ct) =&gt;
+{
+    await Task.Yield();
+    Interlocked.Add(ref sum, i);              // 공유 상태는 원자 연산으로
+});
+Console.WriteLine(sum);
+
+var gate = new Lock();                         // .NET 9의 System.Threading.Lock
+int shared = 0;
+lock (gate) { shared++; }
+Console.WriteLine(shared);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>5050
+1</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>도구</th><th>쓰는 곳</th></tr>
+  <tr><td>Parallel.For, ForEach</td><td>CPU 위주 반복을 코어에 나눔</td></tr>
+  <tr><td>Parallel.ForEachAsync</td><td>비동기 본문을 가진 병렬 반복, MaxDegreeOfParallelism으로 제한</td></tr>
+  <tr><td>Interlocked</td><td>카운터 같은 단일 값의 원자 갱신</td></tr>
+  <tr><td>lock + Lock</td><td>짧은 임계 구역 보호, lock 안에서 await 금지</td></tr>
+  <tr><td>SemaphoreSlim</td><td>동시 실행 개수 제한, await와 함께 쓸 수 있음</td></tr>
+  <tr><td>ConcurrentDictionary 등</td><td>스레드 안전 컬렉션</td></tr>
+  <tr><td>Channel<T></td><td>생산자와 소비자 사이의 비동기 큐</td></tr>
+</table></div>
+<h3 id="s10-4"><span class="n">10.4.</span>Channel: 생산자와 소비자<a class="edit" href="#s10-4">[편집]</a></h3>
+<p>System.Threading.Channels의 Channel<T>는 비동기 생산자와 소비자를 이어 주는 큐다. 용량을 둔 Bounded 채널은 가득 차면 생산자가 WriteAsync에서 기다려서 자연스러운 흐름 제어가 된다.</p>
+<pre><code>var ch = Channel.CreateBounded&lt;int&gt;(2);
+var producer = Task.Run(async () =&gt;
+{
+    for (int i = 1; i &lt;= 4; i++) await ch.Writer.WriteAsync(i);
+    ch.Writer.Complete();
+});
+await foreach (var item in ch.Reader.ReadAllAsync()) Console.Write(item);
+await producer;
+Console.WriteLine();</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>1234</code></pre></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 120" class="dg" role="img" aria-label="Channel을 사이에 두고 생산자가 쓰고 소비자가 읽는 구조"><rect x="6" y="30" width="150" height="44" rx="4" class="b0"/><text x="81.0" y="48.5" class="t">생산자</text><text x="81.0" y="63.5" class="s">WriteAsync</text><rect x="240" y="18" width="160" height="68" rx="4" class="b1"/><text x="320.0" y="48.5" class="t">Channel (용량 2)</text><text x="320.0" y="63.5" class="s">1 2 ...</text><rect x="484" y="30" width="150" height="44" rx="4" class="b0"/><text x="559.0" y="48.5" class="t">소비자</text><text x="559.0" y="63.5" class="s">ReadAllAsync</text><path d="M156 52 L240 52" class="ar"/><path d="M233.0 56.5 L240 52 L233.0 47.5" class="ar"/><path d="M400 52 L484 52" class="ar"/><path d="M477.0 56.5 L484 52 L477.0 47.5" class="ar"/><text x="320" y="108" class="s">가득 차면 생산자가 기다림, 비면 소비자가 기다림</text></svg>
+  <figcaption>생산자와 소비자</figcaption>
+</figure>
+<h2 id="s11"><span class="n">11.</span>델리게이트와 이벤트<a class="edit" href="#s11">[편집]</a></h2>
+<div class="key"><b>핵심</b>델리게이트는 메서드를 담는 형식이고, 이벤트는 밖에서 구독과 해지만 허용하는 델리게이트다</div>
+<h3 id="s11-1"><span class="n">11.1.</span>델리게이트<a class="edit" href="#s11-1">[편집]</a></h3>
+<p>Func<...>는 값을 반환하는 메서드, Action<...>은 반환이 없는 메서드, Predicate<T>는 bool을 반환하는 메서드를 담는다. 직접 delegate를 선언할 일은 드물다. 델리게이트에 +=로 메서드를 더하면 멀티캐스트가 돼서 호출 순서대로 모두 실행된다.</p>
+<pre><code>Op add = (a, b) =&gt; a + b;                         // 사용자 정의 델리게이트
+Func&lt;int, int, int&gt; mul = (a, b) =&gt; a * b;        // 반환값 있는 일반 델리게이트
+Action&lt;string&gt; print = Console.WriteLine;         // 반환값 없는 일반 델리게이트
+Predicate&lt;int&gt; isEven = n =&gt; n % 2 == 0;
+print($"{add(2, 3)} {mul(2, 3)} {isEven(4)}");
+
+Action chain = () =&gt; Console.Write("A");
+chain += () =&gt; Console.Write("B");                // 멀티캐스트
+chain();
+Console.WriteLine();
+
+var c = new Counter();
+c.Changed += (s, v) =&gt; Console.WriteLine($"변경: {v}");
+c.Increment(); c.Increment();</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>5 6 True
+AB
+변경: 1
+변경: 2</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>형식</th><th>시그니처</th><th>예</th></tr>
+  <tr><td>Func<T, TResult></td><td>입력 T, 반환 TResult</td><td>Func<int, int> sq = x => x * x;</td></tr>
+  <tr><td>Action<T></td><td>입력 T, 반환 없음</td><td>Action<string> log = Console.WriteLine;</td></tr>
+  <tr><td>Predicate<T></td><td>T를 받아 bool</td><td>Predicate<int> even = n => n % 2 == 0;</td></tr>
+  <tr><td>Comparison<T></td><td>정렬 비교</td><td>list.Sort((a, b) => a - b);</td></tr>
+  <tr><td>EventHandler<T></td><td>(object? sender, T e)</td><td>이벤트 표준 시그니처</td></tr>
+</table></div>
+<h3 id="s11-2"><span class="n">11.2.</span>이벤트<a class="edit" href="#s11-2">[편집]</a></h3>
+<p>이벤트는 발행자가 선언하고 구독자가 +=로 연결한다. 발행자만 Invoke할 수 있고 구독자는 외부에서 호출하지 못한다는 점이 공개 델리게이트 필드와 다르다. 구독자가 발행자보다 오래 살지 않게 -= 로 해지하지 않으면 객체가 회수되지 않는 누수가 생긴다.</p>
+<pre><code>public class Counter
+{
+    public event EventHandler&lt;int&gt;? Changed;          // 이벤트: 밖에서는 += 와 -= 만 가능
+    private int _value;
+    public void Increment()
+    {
+        _value++;
+        Changed?.Invoke(this, _value);
+    }
+}</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 116" class="dg" role="img" aria-label="발행자가 이벤트를 일으키면 구독 중인 처리기들이 순서대로 호출되는 구조"><rect x="6" y="30" width="150" height="50" rx="4" class="b0"/><text x="81.0" y="51.5" class="t">발행자 Counter</text><text x="81.0" y="66.5" class="s">Increment()</text><rect x="250" y="10" width="150" height="36" rx="4" class="b1"/><text x="325.0" y="24.5" class="t">구독자 A</text><text x="325.0" y="39.5" class="s">Changed += 처리기</text><rect x="250" y="64" width="150" height="36" rx="4" class="b1"/><text x="325.0" y="78.5" class="t">구독자 B</text><text x="325.0" y="93.5" class="s">Changed += 처리기</text><path d="M156 48 L250 28" class="ar"/><path d="M244.1 33.9 L250 28 L242.2 25.1" class="ar"/><path d="M156 62 L250 82" class="ar"/><path d="M242.2 84.9 L250 82 L244.1 76.1" class="ar"/><text x="520" y="30" class="s">Changed?.Invoke(this, value)</text><text x="520" y="50" class="s">구독 순서대로 호출</text><text x="520" y="82" class="s">구독 해제는 -=</text></svg>
+  <figcaption>발행과 구독</figcaption>
+</figure>
+<div class="note">?.Invoke 는 구독자가 없을 때 null이 되는 이벤트 필드를 안전하게 호출하는 관용구다. 오래 사는 객체의 이벤트를 짧게 사는 객체가 구독하면 반드시 해지한다.</div>
+<h2 id="s12"><span class="n">12.</span>특성, 리플렉션, JSON<a class="edit" href="#s12">[편집]</a></h2>
+<div class="key"><b>핵심</b>특성은 코드에 메타데이터를 붙이고, 리플렉션은 실행 중 그것을 읽는다. JSON은 System.Text.Json이 기본이고 소스 생성기로 리플렉션을 피할 수 있다</div>
+<h3 id="s12-1"><span class="n">12.1.</span>특성과 리플렉션<a class="edit" href="#s12-1">[편집]</a></h3>
+<p>특성은 형식, 메서드, 속성 등에 [Name] 형태로 붙이는 선언적 정보다. 직접 만들려면 Attribute를 상속하고 AttributeUsage로 붙일 수 있는 대상을 제한한다. 리플렉션으로 형식과 멤버, 붙은 특성을 읽을 수 있다. ASP.NET Core의 라우팅, 검증, 직렬화가 모두 이 위에 있다.</p>
+<pre><code>[AttributeUsage(AttributeTargets.Method)]
+public class RouteAttribute(string path) : Attribute
+{
+    public string Path { get; } = path;
+}
+
+public class Api
+{
+    [Route("/hello")] public void Hello() { }
+    [Route("/bye")] public void Bye() { }
+    public void Internal() { }
+}</code></pre>
+<pre><code>var routes = typeof(Api).GetMethods()
+    .Select(m =&gt; (m.Name, Attr: m.GetCustomAttribute&lt;RouteAttribute&gt;()))
+    .Where(x =&gt; x.Attr is not null)
+    .Select(x =&gt; $"{x.Attr!.Path} -&gt; {x.Name}");
+Console.WriteLine(string.Join(", ", routes));</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>/hello -&gt; Hello, /bye -&gt; Bye</code></pre></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 110" class="dg" role="img" aria-label="코드의 특성이 메타데이터로 기록되고 실행 중 리플렉션으로 읽히는 과정"><rect x="6.0" y="20" width="143.5" height="48" rx="4" class="b0"/><text x="77.8" y="40.5" class="t">코드에</text><text x="77.8" y="55.5" class="s">[Route("/hello")]</text><path d="M149.5 44.0 L167.5 44.0" class="ar"/><path d="M160.5 48.5 L167.5 44.0 L160.5 39.5" class="ar"/><rect x="167.5" y="20" width="143.5" height="48" rx="4" class="b1"/><text x="239.2" y="40.5" class="t">컴파일러</text><text x="239.2" y="55.5" class="s">메타데이터로 기록</text><path d="M311.0 44.0 L329.0 44.0" class="ar"/><path d="M322.0 48.5 L329.0 44.0 L322.0 39.5" class="ar"/><rect x="329.0" y="20" width="143.5" height="48" rx="4" class="b1"/><text x="400.8" y="40.5" class="t">어셈블리</text><text x="400.8" y="55.5" class="s">IL + 메타데이터</text><path d="M472.5 44.0 L490.5 44.0" class="ar"/><path d="M483.5 48.5 L490.5 44.0 L483.5 39.5" class="ar"/><rect x="490.5" y="20" width="143.5" height="48" rx="4" class="b0"/><text x="562.2" y="40.5" class="t">리플렉션</text><text x="562.2" y="55.5" class="s">GetCustomAttribute</text><text x="320" y="96" class="s">리플렉션은 실행 중에 읽어서 느리고 트리밍과 AOT에 불리하다</text></svg>
+  <figcaption>특성에서 리플렉션까지</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>자주 쓰는 특성</th><th>뜻</th></tr>
+  <tr><td>[Obsolete]</td><td>사용하면 경고, 대체 방법 안내</td></tr>
+  <tr><td>[Flags]</td><td>enum을 비트 조합으로 사용</td></tr>
+  <tr><td>[Required], [Range] (DataAnnotations)</td><td>모델 검증</td></tr>
+  <tr><td>[JsonPropertyName], [JsonIgnore]</td><td>JSON 속성 이름과 제외</td></tr>
+  <tr><td>[Function], [HttpTrigger]</td><td>Azure Functions 진입점과 트리거</td></tr>
+  <tr><td>[CallerMemberName]</td><td>호출한 멤버 이름을 컴파일러가 채워 줌</td></tr>
+</table></div>
+<h3 id="s12-2"><span class="n">12.2.</span>System.Text.Json<a class="edit" href="#s12-2">[편집]</a></h3>
+<p>JsonSerializer.Serialize와 Deserialize가 기본이다. 속성 이름 변환은 JsonSerializerOptions나 특성으로 하고, 소스 생성기는 컴파일 때 직렬화 코드를 만들어 시작 시간과 메모리를 줄이고 트리밍과 AOT를 지원한다.</p>
+<pre><code>public record Item(
+    [property: JsonPropertyName("item_id")] int Id,
+    string Name,
+    [property: JsonIgnore] string? Secret = null);
+
+[JsonSerializable(typeof(Item))]
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+public partial class AppJson : JsonSerializerContext;   // 소스 생성기로 리플렉션 없이 직렬화</code></pre>
+<pre><code>var item = new Item(7, "pen", "hidden");
+string s = JsonSerializer.Serialize(item);
+Console.WriteLine(s);
+Item? back = JsonSerializer.Deserialize&lt;Item&gt;(s);
+Console.WriteLine(back);
+
+string fast = JsonSerializer.Serialize(item, AppJson.Default.Item);
+Console.WriteLine(fast);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>{"item_id":7,"Name":"pen"}
+Item { Id = 7, Name = pen, Secret =  }
+{"item_id":7,"name":"pen"}</code></pre></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 148" class="dg" role="img" aria-label="리플렉션 기반과 소스 생성 기반 JSON 직렬화 경로 비교"><rect x="6" y="10" width="120" height="40" rx="4" class="b0"/><text x="66.0" y="34.0" class="t">Item 객체</text><rect x="170" y="10" width="180" height="40" rx="4" class="b1"/><text x="260.0" y="26.5" class="t">Serialize (리플렉션)</text><text x="260.0" y="41.5" class="s">실행 중 형식 분석</text><rect x="170" y="70" width="180" height="40" rx="4" class="b1"/><text x="260.0" y="86.5" class="t">Serialize (소스 생성)</text><text x="260.0" y="101.5" class="s">컴파일 때 코드 생성</text><rect x="400" y="40" width="150" height="40" rx="4" class="b0"/><text x="475.0" y="64.0" class="t">JSON 문자열</text><path d="M126 30 L170 30" class="ar"/><path d="M163.0 34.5 L170 30 L163.0 25.5" class="ar"/><path d="M126 40 L170 90" class="ar"/><path d="M162.0 87.7 L170 90 L168.8 81.8" class="ar"/><path d="M350 30 L400 52" class="ar"/><path d="M391.8 53.3 L400 52 L395.4 45.1" class="ar"/><path d="M350 90 L400 68" class="ar"/><path d="M395.4 74.9 L400 68 L391.8 66.7" class="ar"/><text x="320" y="134" class="s">두 경로의 결과는 같지만 소스 생성은 시작이 빠르고 AOT에서 안전하다</text></svg>
+  <figcaption>JSON 직렬화 두 경로</figcaption>
+</figure>
+<div class="note">JsonIgnore가 붙은 Secret은 직렬화에서 빠져서 역직렬화한 객체에서는 null이다. 첫 결과의 item_id는 JsonPropertyName이 정한 이름이고, 세 번째 결과의 name은 소스 생성 옵션의 camelCase 정책이 적용된 것이다.</div>
+<h2 id="s13"><span class="n">13.</span>메모리와 성능<a class="edit" href="#s13">[편집]</a></h2>
+<div class="key"><b>핵심</b>GC가 힙을 알아서 회수하므로 문제는 할당이 너무 많을 때다. Span, 풀, StringBuilder로 불필요한 복사와 할당을 줄이고 측정한 뒤에 최적화한다</div>
+<h3 id="s13-1"><span class="n">13.1.</span>가비지 수집<a class="edit" href="#s13-1">[편집]</a></h3>
+<p>힙의 객체는 세대로 나뉘어 관리된다. 새 객체는 0세대에 들어가고 살아남으면 1세대, 2세대로 올라간다. 0세대 수집이 가장 싸고 자주 일어난다. 큰 객체는 별도 영역(LOH)에 놓여 수집 비용이 크다. 할당 수를 줄이면 GC 일시 정지가 줄어든다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 112" class="dg" role="img" aria-label="0세대에서 2세대로 승격되는 힙 구조와 별도의 큰 객체 영역"><rect x="6.0" y="20" width="143.5" height="50" rx="4" class="b0"/><text x="77.8" y="41.5" class="t">0세대</text><text x="77.8" y="56.5" class="s">새 객체, 자주 수집</text><path d="M149.5 45 L167.5 45" class="ar"/><path d="M160.5 49.5 L167.5 45 L160.5 40.5" class="ar"/><rect x="167.5" y="20" width="143.5" height="50" rx="4" class="b1"/><text x="239.2" y="41.5" class="t">1세대</text><text x="239.2" y="56.5" class="s">0세대 생존자</text><path d="M311.0 45 L329.0 45" class="ar"/><path d="M322.0 49.5 L329.0 45 L322.0 40.5" class="ar"/><rect x="329.0" y="20" width="143.5" height="50" rx="4" class="b1"/><text x="400.8" y="41.5" class="t">2세대</text><text x="400.8" y="56.5" class="s">오래 사는 객체</text><rect x="490.5" y="20" width="143.5" height="50" rx="4" class="b2"/><text x="562.2" y="41.5" class="t">LOH</text><text x="562.2" y="56.5" class="s">큰 객체 영역</text><text x="320" y="100" class="s">살아남을수록 위 세대로 승격, 수집 비용은 0세대가 가장 낮음</text></svg>
+  <figcaption>GC 세대</figcaption>
+</figure>
+<h3 id="s13-2"><span class="n">13.2.</span>Span, 스택 할당, 풀<a class="edit" href="#s13-2">[편집]</a></h3>
+<p>Span<T>와 ReadOnlySpan<T>는 배열, 문자열, 스택 메모리의 일부를 복사 없이 가리키는 ref struct다. 문자열을 잘라 쓸 때 Substring 대신 AsSpan을 쓰면 새 문자열이 생기지 않는다. ref struct라서 힙에 둘 수 없어 클래스 필드로 저장하거나 await를 가로질러 쓰지 못한다. 큰 버퍼를 반복해서 쓰면 ArrayPool에서 빌렸다가 반드시 돌려준다.</p>
+<pre><code>static int CountDigits(ReadOnlySpan&lt;char&gt; text)       // 복사 없이 잘라서 처리
+{
+    int n = 0;
+    foreach (var ch in text) if (char.IsDigit(ch)) n++;
+    return n;
+}</code></pre>
+<pre><code>string s = "order-12345-KR";
+ReadOnlySpan&lt;char&gt; mid = s.AsSpan(6, 5);              // 새 문자열을 만들지 않음
+Console.WriteLine($"{mid} {CountDigits(mid)}");
+
+Span&lt;int&gt; stack = stackalloc int[4];                  // 스택에 할당
+stack[0] = 1; stack[3] = 4;
+Console.WriteLine(stack.Length);
+
+var pool = ArrayPool&lt;byte&gt;.Shared;
+byte[] buffer = pool.Rent(1024);                      // 풀에서 빌리고
+try { buffer[0] = 1; }
+finally { pool.Return(buffer); }                      // 반드시 돌려줌</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>12345 5
+4</code></pre></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 112" class="dg" role="img" aria-label="문자열 일부를 복사 없이 가리키는 ReadOnlySpan이 원본 문자열의 같은 메모리를 가리키는 그림"><text x="60" y="16" class="h">문자열</text><rect x="110" y="4" width="28" height="26" class="b2"/><text x="124" y="22" class="t">o</text><rect x="138" y="4" width="28" height="26" class="b2"/><text x="152" y="22" class="t">r</text><rect x="166" y="4" width="28" height="26" class="b2"/><text x="180" y="22" class="t">d</text><rect x="194" y="4" width="28" height="26" class="b2"/><text x="208" y="22" class="t">e</text><rect x="222" y="4" width="28" height="26" class="b2"/><text x="236" y="22" class="t">r</text><rect x="250" y="4" width="28" height="26" class="b2"/><text x="264" y="22" class="t">-</text><rect x="278" y="4" width="28" height="26" class="b0"/><text x="292" y="22" class="t">1</text><rect x="306" y="4" width="28" height="26" class="b0"/><text x="320" y="22" class="t">2</text><rect x="334" y="4" width="28" height="26" class="b0"/><text x="348" y="22" class="t">3</text><rect x="362" y="4" width="28" height="26" class="b0"/><text x="376" y="22" class="t">4</text><rect x="390" y="4" width="28" height="26" class="b0"/><text x="404" y="22" class="t">5</text><rect x="418" y="4" width="28" height="26" class="b2"/><text x="432" y="22" class="t">-</text><rect x="446" y="4" width="28" height="26" class="b2"/><text x="460" y="22" class="t">K</text><rect x="474" y="4" width="28" height="26" class="b2"/><text x="488" y="22" class="t">R</text><path d="M250 60 L250 32" class="ar"/><path d="M254.5 39.0 L250 32 L245.5 39.0" class="ar"/><rect x="180" y="62" width="170" height="34" rx="4" class="b1"/><text x="265.0" y="75.5" class="t">ReadOnlySpan&lt;char&gt; mid</text><text x="265.0" y="90.5" class="s">Start 6, Length 5</text><text x="430" y="80" class="s l">새 문자열 없음, 같은 메모리를 가리킴</text></svg>
+  <figcaption>Span은 복사하지 않는다</figcaption>
+</figure>
+<h3 id="s13-3"><span class="n">13.3.</span>박싱과 문자열 이어 붙이기<a class="edit" href="#s13-3">[편집]</a></h3>
+<p>값 형식을 object나 인터페이스에 담으면 힙에 상자를 만드는 박싱이 일어난다. 제네릭 컬렉션과 제네릭 메서드는 박싱을 피한다. 문자열을 루프에서 +로 이어 붙이면 매번 새 문자열이 생기므로 StringBuilder를 쓴다.</p>
+<pre><code>object boxed = 42;          // 값 형식을 object에 담으면 박싱(힙 할당)
+int unboxed = (int)boxed;   // 언박싱
+Console.WriteLine(unboxed);
+
+var sw = Stopwatch.StartNew();
+var sb = new System.Text.StringBuilder();
+for (int i = 0; i &lt; 1000; i++) sb.Append(i);          // 반복 연결은 StringBuilder
+Console.WriteLine(sb.Length &gt; 0 &amp;&amp; sw.ElapsedMilliseconds &gt;= 0);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>42
+True</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>기법</th><th>줄이는 것</th></tr>
+  <tr><td>Span<T>, AsSpan</td><td>복사와 문자열 할당</td></tr>
+  <tr><td>stackalloc</td><td>작은 임시 버퍼의 힙 할당</td></tr>
+  <tr><td>ArrayPool<T></td><td>큰 버퍼의 반복 할당</td></tr>
+  <tr><td>StringBuilder</td><td>반복 문자열 이어 붙이기</td></tr>
+  <tr><td>제네릭 컬렉션</td><td>박싱</td></tr>
+  <tr><td>static 람다</td><td>캡처 클로저 할당</td></tr>
+  <tr><td>ValueTask</td><td>동기 완료 시 Task 할당</td></tr>
+  <tr><td>FrozenDictionary</td><td>읽기 전용 조회 비용</td></tr>
+</table></div>
+<div class="note">성능 최적화는 측정이 먼저다. BenchmarkDotNet 같은 도구로 할당과 시간을 재고, 병목이 확인된 곳에만 위 기법을 쓴다.</div>
+<h2 id="s14"><span class="n">14.</span>.NET 라이브러리<a class="edit" href="#s14">[편집]</a></h2>
+<div class="key"><b>핵심</b>파일, HTTP, DI, 구성, 로깅, 시간, 정규식처럼 거의 모든 앱이 쓰는 부품을 표준 라이브러리로 조립한다</div>
+<h3 id="s14-1"><span class="n">14.1.</span>파일과 스트림<a class="edit" href="#s14-1">[편집]</a></h3>
+<p>File과 Directory는 한 번에 읽고 쓰는 정적 도우미이고, FileStream과 StreamReader/Writer는 큰 파일을 조금씩 처리한다. 경로는 문자열을 직접 이어 붙이지 않고 Path.Combine을 쓴다. 파일 I/O는 Async 메서드가 있으므로 서버 코드에서는 그쪽을 쓴다.</p>
+<pre><code>string dir = Path.Combine(Path.GetTempPath(), "csdoc");
+Directory.CreateDirectory(dir);
+string file = Path.Combine(dir, "a.txt");
+await File.WriteAllTextAsync(file, "line1\nline2\n");
+foreach (var line in await File.ReadAllLinesAsync(file)) Console.Write(line + ";");
+Console.WriteLine();
+await using var fs = new FileStream(file, FileMode.Append, FileAccess.Write);
+await using var w = new StreamWriter(fs);
+await w.WriteLineAsync("line3");</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>line1;line2;</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>형식</th><th>용도</th></tr>
+  <tr><td>File, Directory, Path</td><td>읽기, 쓰기, 열거, 경로 조작</td></tr>
+  <tr><td>FileStream</td><td>바이트 스트림, FileMode와 FileAccess로 여는 방식 지정</td></tr>
+  <tr><td>StreamReader, StreamWriter</td><td>텍스트 줄 단위 처리</td></tr>
+  <tr><td>FileSystemWatcher</td><td>폴더 변화(Created, Changed 등) 이벤트</td></tr>
+  <tr><td>MemoryStream</td><td>메모리 안의 스트림</td></tr>
+</table></div>
+<h3 id="s14-2"><span class="n">14.2.</span>HttpClient<a class="edit" href="#s14-2">[편집]</a></h3>
+<p>HttpClient는 요청마다 새로 만들지 않고 재사용하거나 IHttpClientFactory로 받는다. 매번 만들면 소켓이 쌓여 연결 고갈이 생길 수 있다. 재시도와 시간 제한 정책은 따로 붙여야 하고, 응답은 EnsureSuccessStatusCode나 상태 코드 검사로 확인한다.</p>
+<pre><code>using var http = new HttpClient { BaseAddress = new Uri("https://example.org") };
+// var body = await http.GetStringAsync("/");       // 실제 호출은 IHttpClientFactory 권장
+Console.WriteLine(http.BaseAddress);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>https://example.org/</code></pre></div>
+<h3 id="s14-3"><span class="n">14.3.</span>의존성 주입, 구성, 로깅<a class="edit" href="#s14-3">[편집]</a></h3>
+<p>Microsoft.Extensions 계열은 ASP.NET Core뿐 아니라 콘솔과 Functions에서도 같은 방식으로 쓴다. 서비스를 컨테이너에 등록하고 생성자로 받는다. 구성 값은 Options 클래스에 바인딩하고, 로그는 ILogger<T>로 남긴다.</p>
+<pre><code>var cfg = new ConfigurationBuilder()
+    .AddInMemoryCollection(new Dictionary&lt;string, string?&gt; { ["App:Region"] = "eastus", ["App:Retry"] = "5" })
+    .Build();
+
+var services = new ServiceCollection();
+services.AddLogging(b =&gt; b.AddSimpleConsole());
+services.AddSingleton&lt;IClock, SystemClock&gt;();
+services.AddTransient&lt;Greeter&gt;();
+services.Configure&lt;AppOptions&gt;(cfg.GetSection("App"));
+
+using var provider = services.BuildServiceProvider();
+Console.WriteLine(provider.GetRequiredService&lt;Greeter&gt;().Hello("min").StartsWith("min"));
+Console.WriteLine(provider.GetRequiredService&lt;IOptions&lt;AppOptions&gt;&gt;().Value.Region);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>info: Ch14.Greeter[0]
+      hello min
+True
+eastus</code></pre></div>
+<div class="tbl"><table class="wiki">
+  <tr><th>수명</th><th>인스턴스</th><th>쓰는 곳</th></tr>
+  <tr><td>Singleton</td><td>앱 전체에서 하나</td><td>설정, 캐시, 클라이언트(HttpClient, CosmosClient, Azure 클라이언트)</td></tr>
+  <tr><td>Scoped</td><td>요청 하나(범위)마다 하나</td><td>DbContext, 요청 단위 상태</td></tr>
+  <tr><td>Transient</td><td>요청할 때마다 새로</td><td>가볍고 상태 없는 서비스</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 138" class="dg" role="img" aria-label="Singleton은 하나, Scoped는 요청마다 하나, Transient는 호출마다 하나씩 생기는 수명 비교"><rect x="6" y="10" width="200" height="34" rx="4" class="b0"/><text x="106.0" y="31.0" class="t">Singleton: 앱 시작~종료</text><rect x="6" y="54" width="200" height="22" rx="3" class="b1"/><rect x="222" y="54" width="200" height="22" rx="3" class="b1"/><rect x="438" y="54" width="196" height="22" rx="3" class="b1"/><text x="106" y="70" class="s">Scoped: 요청 1</text><text x="322" y="70" class="s">Scoped: 요청 2</text><text x="536" y="70" class="s">Scoped: 요청 3</text><circle cx="20" cy="102" r="5" class="b2"/><circle cx="60" cy="102" r="5" class="b2"/><circle cx="120" cy="102" r="5" class="b2"/><circle cx="240" cy="102" r="5" class="b2"/><circle cx="300" cy="102" r="5" class="b2"/><circle cx="360" cy="102" r="5" class="b2"/><circle cx="450" cy="102" r="5" class="b2"/><circle cx="510" cy="102" r="5" class="b2"/><circle cx="580" cy="102" r="5" class="b2"/><text x="320" y="126" class="s">Transient: 요청할 때마다 새 인스턴스 (점 하나가 하나)</text><path d="M6 40 L634 40" class="ar2"/></svg>
+  <figcaption>서비스 수명 비교</figcaption>
+</figure>
+<div class="note">Singleton이 Scoped 서비스를 생성자로 받으면 Scoped가 사실상 Singleton이 되어 오래된 상태가 남는다. 개발 환경의 기본 호스트는 이런 경우를 검사해 예외를 던진다.</div>
+<div class="tbl"><table class="wiki">
+  <tr><th>구성 소스 (위가 먼저, 아래가 덮어씀)</th><th>메모</th></tr>
+  <tr><td>appsettings.json</td><td>기본값</td></tr>
+  <tr><td>appsettings.{환경}.json</td><td>개발, 운영별 값</td></tr>
+  <tr><td>사용자 비밀 (개발 환경)</td><td>로컬 개발의 비밀을 저장소 밖에 둠</td></tr>
+  <tr><td>환경 변수</td><td>컨테이너, App Service 설정이 여기로 들어옴, 계층 구분은 __ 로 (App__Region)</td></tr>
+  <tr><td>명령줄 인수</td><td>실행할 때 마지막으로 덮어씀</td></tr>
+</table></div>
+<p>IOptions<T>는 시작 때 한 번 읽은 값, IOptionsSnapshot<T>은 요청마다 다시 읽는 값(Scoped), IOptionsMonitor<T>는 변경 알림을 주는 Singleton이다. 구성 값은 컨테이너에 직접 넣지 않고 Options 패턴으로 받는다.</p>
+<h3 id="s14-4"><span class="n">14.4.</span>시간과 정규식<a class="edit" href="#s14-4">[편집]</a></h3>
+<p>시간대가 필요한 시각은 DateTime 대신 DateTimeOffset으로 저장한다. 현재 시각을 직접 읽지 말고 TimeProvider를 주입하면 테스트에서 가짜 시계로 바꿀 수 있다. 정규식은 GeneratedRegex 특성으로 컴파일 때 코드를 만들면 시작이 빠르다. 리눅스에서는 시간대 ID가 Asia/Seoul 같은 IANA 이름이다.</p>
+<pre><code>var utc = DateTimeOffset.UtcNow;
+var kst = TimeZoneInfo.ConvertTime(utc, TimeZoneInfo.FindSystemTimeZoneById("Asia/Seoul"));
+Console.WriteLine(kst.Offset);                       // +09:00
+Console.WriteLine(PhoneRegex().IsMatch("010-1234"));
+TimeProvider tp = TimeProvider.System;               // 테스트에서 가짜 시계로 바꿀 수 있음
+Console.WriteLine(tp.GetUtcNow().Year &gt;= 2026);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>09:00:00
+True
+True</code></pre></div>
+<h2 id="s15"><span class="n">15.</span>ASP.NET Core와 EF Core<a class="edit" href="#s15">[편집]</a></h2>
+<div class="key"><b>핵심</b>최소 API는 몇 줄로 엔드포인트를 만들고, EF Core는 LINQ를 SQL로 바꿔 DB를 객체처럼 다룬다</div>
+<h3 id="s15-1"><span class="n">15.1.</span>최소 API<a class="edit" href="#s15-1">[편집]</a></h3>
+<p>WebApplication.CreateBuilder로 서비스를 등록하고 Build한 앱에 MapGet, MapPost 같은 엔드포인트를 단다. 핸들러의 매개변수는 경로 값, 쿼리 문자열, JSON 본문, DI 서비스에서 자동으로 채워진다. 아래 코드는 컴파일까지만 확인했고 데이터베이스에는 연결하지 않았다.</p>
+<pre><code>var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext&lt;ShopContext&gt;(o =&gt; o.UseSqlServer(
+    builder.Configuration.GetConnectionString("Shop")));
+
+var app = builder.Build();
+
+app.MapGet("/products", async (ShopContext db) =&gt;
+    await db.Products.AsNoTracking().OrderBy(p =&gt; p.Name).ToListAsync());
+
+app.MapGet("/products/{id:int}", async (int id, ShopContext db) =&gt;
+    await db.Products.FindAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+
+app.MapPost("/products", async (Product p, ShopContext db) =&gt;
+{
+    db.Products.Add(p);
+    await db.SaveChangesAsync();
+    return Results.Created($"/products/{p.Id}", p);
+});</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 110" class="dg" role="img" aria-label="요청이 미들웨어와 라우팅을 거쳐 핸들러에서 처리되어 응답으로 나가는 최소 API 요청 파이프라인"><rect x="6.0" y="20" width="111.2" height="48" rx="4" class="b0"/><text x="61.6" y="48.0" class="t">요청</text><path d="M117.2 44.0 L135.2 44.0" class="ar"/><path d="M128.2 48.5 L135.2 44.0 L128.2 39.5" class="ar"/><rect x="135.2" y="20" width="111.2" height="48" rx="4" class="b1"/><text x="190.8" y="40.5" class="t">미들웨어</text><text x="190.8" y="55.5" class="s">예외, 인증, CORS</text><path d="M246.4 44.0 L264.4 44.0" class="ar"/><path d="M257.4 48.5 L264.4 44.0 L257.4 39.5" class="ar"/><rect x="264.4" y="20" width="111.2" height="48" rx="4" class="b1"/><text x="320.0" y="40.5" class="t">라우팅</text><text x="320.0" y="55.5" class="s">MapGet 매칭</text><path d="M375.6 44.0 L393.6 44.0" class="ar"/><path d="M386.6 48.5 L393.6 44.0 L386.6 39.5" class="ar"/><rect x="393.6" y="20" width="111.2" height="48" rx="4" class="b1"/><text x="449.2" y="40.5" class="t">핸들러</text><text x="449.2" y="55.5" class="s">매개변수 바인딩</text><path d="M504.8 44.0 L522.8 44.0" class="ar"/><path d="M515.8 48.5 L522.8 44.0 L515.8 39.5" class="ar"/><rect x="522.8" y="20" width="111.2" height="48" rx="4" class="b0"/><text x="578.4" y="40.5" class="t">응답</text><text x="578.4" y="55.5" class="s">JSON 직렬화</text><text x="320" y="96" class="s">핸들러 매개변수: 경로 {id}, 쿼리, 본문(Product), DI(ShopContext)</text></svg>
+  <figcaption>요청 파이프라인</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>요소</th><th>메모</th></tr>
+  <tr><td>Results.Ok, NotFound, Created</td><td>상태 코드를 가진 결과</td></tr>
+  <tr><td>MapGroup</td><td>공통 경로 접두사와 필터를 묶음</td></tr>
+  <tr><td>AddAuthentication, UseAuthorization</td><td>인증과 권한</td></tr>
+  <tr><td>AddOpenApi</td><td>OpenAPI 문서 생성</td></tr>
+  <tr><td>컨트롤러</td><td>큰 API에서 쓰는 클래스 기반 방식, 최소 API와 섞어 쓸 수 있음</td></tr>
+</table></div>
+<h3 id="s15-2"><span class="n">15.2.</span>EF Core<a class="edit" href="#s15-2">[편집]</a></h3>
+<p>DbContext는 DB 세션과 변경 추적 단위이고 DbSet<T>는 테이블이다. LINQ 쿼리가 SQL로 번역되고 SaveChanges가 추적한 변경을 한 트랜잭션으로 보낸다. AddDbContext는 DbContext를 Scoped로 등록하므로 요청마다 하나가 만들어진다. 읽기만 하는 쿼리는 AsNoTracking으로 추적 비용을 줄인다.</p>
+<pre><code>public class Product
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+    public decimal Price { get; set; }
+}
+
+public class ShopContext(DbContextOptions&lt;ShopContext&gt; options) : DbContext(options)
+{
+    public DbSet&lt;Product&gt; Products =&gt; Set&lt;Product&gt;();
+}</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 112" class="dg" role="img" aria-label="LINQ가 EF Core를 거쳐 SQL로 번역되어 Azure SQL Database에 전달되는 구조"><rect x="6" y="24" width="120" height="44" rx="4" class="b0"/><text x="66.0" y="42.5" class="t">LINQ 쿼리</text><text x="66.0" y="57.5" class="s">db.Products.Where</text><rect x="160" y="24" width="130" height="44" rx="4" class="b1"/><text x="225.0" y="42.5" class="t">EF Core</text><text x="225.0" y="57.5" class="s">번역, 변경 추적</text><rect x="324" y="24" width="130" height="44" rx="4" class="b1"/><text x="389.0" y="42.5" class="t">SQL</text><text x="389.0" y="57.5" class="s">SELECT ... WHERE</text><rect x="488" y="24" width="146" height="44" rx="4" class="b0"/><text x="561.0" y="42.5" class="t">Azure SQL Database</text><text x="561.0" y="57.5" class="s">SqlClient</text><path d="M126 46 L160 46" class="ar"/><path d="M153.0 50.5 L160 46 L153.0 41.5" class="ar"/><path d="M290 46 L324 46" class="ar"/><path d="M317.0 50.5 L324 46 L317.0 41.5" class="ar"/><path d="M454 46 L488 46" class="ar"/><path d="M481.0 50.5 L488 46 L481.0 41.5" class="ar"/><text x="320" y="100" class="s">연결 문자열은 구성에서 읽고, Azure에서는 비밀번호 대신 Entra 인증을 쓴다</text></svg>
+  <figcaption>EF Core 구조</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>작업</th><th>명령이나 메서드</th><th>메모</th></tr>
+  <tr><td>마이그레이션 생성</td><td>dotnet ef migrations add 이름</td><td>모델 변경을 코드로 기록</td></tr>
+  <tr><td>DB에 적용</td><td>dotnet ef database update</td><td>운영은 스크립트나 번들로 적용하는 편이 안전</td></tr>
+  <tr><td>관련 데이터</td><td>Include(p => p.Category)</td><td>빠뜨리면 null, 루프 안 쿼리는 N+1 문제</td></tr>
+  <tr><td>변경 추적 끄기</td><td>AsNoTracking()</td><td>읽기 전용 쿼리</td></tr>
+  <tr><td>원시 SQL</td><td>FromSqlInterpolated</td><td>매개변수화됨, 문자열 이어 붙이기 금지</td></tr>
+</table></div>
+<h3 id="s15-3"><span class="n">15.3.</span>테스트<a class="edit" href="#s15-3">[편집]</a></h3>
+<p>dotnet test가 테스트 프로젝트를 실행한다. 프레임워크는 xUnit, NUnit, MSTest 중 팀이 고른 것을 쓴다. 테스트하기 쉬운 코드는 시간(TimeProvider), 파일, HTTP, DB처럼 바깥과 닿는 부분을 인터페이스 뒤로 빼고 생성자 주입으로 받는다. 이 정리에서는 테스트 코드를 따로 실행해 보지 않아 예제는 싣지 않았다.</p>
+<h2 id="s16"><span class="n">16.</span>Azure SDK와 인증<a class="edit" href="#s16">[편집]</a></h2>
+<div class="key"><b>핵심</b>모든 Azure 클라이언트는 TokenCredential 하나로 인증한다. 키와 연결 문자열 대신 Microsoft Entra ID와 관리 ID로 접근하고, 서비스 쪽에서 역할(RBAC)로 허용한다</div>
+<h3 id="s16-1"><span class="n">16.1.</span>Azure SDK for .NET의 공통 규칙<a class="edit" href="#s16-1">[편집]</a></h3>
+<p>Azure.* 패키지(Azure.Storage.Blobs, Azure.Messaging.ServiceBus 등)는 같은 설계 규칙을 따른다. 클라이언트는 스레드 안전하게 설계돼 있어 한 번 만들어 공유한다. 메서드는 Async 버전과 CancellationToken을 받고, 목록은 AsyncPageable<T>를 await foreach로 돈다. 실패는 RequestFailedException(상태 코드 포함)으로 온다. Cosmos DB(Microsoft.Azure.Cosmos)와 Functions(Microsoft.Azure.Functions.Worker)는 이름 규칙이 다르지만 같은 TokenCredential을 받는다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>공통 규칙</th><th>의미</th></tr>
+  <tr><td>클라이언트 하나를 공유</td><td>연결과 토큰 캐시를 재사용, 요청마다 만들지 않음</td></tr>
+  <tr><td>TokenCredential 주입</td><td>같은 자격 증명을 모든 클라이언트에 사용</td></tr>
+  <tr><td>Response<T>.Value</td><td>결과 값과 원시 응답을 함께 돌려줌</td></tr>
+  <tr><td>AsyncPageable<T></td><td>페이지를 자동으로 넘기며 await foreach</td></tr>
+  <tr><td>RequestFailedException</td><td>HTTP 상태, 오류 코드를 담은 공통 예외</td></tr>
+  <tr><td>재시도 정책</td><td>일시적 오류는 클라이언트 옵션의 Retry 설정으로 자동 재시도</td></tr>
+</table></div>
+<h3 id="s16-2"><span class="n">16.2.</span>TokenCredential과 Entra ID<a class="edit" href="#s16-2">[편집]</a></h3>
+<p>자격 증명(credential)은 Microsoft Entra ID에서 액세스 토큰을 얻는 방법 하나를 뜻한다. 앱은 토큰을 서비스에 보여 주고, 서비스는 토큰의 주체(사용자, 서비스 주체, 관리 ID)에 역할이 있는지 확인한다. 비밀번호나 키가 코드와 구성에 없으므로 유출될 것이 없다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="앱이 Entra ID에서 토큰을 받아 Azure 서비스를 호출하고 서비스가 역할을 확인하는 흐름"><rect x="6" y="50" width="120" height="50" rx="4" class="b0"/><text x="66.0" y="71.5" class="t">내 앱 (C#)</text><text x="66.0" y="86.5" class="s">TokenCredential</text><rect x="250" y="4" width="140" height="38" rx="4" class="b1"/><text x="320.0" y="19.5" class="t">Microsoft Entra ID</text><text x="320.0" y="34.5" class="s">토큰 발급</text><rect x="514" y="50" width="120" height="50" rx="4" class="b0"/><text x="574.0" y="71.5" class="t">Azure 서비스</text><text x="574.0" y="86.5" class="s">Blob, Key Vault ...</text><path d="M50 50 L50 17 L230 17" class="ar"/><path d="M220 17 L250 17" class="ar"/><path d="M243.0 21.5 L250 17 L243.0 12.5" class="ar"/><text x="150" y="11" class="s">① 토큰 요청</text><path d="M250 33 L90 33" class="ar2"/><path d="M90 38 L90 50" class="ar2"/><path d="M85.5 43.0 L90 50 L94.5 43.0" class="ar2"/><path d="M90 33 L90 38" class="ar2"/><text x="170" y="47" class="s">② 토큰 반환</text><path d="M126 75 L514 75" class="ar"/><path d="M507.0 79.5 L514 75 L507.0 70.5" class="ar"/><text x="320" y="68" class="s">③ 토큰을 붙여 호출</text><text x="574" y="120" class="s">④ 역할(RBAC) 확인</text><text x="66" y="120" class="s l">운영에서는 관리 ID가 토큰을 얻음</text></svg>
+  <figcaption>비밀번호 없는 접근 구조</figcaption>
+</figure>
+<h3 id="s16-3"><span class="n">16.3.</span>자격 증명 고르기<a class="edit" href="#s16-3">[편집]</a></h3>
+<p>DefaultAzureCredential은 여러 자격 증명을 순서대로 시도하는 미리 만들어 둔 체인이다. 로컬 개발에는 편하지만 Azure에 배포한 뒤에는 쓰는 방식을 알고 있어야 하므로 ManagedIdentityCredential처럼 특정 자격 증명으로 바꾸라고 안내한다. 인증이 실패했을 때 어느 자격 증명이 문제인지 찾기 어렵고, 순서대로 시도하는 비용이 들고, 환경 변수가 바뀌면 동작이 달라질 수 있기 때문이다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>순서</th><th>자격 증명</th><th>쓰이는 상황</th></tr>
+  <tr><td>1</td><td>EnvironmentCredential</td><td>환경 변수의 서비스 주체</td></tr>
+  <tr><td>2</td><td>WorkloadIdentityCredential</td><td>Workload Identity가 켜진 Azure 호스트 (Kubernetes 등)</td></tr>
+  <tr><td>3</td><td>ManagedIdentityCredential</td><td>관리 ID가 켜진 Azure 호스트 (App Service, Functions, VM)</td></tr>
+  <tr><td>4</td><td>VisualStudioCredential</td><td>Visual Studio에 로그인한 계정</td></tr>
+  <tr><td>5</td><td>VisualStudioCodeCredential</td><td>VS Code Azure 확장 로그인 (Azure.Identity.Broker 패키지 필요)</td></tr>
+  <tr><td>6</td><td>AzureCliCredential</td><td>az login 계정</td></tr>
+  <tr><td>7</td><td>AzurePowerShellCredential</td><td>Connect-AzAccount 계정</td></tr>
+  <tr><td>8</td><td>AzureDeveloperCliCredential</td><td>azd auth login 계정</td></tr>
+  <tr><td>9</td><td>InteractiveBrowserCredential</td><td>기본으로 꺼져 있음</td></tr>
+  <tr><td>10</td><td>BrokerCredential</td><td>OS에 로그인한 계정 (Azure.Identity.Broker 패키지 필요)</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 144" class="dg" role="img" aria-label="DefaultAzureCredential이 배포된 서비스용, 개발자 도구용, 선택 순서로 자격 증명을 시도하는 체인"><rect x="6.0" y="10" width="193.3" height="78" rx="4" class="b1"/><text x="102.7" y="30.5" class="t">배포된 서비스용</text><text x="102.7" y="45.5" class="s">Environment</text><text x="102.7" y="60.5" class="s">WorkloadIdentity</text><text x="102.7" y="75.5" class="s">ManagedIdentity</text><path d="M199.3 49 L223.3 49" class="ar"/><path d="M216.3 53.5 L223.3 49 L216.3 44.5" class="ar"/><rect x="223.3" y="10" width="193.3" height="78" rx="4" class="b0"/><text x="320.0" y="30.5" class="t">개발자 도구용</text><text x="320.0" y="45.5" class="s">VisualStudio, VSCode</text><text x="320.0" y="60.5" class="s">AzureCli, PowerShell</text><text x="320.0" y="75.5" class="s">AzureDeveloperCli</text><path d="M416.6 49 L440.7 49" class="ar"/><path d="M433.7 53.5 L440.7 49 L433.7 44.5" class="ar"/><rect x="440.7" y="10" width="193.3" height="78" rx="4" class="b2"/><text x="537.4" y="30.5" class="t">선택</text><text x="537.4" y="45.5" class="s">InteractiveBrowser</text><text x="537.4" y="60.5" class="s">(기본 꺼짐)</text><text x="537.4" y="75.5" class="s">Broker</text><text x="320" y="114" class="s">앞에서부터 시도하고 처음 토큰을 얻은 자격 증명을 쓴다</text><text x="320" y="132" class="s">AZURE_TOKEN_CREDENTIALS = prod 이면 왼쪽만, dev 이면 가운데만 남는다</text></svg>
+  <figcaption>체인 순서</figcaption>
+</figure>
+<pre><code>// 로컬 개발: 개발자 로그인(Azure CLI, Visual Studio 등)을 따라가는 체인
+// 운영: 예상 가능한 단일 자격 증명으로 고정
+public static TokenCredential CreateCredential(bool isProduction) =&gt;
+    isProduction
+        ? new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned)
+        : new DefaultAzureCredential(DefaultAzureCredential.DefaultEnvironmentVariableName);</code></pre>
+<div class="note">DefaultAzureCredential(문자열 환경 변수 이름, ...) 생성자는 AZURE_TOKEN_CREDENTIALS 환경 변수가 정의돼 있어야 동작한다. 로컬에서는 dev로 두면 개발자 도구 자격 증명만 남고, 운영은 아예 ManagedIdentityCredential을 직접 만든다.</div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 142" class="dg" role="img" aria-label="로컬은 개발자 로그인, 운영은 관리 ID로 인증하는 자격 증명 비교"><rect x="6" y="8" width="300" height="34" rx="4" class="b0"/><text x="156.0" y="29.0" class="t">로컬 개발</text><rect x="334" y="8" width="300" height="34" rx="4" class="b1"/><text x="484.0" y="29.0" class="t">Azure 운영 (App Service, Functions, VM)</text><rect x="6" y="56" width="300" height="50" rx="4" class="b2"/><text x="156.0" y="77.5" class="t">az login, Visual Studio 로그인</text><text x="156.0" y="92.5" class="s">개발자 본인의 계정과 권한</text><rect x="334" y="56" width="300" height="50" rx="4" class="b2"/><text x="484.0" y="77.5" class="t">시스템 할당 관리 ID</text><text x="484.0" y="92.5" class="s">앱에 붙은 ID, 코드에 비밀 없음</text><path d="M156 42 L156 56" class="ar"/><path d="M151.5 49.0 L156 56 L160.5 49.0" class="ar"/><path d="M484 42 L484 56" class="ar"/><path d="M479.5 49.0 L484 56 L488.5 49.0" class="ar"/><text x="320" y="130" class="s">같은 코드가 환경에 따라 다른 ID로 인증된다</text></svg>
+  <figcaption>로컬과 운영의 자격 증명</figcaption>
+</figure>
+<h3 id="s16-4"><span class="n">16.4.</span>DI로 클라이언트 등록<a class="edit" href="#s16-4">[편집]</a></h3>
+<p>ASP.NET Core와 Functions에서는 Microsoft.Extensions.Azure의 AddAzureClients로 클라이언트를 등록하고 UseCredential로 자격 증명을 한 번만 지정한다. 모든 클라이언트가 같은 자격 증명과 토큰 캐시를 공유한다.</p>
+<pre><code>public static void Register(IServiceCollection services, string account, string vaultUri)
+{
+    services.AddAzureClients(b =&gt;
+    {
+        b.AddBlobServiceClient(new Uri($"https://{account}.blob.core.windows.net"));
+        b.AddSecretClient(new Uri(vaultUri));
+        b.UseCredential(CreateCredential(isProduction: false));   // 모든 클라이언트가 같은 자격 증명을 공유
+    });
+}</code></pre>
+<h3 id="s16-5"><span class="n">16.5.</span>역할 부여<a class="edit" href="#s16-5">[편집]</a></h3>
+<p>인증이 끝나도 역할이 없으면 403이다. 데이터를 읽고 쓰는 권한(데이터 평면)은 구독의 Owner나 Contributor와 별개로 서비스별 데이터 역할로 준다. 역할은 가장 좁은 범위(리소스 하나, 컨테이너 하나)에 가장 약한 것을 부여한다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>서비스</th><th>역할 예</th><th>메모</th></tr>
+  <tr><td>Blob Storage</td><td>Storage Blob Data Contributor (읽기 전용은 Reader)</td><td>컨테이너 범위까지 좁힐 수 있음</td></tr>
+  <tr><td>Key Vault</td><td>Key Vault Secrets User (읽기)</td><td>RBAC 권한 모델을 쓰는 보관소, 보관소는 앱과 환경마다 따로</td></tr>
+  <tr><td>Service Bus</td><td>Azure Service Bus Data Sender, Data Receiver, Data Owner</td><td>보내기와 받기 역할 분리</td></tr>
+  <tr><td>Azure OpenAI</td><td>Cognitive Services OpenAI User</td><td>Entra ID로 추론 호출 가능</td></tr>
+  <tr><td>Cosmos DB</td><td>Cosmos DB 데이터 평면 RBAC (Built-in Data Contributor 등)</td><td>데이터 역할은 Cosmos 자체 RBAC로 부여</td></tr>
+  <tr><td>Azure SQL</td><td>데이터베이스 안에서 CREATE USER ... FROM EXTERNAL PROVIDER</td><td>Entra 주체를 DB 사용자로 등록</td></tr>
+</table></div>
+<h2 id="s17"><span class="n">17.</span>Azure 서비스별 C# 예제<a class="edit" href="#s17">[편집]</a></h2>
+<div class="key"><b>핵심</b>Blob, Key Vault, Service Bus, Cosmos DB, SQL, OpenAI, Functions를 모두 같은 자격 증명으로 붙인다. 각 서비스는 클라이언트 생성, 핵심 호출, 정리의 모양이 비슷하다</div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 172" class="dg" role="img" aria-label="하나의 자격 증명으로 Blob, Key Vault, Service Bus, Cosmos DB, SQL, OpenAI에 접근하는 구조"><rect x="240" y="4" width="160" height="40" rx="4" class="b0"/><text x="320.0" y="20.5" class="t">내 앱 (C#)</text><text x="320.0" y="35.5" class="s">CreateCredential()</text><rect x="6.0" y="90" width="98.0" height="44" rx="4" class="b1"/><text x="55.0" y="108.5" class="t">Blob</text><text x="55.0" y="123.5" class="s">Storage</text><path d="M320 44 L55.0 90" class="ar"/><path d="M61.1 84.4 L55.0 90 L62.7 93.2" class="ar"/><rect x="112.0" y="90" width="98.0" height="44" rx="4" class="b1"/><text x="161.0" y="108.5" class="t">Key Vault</text><text x="161.0" y="123.5" class="s">Secrets</text><path d="M320 44 L161.0 90" class="ar"/><path d="M166.5 83.7 L161.0 90 L169.0 92.4" class="ar"/><rect x="218.0" y="90" width="98.0" height="44" rx="4" class="b1"/><text x="267.0" y="108.5" class="t">Service Bus</text><text x="267.0" y="123.5" class="s">메시지</text><path d="M320 44 L267.0 90" class="ar"/><path d="M269.3 82.0 L267.0 90 L275.2 88.8" class="ar"/><rect x="324.0" y="90" width="98.0" height="44" rx="4" class="b1"/><text x="373.0" y="108.5" class="t">Cosmos DB</text><text x="373.0" y="123.5" class="s">NoSQL</text><path d="M320 44 L373.0 90" class="ar"/><path d="M364.8 88.8 L373.0 90 L370.7 82.0" class="ar"/><rect x="430.0" y="90" width="98.0" height="44" rx="4" class="b1"/><text x="479.0" y="108.5" class="t">SQL</text><text x="479.0" y="123.5" class="s">SqlClient</text><path d="M320 44 L479.0 90" class="ar"/><path d="M471.0 92.4 L479.0 90 L473.5 83.7" class="ar"/><rect x="536.0" y="90" width="98.0" height="44" rx="4" class="b1"/><text x="585.0" y="108.5" class="t">OpenAI</text><text x="585.0" y="123.5" class="s">Chat</text><path d="M320 44 L585.0 90" class="ar"/><path d="M577.3 93.2 L585.0 90 L578.9 84.4" class="ar"/><text x="320" y="160" class="s">모두 TokenCredential 하나로 인증하고 서비스가 역할로 허용</text></svg>
+  <figcaption>서비스 지도</figcaption>
+</figure>
+<h3 id="s17-1"><span class="n">17.1.</span>Blob Storage<a class="edit" href="#s17-1">[편집]</a></h3>
+<p>Blob Storage는 스토리지 계정, 컨테이너, Blob 순서의 계층에 파일을 오브젝트로 저장한다. 아래 코드는 컨테이너를 만들고 파일을 올린 뒤 목록을 읽는다. 사용자 위임 SAS는 계정 키 대신 Entra 자격 증명으로 서명해서 제한된 시간 동안만 읽을 수 있는 URL을 만든다.</p>
+<pre><code>public static async Task UploadAsync(string account, string path, CancellationToken ct)
+{
+    var service = new BlobServiceClient(
+        new Uri($"https://{account}.blob.core.windows.net"), CreateCredential(false));
+
+    BlobContainerClient container = service.GetBlobContainerClient("images");
+    await container.CreateIfNotExistsAsync(cancellationToken: ct);
+
+    BlobClient blob = container.GetBlobClient(Path.GetFileName(path));
+    await using var stream = File.OpenRead(path);
+    await blob.UploadAsync(stream, overwrite: true, cancellationToken: ct);
+
+    await foreach (BlobItem item in container.GetBlobsAsync(cancellationToken: ct))
+        Console.WriteLine($"{item.Name} {item.Properties.ContentLength}");
+}
+
+// 사용자 위임 SAS: 계정 키 대신 Entra 자격 증명으로 서명한다
+public static async Task&lt;Uri&gt; CreateReadSasAsync(BlobServiceClient service, BlobClient blob)
+{
+    UserDelegationKey key = (await service.GetUserDelegationKeyAsync(
+        new BlobGetUserDelegationKeyOptions(DateTimeOffset.UtcNow.AddHours(1)))).Value;
+    var sas = new BlobSasBuilder(BlobSasPermissions.Read, DateTimeOffset.UtcNow.AddMinutes(30))
+    {
+        BlobContainerName = blob.BlobContainerName,
+        BlobName = blob.Name,
+        Resource = "b",
+    };
+    var uri = new BlobUriBuilder(blob.Uri) { Sas = sas.ToSasQueryParameters(key, service.AccountName) };
+    return uri.ToUri();
+}</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="스토리지 계정 아래 컨테이너 아래 Blob이 놓이는 계층"><rect x="6" y="24" width="150" height="50" rx="4" class="b0"/><text x="81.0" y="45.5" class="t">스토리지 계정</text><text x="81.0" y="60.5" class="s">blob.core.windows.net</text><rect x="210" y="24" width="130" height="50" rx="4" class="b1"/><text x="275.0" y="45.5" class="t">컨테이너</text><text x="275.0" y="60.5" class="s">images</text><rect x="394" y="4" width="150" height="34" rx="4" class="b1"/><text x="469.0" y="25.0" class="t">Blob: a.png</text><rect x="394" y="58" width="150" height="34" rx="4" class="b1"/><text x="469.0" y="79.0" class="t">Blob: b.png</text><path d="M156 49 L210 49" class="ar"/><path d="M203.0 53.5 L210 49 L203.0 44.5" class="ar"/><path d="M340 40 L394 21" class="ar"/><path d="M388.9 27.6 L394 21 L385.9 19.1" class="ar"/><path d="M340 58 L394 75" class="ar"/><path d="M386.0 77.2 L394 75 L388.7 68.6" class="ar"/><text x="320" y="118" class="s">Blob 형식: 블록(일반 파일), 추가(로그), 페이지(디스크)</text></svg>
+  <figcaption>Blob 계층</figcaption>
+</figure>
+<ul><li>권한은 Storage Blob Data Contributor 역할</li><li>SAS가 필요하면 계정 키 SAS보다 사용자 위임 SAS</li><li>대용량은 UploadAsync에 스트림을 넘기고 전체를 메모리에 올리지 않음</li></ul>
+<h3 id="s17-2"><span class="n">17.2.</span>Key Vault<a class="edit" href="#s17-2">[편집]</a></h3>
+<p>Key Vault는 비밀(secret), 키, 인증서를 보관한다. 비밀은 문자열로 읽고 쓰며 서비스가 저장 때 암호화한다. 코드에서는 SecretClient로 읽는다. 가능하면 비밀을 읽어 쓰는 대신 비밀번호 없는 접근으로 바꿔 비밀 자체를 없애는 쪽이 낫다.</p>
+<pre><code>public static async Task&lt;string&gt; ReadSecretAsync(string vaultUri)
+{
+    var client = new SecretClient(new Uri(vaultUri), CreateCredential(false));
+    KeyVaultSecret secret = await client.GetSecretAsync("sql-password");
+    return secret.Value;
+}</code></pre>
+<h3 id="s17-3"><span class="n">17.3.</span>Service Bus<a class="edit" href="#s17-3">[편집]</a></h3>
+<p>Service Bus는 보내는 쪽과 받는 쪽의 속도를 분리하는 메시지 브로커다. 큐는 메시지를 한 소비자에게, 토픽과 구독은 구독마다 복사본을 전달한다. 프로세서는 메시지가 오면 처리기를 호출하고, AutoCompleteMessages를 끄면 처리 성공 후 CompleteMessageAsync로 직접 큐에서 제거한다. 완료하지 않으면 잠금이 풀린 뒤 다시 전달되고 시도가 쌓이면 배달 못 한 편지(DLQ)로 간다.</p>
+<pre><code>public static async Task SendAndReceiveAsync(string ns, string queue)
+{
+    await using var client = new ServiceBusClient($"{ns}.servicebus.windows.net", CreateCredential(false));
+
+    ServiceBusSender sender = client.CreateSender(queue);
+    await sender.SendMessageAsync(new ServiceBusMessage("{\"orderId\":1}") { ContentType = "application/json" });
+
+    await using ServiceBusProcessor processor = client.CreateProcessor(queue, new ServiceBusProcessorOptions
+    {
+        MaxConcurrentCalls = 4,
+        AutoCompleteMessages = false,
+    });
+    processor.ProcessMessageAsync += async args =&gt;
+    {
+        Console.WriteLine(args.Message.Body.ToString());
+        await args.CompleteMessageAsync(args.Message);          // 성공하면 큐에서 제거
+    };
+    processor.ProcessErrorAsync += args =&gt;
+    {
+        Console.WriteLine(args.Exception);
+        return Task.CompletedTask;
+    };
+    await processor.StartProcessingAsync();
+    await Task.Delay(TimeSpan.FromSeconds(5));
+    await processor.StopProcessingAsync();
+}</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 136" class="dg" role="img" aria-label="메시지가 큐에서 프로세서로 전달되어 완료되거나 DLQ로 가는 Service Bus 흐름"><rect x="6" y="26" width="120" height="44" rx="4" class="b0"/><text x="66.0" y="44.5" class="t">보내는 앱</text><text x="66.0" y="59.5" class="s">SendMessageAsync</text><rect x="180" y="26" width="130" height="44" rx="4" class="b1"/><text x="245.0" y="44.5" class="t">큐 / 토픽</text><text x="245.0" y="59.5" class="s">메시지 보관</text><rect x="364" y="8" width="130" height="36" rx="4" class="b0"/><text x="429.0" y="22.5" class="t">프로세서</text><text x="429.0" y="37.5" class="s">ProcessMessageAsync</text><rect x="364" y="62" width="130" height="36" rx="4" class="b2"/><text x="429.0" y="76.5" class="t">DLQ</text><text x="429.0" y="91.5" class="s">반복 실패 메시지</text><rect x="540" y="8" width="94" height="36" rx="4" class="b1"/><text x="587.0" y="22.5" class="t">Complete</text><text x="587.0" y="37.5" class="s">큐에서 제거</text><path d="M126 48 L180 48" class="ar"/><path d="M173.0 52.5 L180 48 L173.0 43.5" class="ar"/><path d="M310 40 L364 26" class="ar"/><path d="M358.4 32.1 L364 26 L356.1 23.4" class="ar"/><path d="M310 56 L364 80" class="ar2"/><path d="M355.8 81.3 L364 80 L359.4 73.0" class="ar2"/><path d="M494 26 L540 26" class="ar"/><path d="M533.0 30.5 L540 26 L533.0 21.5" class="ar"/><text x="320" y="124" class="s">처리 성공하면 Complete, 실패하면 다시 전달되고 계속 실패하면 DLQ</text></svg>
+  <figcaption>메시지 흐름</figcaption>
+</figure>
+<h3 id="s17-4"><span class="n">17.4.</span>Cosmos DB<a class="edit" href="#s17-4">[편집]</a></h3>
+<p>Cosmos DB는 JSON 문서를 저장하는 NoSQL 데이터베이스다. 데이터는 파티션 키로 나뉘어 저장되므로 키 선택이 성능과 비용을 좌우한다. CosmosClient는 앱 수명 동안 하나만 만들어 공유하고, 동기 차단(Task.Wait, Result)을 피한다. id와 파티션 키를 알면 포인트 읽기(ReadItemAsync)가 가장 싸다.</p>
+<pre><code>// CosmosClient는 앱 수명 동안 하나만 만들어 공유한다
+private static readonly CosmosClient Cosmos = new("https://&lt;account&gt;.documents.azure.com:443/", CreateCredential(false));
+
+public static async Task CosmosAsync()
+{
+    Container container = Cosmos.GetContainer("cosmicworks", "products");
+    await container.UpsertItemAsync(new Product("p1", "gear", "tent", 5), new PartitionKey("gear"));
+
+    ItemResponse&lt;Product&gt; read = await container.ReadItemAsync&lt;Product&gt;("p1", new PartitionKey("gear"));  // 포인트 읽기
+
+    var query = new QueryDefinition("SELECT * FROM products p WHERE p.category = @c").WithParameter("@c", "gear");
+    using FeedIterator&lt;Product&gt; feed = container.GetItemQueryIterator&lt;Product&gt;(query);
+    while (feed.HasMoreResults)
+        foreach (Product p in await feed.ReadNextAsync()) Console.WriteLine(p.name);
+}</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 126" class="dg" role="img" aria-label="계정, 데이터베이스, 컨테이너 아래 파티션 키별로 문서가 나뉘는 Cosmos DB 계층"><rect x="6" y="24" width="120" height="44" rx="4" class="b0"/><text x="66.0" y="42.5" class="t">계정</text><text x="66.0" y="57.5" class="s">CosmosClient 하나</text><rect x="160" y="24" width="120" height="44" rx="4" class="b1"/><text x="220.0" y="42.5" class="t">데이터베이스</text><text x="220.0" y="57.5" class="s">cosmicworks</text><rect x="314" y="24" width="120" height="44" rx="4" class="b1"/><text x="374.0" y="42.5" class="t">컨테이너</text><text x="374.0" y="57.5" class="s">products</text><rect x="468" y="4" width="166" height="34" rx="4" class="b0"/><text x="551.0" y="17.5" class="t">파티션 "gear"</text><text x="551.0" y="32.5" class="s">문서 p1, p2 ...</text><rect x="468" y="54" width="166" height="34" rx="4" class="b0"/><text x="551.0" y="67.5" class="t">파티션 "tent"</text><text x="551.0" y="82.5" class="s">문서 p7 ...</text><path d="M126 46 L160 46" class="ar"/><path d="M153.0 50.5 L160 46 L153.0 41.5" class="ar"/><path d="M280 46 L314 46" class="ar"/><path d="M307.0 50.5 L314 46 L307.0 41.5" class="ar"/><path d="M434 36 L468 21" class="ar"/><path d="M463.4 27.9 L468 21 L459.8 19.7" class="ar"/><path d="M434 58 L468 71" class="ar"/><path d="M459.9 72.7 L468 71 L463.1 64.3" class="ar"/><text x="320" y="114" class="s">파티션 키 조건이 있는 쿼리와 포인트 읽기가 가장 효율적</text></svg>
+  <figcaption>Cosmos DB 계층과 파티션</figcaption>
+</figure>
+<h3 id="s17-5"><span class="n">17.5.</span>Azure SQL Database<a class="edit" href="#s17-5">[편집]</a></h3>
+<p>Microsoft.Data.SqlClient는 연결 문자열에 Authentication=Active Directory Default를 주면 Azure.Identity의 체인으로 인증한다. 비밀번호가 문자열에 없다. 사용자 입력은 항상 매개변수로 넘기고 문자열로 SQL을 이어 붙이지 않는다. EF Core도 같은 연결 문자열을 쓴다.</p>
+<pre><code>public static async Task&lt;int&gt; SqlAsync(string server, string database)
+{
+    var cs = new SqlConnectionStringBuilder
+    {
+        DataSource = $"{server}.database.windows.net",
+        InitialCatalog = database,
+        Authentication = SqlAuthenticationMethod.ActiveDirectoryDefault,   // 비밀번호 없는 연결
+        Encrypt = SqlConnectionEncryptOption.Mandatory,
+    }.ConnectionString;
+
+    await using var conn = new SqlConnection(cs);
+    await conn.OpenAsync();
+    await using var cmd = new SqlCommand("SELECT COUNT(*) FROM SalesLT.Product WHERE ListPrice &gt; @p", conn);
+    cmd.Parameters.AddWithValue("@p", 100m);                              // 매개변수화된 쿼리
+    return (int)(await cmd.ExecuteScalarAsync())!;
+}</code></pre>
+<ul><li>SQL 서버에서 Entra 관리자를 지정한 뒤 DB 안에서 앱 ID를 사용자로 등록</li><li>방화벽과 Private Link 같은 네트워크 설정은 별도</li><li>Encrypt는 필수로</li></ul>
+<h3 id="s17-6"><span class="n">17.6.</span>Azure OpenAI<a class="edit" href="#s17-6">[편집]</a></h3>
+<p>Azure.AI.OpenAI의 AzureOpenAIClient는 엔드포인트와 TokenCredential로 만들고 GetChatClient에는 모델 이름이 아니라 배포(deployment) 이름을 준다. 메시지 목록을 넘기면 응답 본문이 Content[0].Text에 들어온다. 토큰 과금이 되므로 호출 횟수와 길이를 제한한다.</p>
+<pre><code>public static async Task&lt;string&gt; AskAsync(string endpoint, string deployment, string question)
+{
+    var client = new AzureOpenAIClient(new Uri(endpoint), CreateCredential(false));
+    ChatClient chat = client.GetChatClient(deployment);                    // 배포 이름
+    ChatCompletion result = await chat.CompleteChatAsync(
+    [
+        new SystemChatMessage("한국어로 한 문장으로 답한다"),
+        new UserChatMessage(question),
+    ]);
+    return result.Content[0].Text;
+}</code></pre>
+<h3 id="s17-7"><span class="n">17.7.</span>Azure Functions<a class="edit" href="#s17-7">[편집]</a></h3>
+<p>Functions는 이벤트가 오면 코드를 실행하는 서버리스 호스팅이다. .NET은 격리 작업자(isolated worker) 모델을 쓴다. 호스트와 사용자 코드가 별도 프로세스로 돌아 의존성과 .NET 버전이 서로 영향을 주지 않고, 코드는 일반 .NET 앱처럼 Program.cs에서 DI를 구성한다.</p>
+<pre><code>public class HelloFunction(ILogger&lt;HelloFunction&gt; logger)
+{
+    [Function("Hello")]
+    public async Task&lt;HttpResponseData&gt; Run(
+        [HttpTrigger(AuthorizationLevel.Function, "get", "post")] HttpRequestData req)
+    {
+        logger.LogInformation("요청 수신");
+        var res = req.CreateResponse(HttpStatusCode.OK);
+        await res.WriteStringAsync("안녕, Functions");
+        return res;
+    }
+}</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 112" class="dg" role="img" aria-label="Functions 호스트와 격리 작업자 프로세스가 분리된 구조"><rect x="6" y="24" width="150" height="50" rx="4" class="b0"/><text x="81.0" y="45.5" class="t">Functions 호스트</text><text x="81.0" y="60.5" class="s">트리거 수신, 스케일</text><rect x="230" y="24" width="190" height="50" rx="4" class="b1"/><text x="325.0" y="45.5" class="t">격리 작업자 프로세스</text><text x="325.0" y="60.5" class="s">내 C# 코드, 내 .NET 버전</text><rect x="494" y="24" width="140" height="50" rx="4" class="b2"/><text x="564.0" y="45.5" class="t">Azure 서비스</text><text x="564.0" y="60.5" class="s">Blob, Service Bus ...</text><path d="M156 49 L230 49" class="ar"/><path d="M223.0 53.5 L230 49 L223.0 44.5" class="ar"/><path d="M420 49 L494 49" class="ar"/><path d="M487.0 53.5 L494 49 L487.0 44.5" class="ar"/><text x="320" y="100" class="s">호스트와 코드의 프로세스가 분리되어 의존성 충돌이 없다</text></svg>
+  <figcaption>격리 작업자 모델</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>항목</th><th>내용</th></tr>
+  <tr><td>트리거</td><td>HttpTrigger, TimerTrigger, QueueTrigger, ServiceBusTrigger, BlobTrigger 등</td></tr>
+  <tr><td>바인딩</td><td>입출력 연결을 특성으로 선언</td></tr>
+  <tr><td>호스팅</td><td>Consumption, Flex Consumption, Premium, Dedicated</td></tr>
+  <tr><td>인증</td><td>호스트의 관리 ID로 다른 서비스에 접근</td></tr>
+  <tr><td>지원 .NET</td><td>8, 9, 10, 11 (4.x 격리 모델)</td></tr>
+</table></div>
+<h2 id="s18"><span class="n">18.</span>C# 12, 13, 14 새 기능<a class="edit" href="#s18">[편집]</a></h2>
+<div class="key"><b>핵심</b>12는 primary constructor와 컬렉션 식, 13은 params 컬렉션과 Lock, 14는 extension 블록과 field 키워드가 대표 기능이다</div>
+<h3 id="s18-1"><span class="n">18.1.</span>C# 12 (.NET 8)<a class="edit" href="#s18-1">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>기능</th><th>한 줄 설명</th><th>본문</th></tr>
+  <tr><td>Primary constructor</td><td>클래스, struct 선언에 매개변수를 직접 받음</td><td><a href="#s6-1">6.1</a>절</td></tr>
+  <tr><td>컬렉션 식</td><td>[1, 2, ..other] 한 문법으로 배열, List, Span 생성</td><td><a href="#s8-1">8.1</a>절</td></tr>
+  <tr><td>using 별칭</td><td>튜플 같은 어떤 형식에도 별칭</td><td><a href="#s2-5">2.5</a>절</td></tr>
+  <tr><td>람다 선택 매개변수</td><td>(int x, int y = 1) => x + y</td><td>-</td></tr>
+  <tr><td>ref readonly 매개변수</td><td>읽기 전용 참조 전달을 명확히</td><td>-</td></tr>
+  <tr><td>Inline array</td><td>고정 크기 버퍼를 안전하게 선언 (런타임 내부와 성능 코드용)</td><td>-</td></tr>
+</table></div>
+<h3 id="s18-2"><span class="n">18.2.</span>C# 13 (.NET 9)<a class="edit" href="#s18-2">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>기능</th><th>한 줄 설명</th></tr>
+  <tr><td>params 컬렉션</td><td>params에 Span, List, IEnumerable<T> 등을 사용</td></tr>
+  <tr><td>System.Threading.Lock</td><td>lock 대상으로 쓰면 전용 코드가 생성됨</td></tr>
+  <tr><td>\e 이스케이프</td><td>ESC 문자 U+001B</td></tr>
+  <tr><td>반복자와 async의 ref</td><td>ref 지역 변수, unsafe 컨텍스트를 허용</td></tr>
+  <tr><td>ref struct 확장</td><td>인터페이스 구현, 제네릭 인수로 허용 (allows ref struct)</td></tr>
+  <tr><td>partial 속성, 인덱서</td><td>소스 생성기와 함께 쓰기 좋음</td></tr>
+  <tr><td>오버로드 우선순위</td><td>OverloadResolutionPriority로 라이브러리가 우선 오버로드를 지정</td></tr>
+  <tr><td>객체 초기화의 ^ 인덱스</td><td>new C { Items = { [^1] = 9 } }</td></tr>
+</table></div>
+<pre><code>var gate = new Lock();                            // C# 13 / .NET 9
+lock (gate) { Console.WriteLine("lock"); }
+string esc = "a\ebc";                              // C# 13: \e 이스케이프 (ESC 문자)
+Console.WriteLine(esc.Length);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>lock
+4</code></pre></div>
+<h3 id="s18-3"><span class="n">18.3.</span>C# 14 (.NET 10)<a class="edit" href="#s18-3">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>기능</th><th>한 줄 설명</th></tr>
+  <tr><td>extension 블록</td><td>확장 속성, 정적 확장 멤버 선언</td></tr>
+  <tr><td>field 키워드</td><td>자동 속성의 컴파일러 백킹 필드를 직접 참조</td></tr>
+  <tr><td>null 조건 대입</td><td>a?.b = value, 왼쪽이 null이면 대입 건너뜀</td></tr>
+  <tr><td>nameof(List<>)</td><td>열린 제네릭 형식의 이름</td></tr>
+  <tr><td>람다 매개변수 한정자</td><td>형식 없이 out, ref, in 사용</td></tr>
+  <tr><td>partial 생성자, 이벤트</td><td>소스 생성기와 함께 사용</td></tr>
+  <tr><td>사용자 정의 복합 대입</td><td>+= 같은 연산자를 직접 정의</td></tr>
+  <tr><td>암시적 span 변환</td><td>배열과 문자열에서 span으로 더 자연스럽게</td></tr>
+  <tr><td>파일 기반 앱 지시문</td><td>#:package, #:property 등</td></tr>
+</table></div>
+<pre><code>Customer? customer = null;
+customer?.Order = new Order { Id = 1 };           // C# 14: 왼쪽이 null이면 대입 자체를 건너뜀
+customer = new Customer();
+customer?.Order = new Order { Id = 2 };
+Console.WriteLine(customer.Order!.Id);</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>2</code></pre></div>
+<pre><code>TryParse&lt;int&gt; parse = (text, out result) =&gt; int.TryParse(text, out result);   // C# 14: 형식 없이 out 사용
+Console.WriteLine(parse("12", out var n) + " " + n);
+Console.WriteLine(nameof(List&lt;&gt;));                // C# 14: 열린 제네릭 형식의 nameof</code></pre>
+<div class="out"><b>실행 결과</b><pre><code>True 12
+List</code></pre></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 206" class="dg" role="img" aria-label="C# 12, 13, 14의 대표 기능을 버전별 세로 목록으로 정리한 지도"><rect x="6.0" y="6" width="196.0" height="30" rx="4" class="b2"/><text x="104.0" y="25.0" class="t">C# 12</text><rect x="6.0" y="46" width="196.0" height="30" rx="4" class="b1"/><text x="104.0" y="65.0" class="t">primary constructor</text><rect x="6.0" y="84" width="196.0" height="30" rx="4" class="b1"/><text x="104.0" y="103.0" class="t">컬렉션 식</text><rect x="6.0" y="122" width="196.0" height="30" rx="4" class="b1"/><text x="104.0" y="141.0" class="t">using 별칭</text><rect x="6.0" y="160" width="196.0" height="30" rx="4" class="b1"/><text x="104.0" y="179.0" class="t">inline array</text><rect x="222.0" y="6" width="196.0" height="30" rx="4" class="b1"/><text x="320.0" y="25.0" class="t">C# 13</text><rect x="222.0" y="46" width="196.0" height="30" rx="4" class="b1"/><text x="320.0" y="65.0" class="t">params 컬렉션</text><rect x="222.0" y="84" width="196.0" height="30" rx="4" class="b1"/><text x="320.0" y="103.0" class="t">Lock</text><rect x="222.0" y="122" width="196.0" height="30" rx="4" class="b1"/><text x="320.0" y="141.0" class="t">\e 이스케이프</text><rect x="222.0" y="160" width="196.0" height="30" rx="4" class="b1"/><text x="320.0" y="179.0" class="t">partial 속성</text><rect x="438.0" y="6" width="196.0" height="30" rx="4" class="b0"/><text x="536.0" y="25.0" class="t">C# 14</text><rect x="438.0" y="46" width="196.0" height="30" rx="4" class="b1"/><text x="536.0" y="65.0" class="t">extension 블록</text><rect x="438.0" y="84" width="196.0" height="30" rx="4" class="b1"/><text x="536.0" y="103.0" class="t">field 키워드</text><rect x="438.0" y="122" width="196.0" height="30" rx="4" class="b1"/><text x="536.0" y="141.0" class="t">null 조건 대입</text><rect x="438.0" y="160" width="196.0" height="30" rx="4" class="b1"/><text x="536.0" y="179.0" class="t">#: 지시문</text></svg>
+  <figcaption>버전별 기능 지도</figcaption>
+</figure>
+<h2 id="s19"><span class="n">19.</span>공식 문서로 다시 확인한 것<a class="edit" href="#s19">[편집]</a></h2>
+<p>Microsoft Learn과 맞춰 본 항목이다. 버전이 올라가며 달라지거나 오래된 글과 어긋나기 쉬운 곳, 직접 빌드에서 확인한 곳을 모았다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>항목</th><th>흔한 설명</th><th>공식 문서 또는 직접 확인</th><th>본문 처리</th></tr>
+  <tr><td>언어 버전</td><td>LangVersion을 latest로 두면 편하다</td><td>컴파일러 설치에 따라 값이 달라져 빌드가 불안정해지므로 권장하지 않음, 대상 프레임워크보다 높은 버전은 지원 안 됨</td><td>기본값을 따르라고 정리</td></tr>
+  <tr><td>지원 기간</td><td>.NET 9는 18개월(일부 문서에 남아 있음)</td><td>STS도 24개월, .NET 9는 2026년 11월 10일 종료이고 Functions 문서는 원래 2026년 5월이던 날짜가 연장됐다고 적음</td><td>표에 날짜 반영</td></tr>
+  <tr><td>.NET 11과 C# 15</td><td>.NET 11이 나와 C# 15도 쓴다</td><td>C# 15 문서는 .NET 11 SDK가 아직 프리릴리스라고 적고, Functions 지원 표는 .NET 11을 GA로 적어 문서마다 표현이 다름</td><td>버전 표에는 미리 보기로 두고 기능은 다루지 않음</td></tr>
+  <tr><td>지원 종료일</td><td>.NET 8과 9</td><td>둘 다 2026년 11월 10일, .NET 10은 2028년 11월 14일</td><td>표에 반영</td></tr>
+  <tr><td>field 키워드</td><td>C# 13에도 쓸 수 있음</td><td>C# 13에서는 미리 보기 기능, C# 14에서 정식</td><td>C# 14로 표기</td></tr>
+  <tr><td>파일 기반 앱</td><td>.NET 10부터 .cs 파일 실행</td><td>SDK 10.0.100에서 지원, #: 지시문은 C# 14 언어 기능</td><td>2장에 반영</td></tr>
+  <tr><td>struct 크기 기준</td><td>16바이트 미만</td><td>옛 설계 지침은 16바이트 미만(2008년판 재수록이라 낡았을 수 있음), 현재 형식 선택 안내는 대략 64바이트 이하</td><td>두 기준을 함께 적음</td></tr>
+  <tr><td>params 컬렉션</td><td>배열처럼 동작</td><td>.NET 9 재컴파일 시 string.Join 같은 호출이 span 오버로드로 바인딩돼, 식 트리 안에서는 컴파일 오류(CS8640, CS9226)가 날 수 있음</td><td>5장에는 params 컬렉션만 싣고 이 항목은 주의로 기록</td></tr>
+  <tr><td>Lock 형식</td><td>lock이면 다 같은 코드</td><td>Lock을 object로 변환해 lock에 넣으면 Monitor 코드가 생성되고 CS9216 경고</td><td>10장에 Lock 형식을 변수 그대로 쓰도록 적음</td></tr>
+  <tr><td>자격 증명 선택</td><td>DefaultAzureCredential을 운영에도 쓴다</td><td>개발에는 편하지만 운영은 ManagedIdentityCredential 같은 특정 자격 증명 권장</td><td>16장에서 로컬과 운영을 나눔</td></tr>
+  <tr><td>체인 순서</td><td>Environment, ManagedIdentity, VS, CLI 정도</td><td>현재 문서는 10단계(WorkloadIdentity, VS Code, Azure PowerShell, azd, Broker 포함), InteractiveBrowser는 기본 꺼짐</td><td>16장 표에 반영</td></tr>
+  <tr><td>AZURE_TOKEN_CREDENTIALS</td><td>쓰지 않음</td><td>prod, dev 또는 자격 증명 이름으로 체인을 좁힘(개별 이름은 Azure.Identity 1.15.0 이상)</td><td>16장 메모</td></tr>
+  <tr><td>Functions .NET 지원</td><td>.NET 10도 어디서나</td><td>격리 모델은 .NET 8부터 11, 인프로세스 모델은 .NET 8만이고 2026년 11월 10일에 지원 종료, Linux Consumption은 .NET 9가 마지막이고 Flex Consumption으로 이전 안내</td><td>17장 표에 반영</td></tr>
+  <tr><td>Cosmos DB 클라이언트</td><td>필요할 때 만든다</td><td>앱 수명 동안 하나, 동기 차단 금지</td><td>17장 코드 주석</td></tr>
+  <tr><td>Cosmos DB 패키지</td><td>Microsoft.Azure.Cosmos 하나면 충분</td><td>이 환경의 빌드에서 Newtonsoft.Json을 명시적으로 참조하지 않으면 빌드 오류가 났음</td><td>패키지 표와 17장에 Newtonsoft.Json 참조 추가</td></tr>
+  <tr><td>Blob 사용자 위임 키</td><td>GetUserDelegationKeyAsync(만료 시각)</td><td>현재 패키지에서는 BlobGetUserDelegationKeyOptions를 받음, 직접 빌드로 확인</td><td>코드에 반영</td></tr>
+  <tr><td>Service Bus 권한</td><td>키 기반 연결 문자열</td><td>비밀번호 없는 인증을 권장하고 Data Owner, Sender, Receiver 역할 사용</td><td>16장 표에 반영</td></tr>
+  <tr><td>출력 서식</td><td>{x:C}로 통화 서식</td><td>통화 기호와 형식은 실행 환경의 문화권 설정에 따라 달라지고, 직접 실행에서 기대와 다른 출력이 나와 예제에서 뺌</td><td>결과는 서식 없는 값만 수록</td></tr>
+</table></div>
+<div class="note">명령어, 패키지 버전, 지원 날짜는 읽는 시점에 바뀐다. 새 프로젝트를 만들기 전에 Releases and support 문서와 NuGet 최신 안정판을 다시 본다.</div>
+<h2 id="s20"><span class="n">20.</span>복습<a class="edit" href="#s20">[편집]</a></h2>
+<h3 id="s20-1"><span class="n">20.1.</span>기억할 것<a class="edit" href="#s20-1">[편집]</a></h3>
+<ul><li>언어 버전은 대상 프레임워크가 정한다: .NET 8은 C# 12, 9는 13, 10은 14, 11은 15</li><li>dotnet new, run, build, publish, add package 다섯 개가 기본 명령이다. .NET 10부터는 .cs 파일 하나도 바로 실행한다</li><li>값 형식은 복사, 참조 형식은 주소 복사다. 값 형식이 항상 스택에 있는 것은 아니다</li><li>Nullable을 켜면 string은 null 아님, string?은 null 허용이다. ?., ??, ??= 를 익힌다</li><li>switch 식과 패턴 매칭으로 형식, 속성, 범위, 리스트 모양까지 나눈다</li><li>class는 동작, record는 값 동등성 데이터, struct는 작은 불변 값이다</li><li>LINQ는 지연 실행이다. 여러 번 쓰는 결과는 ToList로 확정한다</li><li>catch 안에서는 throw; 로 다시 던진다. 해제가 필요한 객체는 using으로 감싼다</li><li>await는 스레드를 놓아 준다. .Result와 .Wait()는 피하고 동시 실행은 Task.WhenAll로 모은다</li><li>서비스 수명은 Singleton, Scoped, Transient이고 Singleton이 Scoped를 받으면 안 된다</li><li>모든 Azure 클라이언트는 TokenCredential로 인증한다. 운영은 관리 ID, 로컬은 개발자 로그인이다</li><li>Azure 클라이언트는 하나를 만들어 공유하고 서비스에는 필요한 데이터 역할만 부여한다</li></ul>
+<h3 id="s20-2"><span class="n">20.2.</span>복습 문제<a class="edit" href="#s20-2">[편집]</a></h3>
+<p>질문을 누르면 답이 펼쳐진다.</p>
+<details class="fold qa"><summary>Q1. 값 형식과 참조 형식을 대입할 때 무엇이 다른가?</summary><div>값 형식은 값 전체가 복사돼 두 변수가 독립이다. 참조 형식은 주소가 복사돼 두 변수가 같은 객체를 가리키므로 한쪽을 바꾸면 다른 쪽에서도 보인다.</div></details>
+<details class="fold qa"><summary>Q2. 값 형식은 항상 스택에 올라가는가?</summary><div>아니다. 지역 변수로 선언했을 때는 스택에 놓이지만, 클래스의 필드이거나 배열의 요소이면 그 객체와 함께 힙에 있다. 구분의 핵심은 위치가 아니라 대입 때 복사되는가다.</div></details>
+<details class="fold qa"><summary>Q3. string?과 string의 차이는? Nullable을 끄면 어떻게 되는가?</summary><div>Nullable을 켰을 때 string은 null이 아니라는 약속이고 string?은 null을 허용한다. 컴파일러가 흐름을 분석해 위반 가능성에 경고를 낸다. 끄면 분석이 없어 모두 null이 들어갈 수 있는 상태로 돌아간다. 런타임 동작은 달라지지 않는다.</div></details>
+<details class="fold qa"><summary>Q4. int.Parse 대신 int.TryParse를 쓰는 이유는?</summary><div>잘못된 입력은 예외가 아니라 정상적으로 일어나는 일이라 예외 대신 bool과 out 값으로 처리한다. 예외는 비싸고 흐름 제어에 쓰면 안 된다.</div></details>
+<details class="fold qa"><summary>Q5. switch 식에서 모든 경우를 다루지 않으면?</summary><div>컴파일러가 경고를 내고, 런타임에 맞는 갈래가 없으면 예외가 난다. 마지막에 _ 로 나머지를 받거나 sealed 계층, enum의 모든 경우를 나열한다.</div></details>
+<details class="fold qa"><summary>Q6. class, record, struct는 어떻게 고르는가?</summary><div>기본은 class다. 데이터 위주이고 값 비교와 with 복사가 필요하면 record, 작고 단일 값에 가깝고 불변이면 struct나 record struct다. struct는 박싱과 복사 비용을 같이 따진다.</div></details>
+<details class="fold qa"><summary>Q7. record가 만들어 주는 것 세 가지는?</summary><div>값 기반 Equals와 ==, 읽기 좋은 ToString, with 식으로 복사하며 일부만 바꾸는 기능이다. 위치 매개변수 record는 Deconstruct도 만든다.</div></details>
+<details class="fold qa"><summary>Q8. List<string>을 List<object>에 대입하지 못하는 이유는?</summary><div>List는 읽고 쓰기가 모두 있어서 object 목록에 숫자를 넣으면 string 목록이 깨진다. 공변은 꺼내기만 하는 인터페이스(IEnumerable<out T>)에서만 허용된다.</div></details>
+<details class="fold qa"><summary>Q9. LINQ가 지연 실행이라는 말의 의미와 주의점은?</summary><div>Where, Select 같은 연산자는 쿼리 객체만 만들고 foreach나 ToList를 만날 때 실행된다. 쿼리를 여러 번 열거하면 매번 다시 실행되고, 원본이 바뀌면 결과도 달라진다. 한 번만 쓸 결과는 ToList로 확정한다.</div></details>
+<details class="fold qa"><summary>Q10. catch에서 throw ex; 대신 throw; 를 쓰는 이유는?</summary><div>throw; 는 원래 스택 트레이스를 유지해서 오류가 난 위치를 알 수 있다. throw ex; 는 스택 트레이스를 현재 위치로 새로 시작해 원인 추적이 어렵다.</div></details>
+<details class="fold qa"><summary>Q11. using 선언이 두 개 있으면 해제 순서는?</summary><div>선언의 역순이다. 나중에 선언한 것이 먼저 해제된다. 비동기 정리가 필요하면 await using과 IAsyncDisposable을 쓴다.</div></details>
+<details class="fold qa"><summary>Q12. async 메서드에서 .Result를 쓰면 안 되는 이유는?</summary><div>스레드를 막아서 확장성이 떨어지고 동기화 컨텍스트가 있는 환경에서는 교착이 생길 수 있다. 호출 체인 끝까지 await로 올리고 최상위에서만 해소한다.</div></details>
+<details class="fold qa"><summary>Q13. Task.WhenAll로 두 호출을 기다리면 순차 호출과 무엇이 다른가?</summary><div>두 작업을 먼저 시작한 뒤 한꺼번에 기다리므로 총 시간이 두 시간의 합이 아니라 더 긴 쪽에 가깝다. 하나가 실패하면 await에서 예외가 난다.</div></details>
+<details class="fold qa"><summary>Q14. lock에는 어떤 형식을 쓰는가?</summary><div>.NET 9 이상이면 System.Threading.Lock 변수를 쓰고 변수 형식을 그대로 둔다. object로 바꿔서 쓰면 이전 방식의 Monitor 코드가 생성된다. lock 안에서는 await를 쓰지 않는다.</div></details>
+<details class="fold qa"><summary>Q15. 이벤트는 델리게이트 필드와 무엇이 다른가?</summary><div>이벤트는 밖에서 +=와 -=만 가능하고 Invoke는 발행자만 할 수 있다. 델리게이트 필드는 밖에서 호출하거나 덮어쓸 수 있다.</div></details>
+<details class="fold qa"><summary>Q16. System.Text.Json의 소스 생성기를 쓰는 이유는?</summary><div>컴파일 때 직렬화 코드를 만들어 리플렉션을 줄이므로 시작이 빠르고 메모리가 줄며 트리밍과 네이티브 AOT에서 안전하다. JsonSerializerContext를 상속한 partial 클래스에 JsonSerializable 특성을 단다.</div></details>
+<details class="fold qa"><summary>Q17. Span<T>를 쓰는 이유와 제약은?</summary><div>배열, 문자열, 스택 메모리의 일부를 복사 없이 가리켜서 할당을 줄인다. ref struct라서 클래스 필드로 저장하거나 await를 가로질러 쓰지 못한다.</div></details>
+<details class="fold qa"><summary>Q18. Singleton이 Scoped 서비스를 생성자로 받으면 생기는 문제는?</summary><div>Scoped 서비스가 사실상 Singleton이 되어 첫 요청의 상태가 다음 요청에 남는다. 개발 환경의 기본 호스트는 이런 경우를 검사해 예외를 던진다. 필요하면 IServiceScopeFactory로 범위를 직접 만든다.</div></details>
+<details class="fold qa"><summary>Q19. HttpClient를 요청마다 new 하면 안 되는 이유는?</summary><div>소켓 연결이 쌓여 고갈될 수 있다. 하나를 재사용하거나 IHttpClientFactory로 받는다.</div></details>
+<details class="fold qa"><summary>Q20. DefaultAzureCredential을 운영에서 그대로 쓰지 말라는 이유는?</summary><div>실패 원인을 찾기 어렵고, 여러 자격 증명을 순서대로 시도해서 느려질 수 있고, 시스템 환경 변수가 바뀌면 동작이 달라질 수 있어서다. 운영은 ManagedIdentityCredential처럼 특정 자격 증명으로 고정한다.</div></details>
+<details class="fold qa"><summary>Q21. 앱이 Blob에 접근하려면 코드 말고 무엇이 필요한가?</summary><div>앱의 관리 ID에 해당 스토리지 계정이나 컨테이너 범위의 Storage Blob Data Contributor 같은 데이터 역할을 부여해야 한다. 인증이 되어도 역할이 없으면 403이다.</div></details>
+<details class="fold qa"><summary>Q22. Cosmos DB 클라이언트를 사용할 때 지킬 것 세 가지는?</summary><div>CosmosClient를 앱 수명 동안 하나만 만들어 공유하고, Task.Wait와 Result 같은 동기 차단을 피하고, id와 파티션 키를 알 때는 쿼리 대신 포인트 읽기를 쓴다.</div></details>
+<details class="fold qa"><summary>Q23. Azure OpenAI의 GetChatClient에 넘기는 값은?</summary><div>모델 이름이 아니라 포털에서 만든 배포(deployment) 이름이다. 호출 권한은 Cognitive Services OpenAI User 역할로 준다.</div></details>
+<details class="fold qa"><summary>Q24. Functions에서 격리 작업자 모델을 쓰는 이유는?</summary><div>호스트와 사용자 코드가 다른 프로세스라서 의존성과 .NET 버전이 서로 영향을 주지 않고, 코드를 일반 .NET 앱처럼 DI로 구성한다. 인프로세스 모델은 2026년 11월 10일에 지원이 끝난다.</div></details>
+<details class="fold qa"><summary>Q25. C# 14에서 추가된 대표 기능 두 가지는?</summary><div>extension 블록(확장 속성과 정적 확장)과 field 키워드(자동 속성의 백킹 필드 참조)다. null 조건 대입(a?.b = v)과 #: 파일 기반 앱 지시문도 들어왔다.</div></details>
+<h2 id="s21"><span class="n">21.</span>용어 정리<a class="edit" href="#s21">[편집]</a></h2>
+<div class="tbl"><table class="wiki">
+  <tr><th>용어</th><th>뜻</th></tr>
+  <tr><td>.NET</td><td>C#이 실행되는 런타임과 라이브러리 묶음</td></tr>
+  <tr><td>CLR</td><td>공용 언어 런타임, IL을 실행하고 GC를 수행</td></tr>
+  <tr><td>IL</td><td>컴파일러가 만드는 중간 언어</td></tr>
+  <tr><td>JIT</td><td>실행 때 IL을 기계어로 바꾸는 컴파일</td></tr>
+  <tr><td>NativeAOT</td><td>미리 완전한 기계어로 게시하는 방식</td></tr>
+  <tr><td>BCL</td><td>기본 클래스 라이브러리 (System.*)</td></tr>
+  <tr><td>NuGet</td><td>.NET 패키지 저장소와 관리자</td></tr>
+  <tr><td>csproj</td><td>프로젝트 설정 파일</td></tr>
+  <tr><td>LTS, STS</td><td>장기 지원 / 표준 기간 지원 릴리스</td></tr>
+  <tr><td>최상위 문장</td><td>Main 없이 파일 맨 위에 쓰는 문장</td></tr>
+  <tr><td>파일 기반 앱</td><td>프로젝트 없이 실행하는 .cs 파일 하나</td></tr>
+  <tr><td>값 형식, 참조 형식</td><td>값이 복사되는 형식 / 주소가 복사되는 형식</td></tr>
+  <tr><td>박싱</td><td>값 형식을 object에 담아 힙에 상자를 만드는 일</td></tr>
+  <tr><td>nullable reference types</td><td>참조 형식의 null 가능성을 분석하는 기능</td></tr>
+  <tr><td>패턴 매칭</td><td>형식, 속성, 범위로 값을 검사하고 분해</td></tr>
+  <tr><td>속성(property)</td><td>get/set 쌍, init, required 가능</td></tr>
+  <tr><td>primary constructor</td><td>형식 선언에 붙이는 생성자 매개변수</td></tr>
+  <tr><td>record</td><td>값 동등성을 가진 데이터 형식</td></tr>
+  <tr><td>with 식</td><td>record를 복사하며 일부만 변경</td></tr>
+  <tr><td>제네릭 제약</td><td>where 로 형식 인수를 제한</td></tr>
+  <tr><td>공변, 반공변</td><td>out T / in T 로 대입 방향 확장</td></tr>
+  <tr><td>컬렉션 식</td><td>[a, b, ..c] 로 컬렉션을 만드는 문법</td></tr>
+  <tr><td>LINQ</td><td>컬렉션과 DB를 같은 연산자로 질의</td></tr>
+  <tr><td>지연 실행</td><td>결과가 필요할 때 쿼리를 실행</td></tr>
+  <tr><td>IDisposable</td><td>리소스 해제 계약</td></tr>
+  <tr><td>Task</td><td>비동기 작업을 나타내는 형식</td></tr>
+  <tr><td>async, await</td><td>스레드를 막지 않고 기다리는 문법</td></tr>
+  <tr><td>CancellationToken</td><td>취소 신호를 전달하는 토큰</td></tr>
+  <tr><td>Channel</td><td>비동기 생산자와 소비자 큐</td></tr>
+  <tr><td>델리게이트</td><td>메서드를 담는 형식</td></tr>
+  <tr><td>이벤트</td><td>구독과 해지만 허용하는 델리게이트</td></tr>
+  <tr><td>특성</td><td>코드에 붙이는 메타데이터</td></tr>
+  <tr><td>리플렉션</td><td>실행 중 형식 정보를 읽는 기능</td></tr>
+  <tr><td>소스 생성기</td><td>컴파일 때 코드를 만들어 주는 컴파일러 확장</td></tr>
+  <tr><td>Span<T></td><td>메모리 일부를 복사 없이 가리키는 ref struct</td></tr>
+  <tr><td>GC 세대</td><td>0, 1, 2세대와 LOH로 나눠 회수하는 힙 구조</td></tr>
+  <tr><td>DI</td><td>의존성 주입, 생성자로 받아 쓰는 설계</td></tr>
+  <tr><td>Singleton, Scoped, Transient</td><td>서비스 수명 세 가지</td></tr>
+  <tr><td>Options 패턴</td><td>구성 값을 형식 있는 클래스로 받는 방식</td></tr>
+  <tr><td>최소 API</td><td>몇 줄로 엔드포인트를 만드는 ASP.NET Core 방식</td></tr>
+  <tr><td>DbContext</td><td>EF Core의 DB 세션과 변경 추적 단위</td></tr>
+  <tr><td>TokenCredential</td><td>Azure SDK의 인증 추상 형식</td></tr>
+  <tr><td>DefaultAzureCredential</td><td>여러 자격 증명을 순서대로 시도하는 체인</td></tr>
+  <tr><td>관리 ID</td><td>Azure 리소스에 연결된 비밀번호 없는 ID</td></tr>
+  <tr><td>RBAC</td><td>역할 기반 접근 제어</td></tr>
+  <tr><td>SAS</td><td>제한된 접근을 주는 공유 액세스 서명 URL</td></tr>
+  <tr><td>파티션 키</td><td>Cosmos DB가 데이터를 나누는 기준</td></tr>
+  <tr><td>DLQ</td><td>Service Bus의 배달 못 한 편지 큐</td></tr>
+  <tr><td>격리 작업자 모델</td><td>Functions 호스트와 코드의 프로세스를 분리한 .NET 실행 방식</td></tr>
+</table></div>
+
+<div class="navbox" id="nav">
+  <div class="t">Microsoft Data School 학습 기록 둘러보기</div>
+  <div class="r"><b>기초</b><div><a href="../cloud-basics/index.html">클라우드 기초</a> | <a href="../python-data-analysis/index.html">Python 데이터 분석</a> | <a href="../power-bi/index.html">Power BI</a> | <a href="../power-platform/index.html">Power Platform</a> | <a href="../sql-postgresql/index.html">SQL과 PostgreSQL</a> | <a href="../wordpress-stable-diffusion/index.html">WordPress와 Stable Diffusion</a></div></div>
+  <div class="r"><b>프로그래밍</b><div><span class="cur">C#</span></div></div>
+  <div class="r"><b>데이터베이스</b><div><a href="../azure-sql-database/index.html">Azure SQL Database</a> | <a href="../sql-server-vm/index.html">SQL Server on VM</a> | <a href="../json-graph-db/index.html">JSON과 그래프 DB</a></div></div>
+  <div class="r"><b>파이프라인과 ML</b><div><a href="../azure-ml-designer/index.html">Azure ML 디자이너</a> | <a href="../realtime-pipeline/index.html">실시간 데이터 파이프라인</a> | <a href="../azure-data-factory/index.html">Azure Data Factory</a></div></div>
+  <div class="r"><b>AI</b><div><a href="../azure-openai-rag/index.html">Azure OpenAI와 RAG</a> | <a href="../azure-ai-services/index.html">Azure AI 서비스</a></div></div>
+  <div class="r"><b>레이크하우스</b><div><a href="../azure-databricks/index.html">Azure Databricks</a> | <a href="../microsoft-fabric/index.html">Microsoft Fabric</a></div></div>
+  <div class="r"><b>보안</b><div><a href="../cloud-security/index.html">클라우드 보안</a></div></div>
+</div>
+
+</div>
+</body>
+</html>

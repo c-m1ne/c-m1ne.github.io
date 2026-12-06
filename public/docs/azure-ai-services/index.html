@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure AI 서비스</title>
+<style>
+/* 나무위키 문서 레이아웃: 상단 틀 → 목차 + 우측 인포박스 → 번호 매긴 문단 → 둘러보기 틀 */
+:root{
+  --bg:#ffffff; --side:#f3f3f3; --fg:#212529; --muted:#6c757d; --line:#cccccc; --line-soft:#e5e5e5;
+  --link:#0078d4; --frame:#0078d4; --frame-fg:#ffffff; --frame-soft:#eff6fc;
+  --brick:#b5452e; --mortar:#e4dcd4; --quote-bar:#0078d4; --code-bg:#f5f5f5;
+  --todo-bg:#fff4c2; --danger:#b3261e; --todo-fg:#6b5300; --ok:#2e7d32;
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1f2023; --side:#17181a; --fg:#dddddd; --muted:#9aa0a6; --line:#44474c; --line-soft:#35373b;
+  --link:#2899f5; --frame:#005a9e; --frame-fg:#ffffff; --frame-soft:#10273d;
+  --brick:#c25a42; --mortar:#3a3532; --quote-bar:#2899f5; --code-bg:#2a2b2e;
+  --todo-bg:#4a3f12; --todo-fg:#ffe48a; --ok:#7cc47f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1f2023; --side:#17181a; --fg:#dddddd; --muted:#9aa0a6; --line:#44474c; --line-soft:#35373b;
+  --link:#2899f5; --frame:#005a9e; --frame-fg:#ffffff; --frame-soft:#10273d;
+  --brick:#c25a42; --mortar:#3a3532; --quote-bar:#2899f5; --code-bg:#2a2b2e;
+  --todo-bg:#4a3f12; --todo-fg:#ffe48a; --ok:#7cc47f; color-scheme:dark}
+
+body{background:var(--side);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.75}
+.wrap{max-width:1040px;margin:0 auto;background:var(--bg);border-inline:1px solid var(--line);padding-block:20px 48px;padding-inline:24px;min-height:100vh}
+@media (max-width:640px){.wrap{padding-inline:16px;border-inline:0}}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:3px}
+
+/* 문서 제목줄 */
+.doc-head{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px}
+.doc-head h1{margin:0;font-size:1.9rem;font-weight:700;letter-spacing:-.01em}
+.doc-head .meta{color:var(--muted);font-size:.8rem}
+
+/* 상단 틀 */
+.top-frame{max-width:700px;margin:0 auto 24px;background:var(--frame);color:var(--frame-fg);border-radius:6px;padding:14px 20px 12px;text-align:center}
+.top-frame .row{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
+.top-frame .mark{width:64px;height:40px;flex:none}
+.top-frame .names{border-left:1px solid rgba(255,255,255,.7);padding-left:16px;text-align:left}
+.top-frame .names b{display:block;font-size:1.1rem}
+.top-frame .names small{font-weight:700;font-size:.85rem}
+.top-frame hr{border:0;border-top:1px solid rgba(255,255,255,.7);margin:12px 16px 8px}
+.top-frame nav{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;font-size:.85rem;font-weight:700}
+.top-frame nav a{color:var(--frame-fg)}
+
+/* 목차 + 인포박스 */
+.lead{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap-reverse;margin-bottom:8px}
+.toc{border:1px solid var(--line);padding:10px 16px 12px;min-width:220px;font-size:.92rem;flex:0 1 260px}
+.toc summary{font-size:1.05rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.toc summary::-webkit-details-marker{display:none}
+.toc summary::after{content:"⌄";color:var(--muted)}
+.toc ol{list-style:none;margin:8px 0 0;padding:0}
+.toc ol ol{padding-left:22px;margin:0}
+.toc li{line-height:1.7}
+.toc .n{color:var(--link);margin-right:4px}
+.toc a{color:var(--fg)}
+
+.infobox{flex:0 1 460px;min-width:0;border:2px solid var(--frame);font-size:.88rem;width:100%;max-width:460px;margin-left:auto}
+.infobox .ib-title{background:var(--frame);color:var(--frame-fg);text-align:center;padding:8px 6px}
+.infobox .ib-title b{font-size:1.15rem;display:block}
+.infobox .ib-title small{font-weight:700}
+.infobox .pic{border-bottom:1px solid var(--line);background:var(--mortar)}
+.infobox .pic svg{display:block;width:100%;height:auto}
+.infobox .cap{font-size:.75rem;color:var(--muted);text-align:center;padding:4px;background:var(--bg);border-bottom:1px solid var(--line)}
+.infobox table{width:100%;border-collapse:collapse}
+.infobox th{background:var(--frame);color:var(--frame-fg);width:96px;font-weight:700;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.6);text-align:center}
+.infobox td{padding:7px 10px;border-bottom:1px solid var(--line-soft);word-break:keep-all}
+.infobox tr:last-child th,.infobox tr:last-child td{border-bottom:0}
+
+/* 문단 */
+h2{font-size:1.6rem;font-weight:700;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+h3{font-size:1.25rem;font-weight:700;margin:24px 0 8px;display:flex;gap:8px;align-items:baseline}
+h2 .n,h3 .n{color:var(--link)}
+h2 .edit,h3 .edit{margin-left:auto;font-size:.75rem;font-weight:700;color:var(--link)}
+p{margin:0 0 12px;max-width:72ch}
+ul{margin:0 0 12px;padding-left:22px} li{margin:2px 0}
+
+.quote{display:inline-block;max-width:520px;border:2px solid var(--quote-bar);border-left:20px solid var(--quote-bar);padding:14px 18px 8px;font-size:.88rem;margin:4px 0 16px}
+.quote p{margin-bottom:10px}
+.quote .by{border-top:1px solid var(--line);padding-top:6px;font-style:italic;font-size:.8rem;color:var(--muted)}
+
+.tbl{overflow-x:auto;margin:6px 0 16px}
+table.wiki{border-collapse:collapse;font-size:.88rem;min-width:520px}
+table.wiki th{background:var(--frame);color:var(--frame-fg);padding:6px 10px;border:1px solid var(--line);font-weight:700;white-space:nowrap}
+table.wiki td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+table.wiki td:first-child{font-weight:500;white-space:nowrap}
+
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px;font-size:.85rem}
+.flow span{border:1px solid var(--line);padding:3px 10px;border-radius:3px;background:var(--frame-soft)}
+.flow i{color:var(--muted);font-style:normal}
+
+.todo{background:var(--todo-bg);color:var(--todo-fg);padding:0 5px;border-radius:2px;font-size:.88em;font-weight:500}
+sup a{font-size:.75em}
+.fold{border:1px solid var(--line);margin:8px 0 14px}
+.fold summary{background:var(--frame-soft);padding:6px 12px;cursor:pointer;font-weight:500;font-size:.9rem}
+.fold > div{padding:10px 14px}
+pre{font-family:var(--mono);font-size:.8rem;background:var(--code-bg);padding:10px 12px;overflow-x:auto;margin:6px 0 10px;line-height:1.55}
+
+.footnotes{border-top:1px solid var(--line);margin-top:30px;padding-top:10px;font-size:.8rem;color:var(--muted)}
+.footnotes ol{padding-left:22px}
+.navbox{margin-top:24px;border:2px solid var(--frame);font-size:.86rem}
+.navbox .t{background:var(--frame);color:var(--frame-fg);text-align:center;font-weight:700;padding:6px}
+.navbox .r{display:grid;grid-template-columns:110px 1fr;border-top:1px solid var(--line-soft)}
+.navbox .r b{background:var(--frame-soft);padding:6px 10px;text-align:center}
+.navbox .r div{padding:6px 10px;min-width:0}
+.navbox .cur{font-weight:700;color:var(--fg)}
+@media (max-width:520px){.navbox .r{grid-template-columns:1fr}.lead{flex-direction:column-reverse;align-items:stretch}.toc{flex-basis:auto}}
+
+figure.wfig{margin:8px 0 18px;border:1px solid var(--line);display:inline-block;max-width:100%;background:var(--bg)}
+figure.wfig img{display:block;max-width:100%;height:auto;background:#fff}
+figure.wfig figcaption{font-size:.78rem;color:var(--muted);padding:5px 10px;border-top:1px solid var(--line-soft);text-align:center}
+.src{font-size:.75rem;color:var(--muted)}
+.note{border-left:4px solid var(--frame);background:var(--frame-soft);padding:8px 12px;margin:6px 0 14px;font-size:.88rem;max-width:72ch}
+.infobox .pic img{display:block;width:100%;height:auto}
+.infobox .pic{position:relative}
+.infobox .pic .layers{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;font-weight:500}
+.infobox .pic .layers span{background:rgba(0,0,0,.55);color:#fff;padding:2px 8px}
+
+.shots{border:1px dashed var(--frame);background:var(--frame-soft);margin:6px 0 20px;padding:10px 12px 12px;max-width:100%}
+.shots-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+.shots-head b{font-size:.85rem;color:var(--fg)}
+.shots-head .hint{font-size:.78rem;color:var(--muted);flex:1 1 220px;min-width:0}
+.shots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.shot{margin:0;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;cursor:zoom-in;background:var(--code-bg)}
+.shot .cap-in{border:0;border-top:1px solid var(--line-soft);background:var(--bg);color:var(--fg);font:inherit;font-size:.8rem;padding:6px 8px;width:100%}
+.shot .cap-in:focus{outline:2px solid var(--link);outline-offset:-2px}
+.shot figcaption{font-size:.8rem;color:var(--muted);padding:6px 8px;border-top:1px solid var(--line-soft);text-align:center}
+.shot .row{display:flex;justify-content:flex-end;padding:0 6px 6px}
+.btn{font:inherit;font-size:.8rem;border:1px solid var(--frame);background:var(--bg);color:var(--fg);padding:4px 10px;border-radius:3px;cursor:pointer}
+.btn:hover{background:var(--frame);color:var(--frame-fg)}
+.btn.primary{background:var(--frame);color:var(--frame-fg)}
+.btn.danger{border-color:#c0392b;color:#c0392b}
+.btn.ghost{border-color:transparent;color:var(--muted);padding:2px 6px}
+.shots-empty{font-size:.82rem;color:var(--muted);text-align:center;padding:18px 8px;border:1px dashed var(--line)}
+.shots.drag{outline:2px solid var(--link);outline-offset:2px}
+.shots-status{font-size:.78rem;color:var(--muted);margin-top:6px}
+.shots-status.err{color:#c0392b}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:24px 16px;z-index:50}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+.lb-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:16px;font:inherit;background:#fff;color:#111;border:0;padding:6px 12px;border-radius:3px;cursor:pointer}
+.lightbox[hidden]{display:none}
+figure.wfig img{max-height:540px;width:auto}
+.figrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.figrow figure.wfig{margin:8px 0 18px}
+
+.wrap h4{font-size:1rem;margin:18px 0 6px;font-weight:700}
+figure.wfig img{max-height:540px;width:auto}
+.figrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.figrow figure.wfig{margin:8px 0 18px}
+.banner{border:1px solid var(--line);border-left:4px solid var(--todo-fg);background:var(--todo-bg);color:var(--fg);padding:8px 12px;margin:0 0 16px;font-size:.9rem}
+.privtag{color:var(--danger)}
+figure.dgfig{display:block;max-width:680px;padding:10px}
+figure.dgfig svg{display:block;width:100%;height:auto}
+.dgpic{padding:10px;background:var(--bg)!important}
+.lead{align-items:flex-end}
+@media (max-width:820px){.lead{align-items:stretch}}
+svg.dg text.l{text-anchor:start}
+svg.dg text.r{text-anchor:end}
+.dgpic svg{width:100%;height:auto;display:block}
+svg.dg text{font-family:var(--sans);font-size:12.5px;fill:var(--fg);text-anchor:middle}
+svg.dg text.s{font-size:11px;fill:var(--muted)}
+svg.dg text.h{font-size:13px;font-weight:700}
+svg.dg .b0{fill:var(--frame-soft);stroke:var(--frame);stroke-width:1.5}
+svg.dg .b1{fill:var(--bg);stroke:var(--frame);stroke-width:1.5}
+svg.dg .b2{fill:var(--bg);stroke:var(--muted);stroke-width:1.2}
+svg.dg .bx{fill:var(--bg);stroke:var(--danger);stroke-width:1.5}
+svg.dg .ar{fill:none;stroke:var(--muted);stroke-width:1.5}
+svg.dg .ar2{fill:none;stroke:var(--frame);stroke-width:1.5;stroke-dasharray:5 4}
+.key{border-left:4px solid var(--frame);background:var(--frame-soft);padding:8px 12px;margin:4px 0 14px;font-size:.93rem}
+.key b{color:var(--frame);margin-right:8px}
+.summary{border:2px solid var(--frame);margin:14px 0 20px}
+.summary-t{background:var(--frame);color:var(--frame-fg);font-weight:700;padding:6px 12px}
+.summary .tbl{margin:0;padding:8px}
+details.qa{margin:6px 0}
+details.qa summary{cursor:pointer;font-weight:500}
+details.qa > div{border-left:3px solid var(--frame);padding:6px 12px;margin:6px 0 10px}
+svg.dg .tick{stroke-width:1;opacity:.6}
+figure.dgfig.wide{max-width:760px}
+table.r8 td{font-size:.82rem;vertical-align:top;white-space:pre-line}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="doc-head">
+  <h1>Azure AI 서비스</h1>
+  <div class="meta">최근 수정 시각: 2026-11-06 | 분류: AI 서비스 / Azure / 학습 기록</div>
+</div>
+
+<div class="top-frame">
+  <div class="row">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><path d="M8 10h32a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H22l-8 7v-7H8a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2z"/><path d="M14 18h20M14 25h12"/></g></svg>
+    <div class="names"><b>Azure AI 서비스</b><small>문서, 언어, 음성, 이미지를 분석하는 Azure의 사전 학습 AI 서비스</small></div>
+  </div>
+  <hr>
+  <nav><a href="#at-a-glance">[ 한눈에 보기 ]</a><a href="#s12-2">[ 복습 문제 ]</a><a href="#s13">[ 용어 ]</a><a href="#nav">[ 관련 문서 ]</a></nav>
+</div>
+
+
+<div class="lead">
+  <details class="toc" open>
+    <summary>목차</summary>
+    <ol>
+      <li><a href="#s1"><span class="n">1.</span>개요</a>
+        <ol>
+          <li><a href="#s1-1"><span class="n">1.1.</span>학습의 흐름</a></li>
+          <li><a href="#s1-2"><span class="n">1.2.</span>다룬 내용</a></li>
+        </ol></li>
+      <li><a href="#s2"><span class="n">2.</span>Azure AI 서비스의 공통 구조</a>
+        <ol>
+          <li><a href="#s2-1"><span class="n">2.1.</span>Foundry Tools와 서비스 지도</a></li>
+          <li><a href="#s2-2"><span class="n">2.2.</span>리소스, 엔드포인트, 키</a></li>
+          <li><a href="#s2-3"><span class="n">2.3.</span>네 가지 사용 방법</a></li>
+          <li><a href="#s2-4"><span class="n">2.4.</span>동기 호출과 비동기 호출</a></li>
+        </ol></li>
+      <li><a href="#s3"><span class="n">3.</span>Document Intelligence</a>
+        <ol>
+          <li><a href="#s3-1"><span class="n">3.1.</span>모델 계열</a></li>
+          <li><a href="#s3-2"><span class="n">3.2.</span>Read와 결과 JSON</a></li>
+          <li><a href="#s3-3"><span class="n">3.3.</span>Layout과 문서 구조</a></li>
+          <li><a href="#s3-4"><span class="n">3.4.</span>키-값 쌍과 일반 문서 모델의 변화</a></li>
+          <li><a href="#s3-5"><span class="n">3.5.</span>사전 빌드 모델</a></li>
+          <li><a href="#s3-6"><span class="n">3.6.</span>사용자 지정 모델</a></li>
+          <li><a href="#s3-7"><span class="n">3.7.</span>입력 요건</a></li>
+          <li><a href="#s3-8"><span class="n">3.8.</span>REST로 부르는 순서</a></li>
+          <li><a href="#s3-9"><span class="n">3.9.</span>API 버전</a></li>
+        </ol></li>
+      <li><a href="#s4"><span class="n">4.</span>Content Understanding</a></li>
+      <li><a href="#s5"><span class="n">5.</span>AI Language</a>
+        <ol>
+          <li><a href="#s5-1"><span class="n">5.1.</span>기능 묶음</a></li>
+          <li><a href="#s5-2"><span class="n">5.2.</span>Language Studio와 Foundry</a></li>
+          <li><a href="#s5-3"><span class="n">5.3.</span>NER와 PII</a></li>
+          <li><a href="#s5-4"><span class="n">5.4.</span>NER 결과를 평가하는 말</a></li>
+          <li><a href="#s5-5"><span class="n">5.5.</span>핵심 구문, 엔터티 링크</a></li>
+          <li><a href="#s5-6"><span class="n">5.6.</span>감정 분석과 의견 마이닝</a></li>
+          <li><a href="#s5-7"><span class="n">5.7.</span>언어 감지, 질문 답변</a></li>
+          <li><a href="#s5-8"><span class="n">5.8.</span>요약</a></li>
+          <li><a href="#s5-9"><span class="n">5.9.</span>번역</a></li>
+          <li><a href="#s5-10"><span class="n">5.10.</span>투명성 노트와 책임 있는 사용</a></li>
+        </ol></li>
+      <li><a href="#s6"><span class="n">6.</span>AI Speech</a>
+        <ol>
+          <li><a href="#s6-1"><span class="n">6.1.</span>서비스 구성</a></li>
+          <li><a href="#s6-2"><span class="n">6.2.</span>STT의 네 가지 방식</a></li>
+          <li><a href="#s6-3"><span class="n">6.3.</span>Whisper를 쓰는 두 경로</a></li>
+          <li><a href="#s6-4"><span class="n">6.4.</span>Custom Speech와 정확도</a></li>
+          <li><a href="#s6-5"><span class="n">6.5.</span>TTS와 SSML</a></li>
+          <li><a href="#s6-6"><span class="n">6.6.</span>음성 번역과 비디오 번역</a></li>
+          <li><a href="#s6-7"><span class="n">6.7.</span>사용하는 네 가지 방법</a></li>
+          <li><a href="#s6-8"><span class="n">6.8.</span>REST로 STT와 TTS</a></li>
+        </ol></li>
+      <li><a href="#s7"><span class="n">7.</span>AI Vision</a>
+        <ol>
+          <li><a href="#s7-1"><span class="n">7.1.</span>Florence 기반 모델</a></li>
+          <li><a href="#s7-2"><span class="n">7.2.</span>4.0과 3.2</a></li>
+          <li><a href="#s7-3"><span class="n">7.3.</span>기능별 결과 읽기</a></li>
+          <li><a href="#s7-4"><span class="n">7.4.</span>객체 검출, 캡션, 태그, 스마트 자르기</a></li>
+          <li><a href="#s7-5"><span class="n">7.5.</span>OCR 선택</a></li>
+          <li><a href="#s7-6"><span class="n">7.6.</span>언어 지원과 지역</a></li>
+          <li><a href="#s7-7"><span class="n">7.7.</span>얼굴</a></li>
+          <li><a href="#s7-8"><span class="n">7.8.</span>종료 일정과 대체</a></li>
+        </ol></li>
+      <li><a href="#s8"><span class="n">8.</span>YOLO 객체 감지</a>
+        <ol>
+          <li><a href="#s8-1"><span class="n">8.1.</span>원리</a></li>
+          <li><a href="#s8-2"><span class="n">8.2.</span>특징과 버전</a></li>
+          <li><a href="#s8-3"><span class="n">8.3.</span>OpenCV로 YOLOv3 돌리기</a></li>
+          <li><a href="#s8-4"><span class="n">8.4.</span>NMS(비최대 억제)</a></li>
+          <li><a href="#s8-5"><span class="n">8.5.</span>ultralytics로 간단하게</a></li>
+          <li><a href="#s8-6"><span class="n">8.6.</span>웹캠 실시간 탐지</a></li>
+          <li><a href="#s8-7"><span class="n">8.7.</span>Vision API와 YOLO</a></li>
+        </ol></li>
+      <li><a href="#s9"><span class="n">9.</span>Gradio로 화면 붙이기</a>
+        <ol>
+          <li><a href="#s9-1"><span class="n">9.1.</span>웹 프레임워크와 Gradio</a></li>
+          <li><a href="#s9-2"><span class="n">9.2.</span>Interface, ChatInterface, Blocks</a></li>
+          <li><a href="#s9-3"><span class="n">9.3.</span>공유 링크와 실행 환경</a></li>
+          <li><a href="#s9-4"><span class="n">9.4.</span>Document Intelligence 화면</a></li>
+          <li><a href="#s9-5"><span class="n">9.5.</span>음성 챗봇</a></li>
+          <li><a href="#s9-6"><span class="n">9.6.</span>Vision 화면</a></li>
+        </ol></li>
+      <li><a href="#s10"><span class="n">10.</span>C#으로 옮기면</a>
+        <ol>
+          <li><a href="#s10-1"><span class="n">10.1.</span>Document Intelligence</a></li>
+          <li><a href="#s10-2"><span class="n">10.2.</span>Speech</a></li>
+          <li><a href="#s10-3"><span class="n">10.3.</span>Vision</a></li>
+        </ol></li>
+      <li><a href="#s11"><span class="n">11.</span>공식 문서로 다시 확인한 것</a></li>
+      <li><a href="#s12"><span class="n">12.</span>복습</a>
+        <ol>
+          <li><a href="#s12-1"><span class="n">12.1.</span>기억할 것</a></li>
+          <li><a href="#s12-2"><span class="n">12.2.</span>복습 문제</a></li>
+        </ol></li>
+      <li><a href="#s13"><span class="n">13.</span>용어 정리</a></li>
+    </ol>
+  </details>
+
+  <aside class="infobox" aria-label="문서 정보">
+    <div class="ib-title"><b>Azure AI 서비스</b><small>미리 학습된 AI 서비스</small></div>
+    <div class="pic dgpic">
+      <svg viewBox="0 0 300 130" class="dg" role="img" aria-label="문서, 언어, 음성, 비전 서비스를 엔드포인트와 키로 부르는 구조"><rect x="8" y="30" width="64" height="34" rx="4" class="b1"/><text x="40.0" y="51.0" class="t">문서</text><rect x="80" y="30" width="64" height="34" rx="4" class="b0"/><text x="112.0" y="51.0" class="t">언어</text><rect x="152" y="30" width="64" height="34" rx="4" class="b1"/><text x="184.0" y="51.0" class="t">음성</text><rect x="224" y="30" width="68" height="34" rx="4" class="b0"/><text x="258.0" y="51.0" class="t">비전</text><rect x="8" y="76" width="284" height="28" rx="4" class="b2"/><text x="150.0" y="94.0" class="t">엔드포인트 + 키 &gt; JSON</text><path d="M40 64 L40 76" class="ar"/><path d="M35.5 69.0 L40 76 L44.5 69.0" class="ar"/><path d="M112 64 L112 76" class="ar"/><path d="M107.5 69.0 L112 76 L116.5 69.0" class="ar"/><path d="M184 64 L184 76" class="ar"/><path d="M179.5 69.0 L184 76 L188.5 69.0" class="ar"/><path d="M258 64 L258 76" class="ar"/><path d="M253.5 69.0 L258 76 L262.5 69.0" class="ar"/><text x="150" y="122" class="s">미리 학습된 모델을 REST로 부른다</text></svg>
+    </div>
+    <div class="cap">네 묶음을 같은 방식으로 부르는 구조</div>
+    <table>
+      <tr><th>분류</th><td>미리 학습된 AI 서비스(Foundry Tools)</td></tr>
+      <tr><th>도구</th><td>Document Intelligence, Content Understanding, AI Language, AI Speech, AI Vision, YOLO, Gradio</td></tr>
+      <tr><th>핵심 개념</th><td>엔드포인트와 키, 동기와 비동기, Read와 Layout, NER, STT와 TTS, SSML, boundingBox, NMS</td></tr>
+      <tr><th>실습</th><td>영수증 글자 읽기, 음성 챗봇, 이미지 분석 화면, 웹캠 객체 탐지</td></tr>
+      <tr><th>학습 기간</th><td>2026년 8월 21일 ~ 8월 31일</td></tr>
+      <tr><th>출처</th><td>Microsoft Data School (2026.8)</td></tr>
+    </table>
+  </aside>
+</div>
+
+<h2 id="s1"><span class="n">1.</span>개요<a class="edit" href="#s1">[편집]</a></h2>
+<p>문서, 텍스트, 음성, 이미지를 이미 학습된 모델로 분석하는 Azure AI 서비스(지금 이름은 Foundry Tools)를 기능별로 정리한 기록이다. 직접 모델을 학습시키지 않고 리소스를 만들어 엔드포인트와 키로 REST를 부르면 결과가 JSON으로 돌아온다는 점이 모두 같다. 8월 21일부터 31일까지 Document Intelligence, AI Language, AI Speech, AI Vision을 차례로 다뤘고, 각 서비스를 Gradio 화면에 붙여 영수증 인식, 음성 챗봇, 이미지 분석 데모를 만들었다. 마지막에는 Azure 밖의 오픈소스 객체 감지 모델인 YOLO로 웹캠 실시간 탐지를 해 보았다.</p>
+<p>C#, Azure 개발자 입장에서는 서비스마다 NuGet 패키지가 따로 있고 호출 모양이 거의 같다는 점이 편했다. 수업 코드는 Python과 requests로 REST를 직접 불렀는데, 같은 흐름을 C#의 DocumentIntelligenceClient, SpeechRecognizer, ImageAnalysisClient로 옮긴 예를 10장에 붙였다.</p>
+<div class="summary" id="at-a-glance">
+  <div class="summary-t">한눈에 보기</div>
+  <div class="tbl"><table class="wiki">
+    <tr><th>주제</th><th>기억할 것</th><th>자세히</th></tr>
+    <tr><td>공통 구조</td><td>리소스, 엔드포인트와 키, 동기와 비동기(202 폴링)</td><td><a href="#s2">2</a></td></tr>
+    <tr><td>Document Intelligence</td><td>Read는 글자, Layout은 구조, 사전 빌드와 사용자 지정, 입력 한도</td><td><a href="#s3-1">3.1</a></td></tr>
+    <tr><td>키-값 쌍</td><td>v4.0부터 Layout 기능으로 제공</td><td><a href="#s3-4">3.4</a></td></tr>
+    <tr><td>Content Understanding</td><td>스키마로 필드를 정의하고 생성형 모델이 채움</td><td><a href="#s4">4</a></td></tr>
+    <tr><td>AI Language</td><td>정보 추출, 분류, 질문, 요약, 번역 다섯 묶음</td><td><a href="#s5-1">5.1</a></td></tr>
+    <tr><td>NER와 PII</td><td>범주별 엔터티와 개인정보 가리기, 사람의 검토</td><td><a href="#s5-3">5.3</a></td></tr>
+    <tr><td>STT</td><td>실시간, 빠른 전사, 일괄, 사용자 지정</td><td><a href="#s6-2">6.2</a></td></tr>
+    <tr><td>Whisper</td><td>Azure OpenAI 25MB, Speech 일괄 1GB와 화자 구분</td><td><a href="#s6-3">6.3</a></td></tr>
+    <tr><td>TTS와 SSML</td><td>신경망 음성, SSML로 속도와 쉼 조절</td><td><a href="#s6-5">6.5</a></td></tr>
+    <tr><td>Vision</td><td>캡션, 태그, 객체, OCR, 4.0은 2028-09 종료 예정</td><td><a href="#s7-3">7.3</a></td></tr>
+    <tr><td>YOLO</td><td>격자 예측, NMS로 겹침 제거, OpenCV와 ultralytics</td><td><a href="#s8-1">8.1</a></td></tr>
+    <tr><td>Gradio</td><td>Interface, Blocks, 챗봇, 음성 챗봇</td><td><a href="#s9-2">9.2</a></td></tr>
+    <tr><td>C#</td><td>서비스별 NuGet 패키지와 클라이언트 클래스</td><td><a href="#s10">10</a></td></tr>
+  </table></div>
+</div>
+<h3 id="s1-1"><span class="n">1.1.</span>학습의 흐름<a class="edit" href="#s1-1">[편집]</a></h3>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 120" class="dg" role="img" aria-label="공통 구조, 문서, 언어, 음성, 비전, Gradio 데모로 이어지는 학습 흐름"><rect x="6" y="24" width="92" height="52" rx="4" class="b0"/><text x="52.0" y="46.5" class="t">공통</text><text x="52.0" y="61.5" class="s">2장</text><path d="M98 50 L110 50" class="ar"/><path d="M103.0 54.5 L110 50 L103.0 45.5" class="ar"/><text x="52" y="100" class="s">리소스, 키, 호출</text><rect x="110" y="24" width="92" height="52" rx="4" class="b1"/><text x="156.0" y="46.5" class="t">문서</text><text x="156.0" y="61.5" class="s">3, 4장</text><path d="M202 50 L214 50" class="ar"/><path d="M207.0 54.5 L214 50 L207.0 45.5" class="ar"/><text x="156" y="100" class="s">DI, CU</text><rect x="214" y="24" width="92" height="52" rx="4" class="b0"/><text x="260.0" y="46.5" class="t">언어</text><text x="260.0" y="61.5" class="s">5장</text><path d="M306 50 L318 50" class="ar"/><path d="M311.0 54.5 L318 50 L311.0 45.5" class="ar"/><text x="260" y="100" class="s">NER, 감정, 요약</text><rect x="318" y="24" width="92" height="52" rx="4" class="b1"/><text x="364.0" y="46.5" class="t">음성</text><text x="364.0" y="61.5" class="s">6장</text><path d="M410 50 L422 50" class="ar"/><path d="M415.0 54.5 L422 50 L415.0 45.5" class="ar"/><text x="364" y="100" class="s">STT, TTS, SSML</text><rect x="422" y="24" width="92" height="52" rx="4" class="b0"/><text x="468.0" y="46.5" class="t">비전</text><text x="468.0" y="61.5" class="s">7, 8장</text><path d="M514 50 L526 50" class="ar"/><path d="M519.0 54.5 L526 50 L519.0 45.5" class="ar"/><text x="468" y="100" class="s">Vision, YOLO</text><rect x="526" y="24" width="92" height="52" rx="4" class="b1"/><text x="572.0" y="46.5" class="t">데모</text><text x="572.0" y="61.5" class="s">9장</text><text x="572" y="100" class="s">Gradio 연결</text></svg>
+  <figcaption>학습 흐름</figcaption>
+</figure>
+<h3 id="s1-2"><span class="n">1.2.</span>다룬 내용<a class="edit" href="#s1-2">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>장</th><th>내용</th><th>실습</th></tr>
+  <tr><td>2</td><td>Foundry Tools의 구성, 리소스와 엔드포인트, 네 가지 사용 방법, 동기와 비동기 호출</td><td>리소스 만들기, 키 확인</td></tr>
+  <tr><td>3</td><td>Document Intelligence의 모델 계열, Read와 Layout, 사전 빌드와 사용자 지정 모델, 입력 요건, 비동기 REST</td><td>Studio에서 모델별 분석, REST로 Read 호출</td></tr>
+  <tr><td>4</td><td>Content Understanding의 분석기, 필드 스키마, 분류와 라우팅</td><td>분석기 만들기</td></tr>
+  <tr><td>5</td><td>AI Language의 기능 묶음, NER, PII, 감정 분석, 요약, 평가 지표, 투명성 노트</td><td>Language Studio에서 기능별 시험</td></tr>
+  <tr><td>6</td><td>AI Speech의 STT 네 방식, Whisper, TTS와 SSML, Custom Speech, 음성 번역, Speech CLI</td><td>Speech Studio, CLI, REST 호출</td></tr>
+  <tr><td>7</td><td>AI Vision의 Florence, 4.0과 3.2, 캡션, 태그, 객체, OCR, 얼굴, 스마트 자르기</td><td>Foundry에서 기능별 분석, REST 호출</td></tr>
+  <tr><td>8</td><td>YOLO의 원리, 격자와 경계 상자, NMS, OpenCV와 ultralytics</td><td>웹캠 실시간 객체 탐지</td></tr>
+  <tr><td>9</td><td>Python 웹 프레임워크와 Gradio, Interface, ChatInterface, Blocks, 이벤트</td><td>영수증 인식, 음성 챗봇, 이미지 분석 데모</td></tr>
+  <tr><td>10</td><td>C# SDK로 옮긴 호출 코드</td><td>정리</td></tr>
+</table></div>
+<h2 id="s2"><span class="n">2.</span>Azure AI 서비스의 공통 구조<a class="edit" href="#s2">[편집]</a></h2>
+<div class="key"><b>핵심</b>서비스는 달라도 리소스를 만들고, 엔드포인트와 키로 부르고, JSON을 받는 구조는 같다</div>
+<h3 id="s2-1"><span class="n">2.1.</span>Foundry Tools와 서비스 지도<a class="edit" href="#s2-1">[편집]</a></h3>
+<p>예전에 Cognitive Services, 이후 Azure AI Services라고 부르던 미리 학습된 AI API 묶음은 지금 Microsoft Foundry 아래의 Foundry Tools라는 이름으로 묶여 있다. 서비스 이름도 "Azure Document Intelligence in Foundry Tools"처럼 바뀌었지만 엔드포인트와 API는 그대로라 수업 때의 코드가 그대로 돈다. Foundry 포털의 "AI 서비스" 화면에서 음성, 언어와 번역, 비전과 문서, 콘텐츠 안전 같은 기능을 모아 시험할 수 있다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 222" class="dg" role="img" aria-label="Microsoft Foundry 아래에 문서, 언어, 음성, 비전 서비스가 묶인 구조"><rect x="220" y="8" width="200" height="40" rx="4" class="b2"/><text x="320.0" y="24.5" class="t">Microsoft Foundry</text><text x="320.0" y="39.5" class="s">모델, 에이전트, 도구</text><rect x="2" y="80" width="158" height="30" rx="4" class="b1"/><text x="81.0" y="99.0" class="t">문서</text><path d="M320 48 L81 80" class="ar"/><path d="M87.3 74.6 L81 80 L88.5 83.5" class="ar"/><rect x="2" y="120" width="158" height="30" rx="4" class="b0"/><text x="81.0" y="139.0" class="t">Document Intelligence</text><rect x="2" y="156" width="158" height="30" rx="4" class="b0"/><text x="81.0" y="175.0" class="t">Content Understanding</text><rect x="161" y="80" width="158" height="30" rx="4" class="b1"/><text x="240.0" y="99.0" class="t">언어</text><path d="M320 48 L240 80" class="ar"/><path d="M244.8 73.2 L240 80 L248.2 81.6" class="ar"/><rect x="161" y="120" width="158" height="30" rx="4" class="b0"/><text x="240.0" y="139.0" class="t">Language</text><rect x="161" y="156" width="158" height="30" rx="4" class="b0"/><text x="240.0" y="175.0" class="t">Translator</text><rect x="320" y="80" width="158" height="30" rx="4" class="b1"/><text x="399.0" y="99.0" class="t">음성</text><path d="M320 48 L399 80" class="ar"/><path d="M390.8 81.5 L399 80 L394.2 73.2" class="ar"/><rect x="320" y="120" width="158" height="30" rx="4" class="b0"/><text x="399.0" y="139.0" class="t">Speech</text><rect x="479" y="80" width="158" height="30" rx="4" class="b1"/><text x="558.0" y="99.0" class="t">비전</text><path d="M320 48 L558 80" class="ar"/><path d="M550.5 83.5 L558 80 L551.7 74.6" class="ar"/><rect x="479" y="120" width="158" height="30" rx="4" class="b0"/><text x="558.0" y="139.0" class="t">Vision (분석, OCR)</text><rect x="479" y="156" width="158" height="30" rx="4" class="b0"/><text x="558.0" y="175.0" class="t">Face</text><text x="320" y="210" class="s">아래 네 묶음으로 나뉜다. 생성형 모델(Azure OpenAI)은 별도 문서</text></svg>
+  <figcaption>Foundry Tools에서 이 문서가 다루는 서비스</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>묶음</th><th>서비스</th><th>입력</th><th>대표 결과</th></tr>
+  <tr><td>문서</td><td>Document Intelligence</td><td>PDF, 이미지, Office 파일</td><td>텍스트, 표, 키-값, 필드</td></tr>
+  <tr><td>문서</td><td>Content Understanding</td><td>문서, 이미지, 오디오, 비디오</td><td>스키마에 맞춘 필드, 분류</td></tr>
+  <tr><td>언어</td><td>Language</td><td>텍스트</td><td>엔터티, 감정, 요약, 언어</td></tr>
+  <tr><td>음성</td><td>Speech</td><td>오디오, 텍스트</td><td>전사 텍스트, 합성 음성, 번역</td></tr>
+  <tr><td>비전</td><td>Vision</td><td>이미지</td><td>캡션, 태그, 객체 위치, 글자</td></tr>
+  <tr><td>비전</td><td>Face</td><td>이미지</td><td>얼굴 위치, 랜드마크(인식은 승인 필요)</td></tr>
+</table></div>
+<h3 id="s2-2"><span class="n">2.2.</span>리소스, 엔드포인트, 키<a class="edit" href="#s2-2">[편집]</a></h3>
+<p>Azure 포털에서 리소스를 하나 만들면 엔드포인트 주소와 키 두 개, 지역이 생긴다. 서비스마다 단일 리소스를 따로 만들 수도 있고, 여러 서비스를 한 리소스로 쓰는 다중 서비스(Foundry) 리소스를 만들 수도 있다. 키를 두 개 주는 이유는 하나를 쓰는 동안 다른 하나를 다시 만들어 끊김 없이 교체하기 위해서다. 요청 헤더에는 Ocp-Apim-Subscription-Key로 키를 넣고, Speech처럼 지역이 주소에 들어가는 서비스는 지역 이름도 맞춰야 한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 226" class="dg" role="img" aria-label="앱이 엔드포인트와 헤더의 키로 서비스를 부르고 JSON을 돌려받는 구조, 키는 두 개로 교체"><rect x="10" y="50" width="120" height="50" rx="4" class="b1"/><text x="70.0" y="71.5" class="t">앱</text><text x="70.0" y="86.5" class="s">Python, C#</text><rect x="250" y="20" width="150" height="40" rx="4" class="b0"/><text x="325.0" y="36.5" class="t">엔드포인트</text><text x="325.0" y="51.5" class="s">리소스 주소</text><rect x="240" y="80" width="170" height="40" rx="4" class="b2"/><text x="325.0" y="96.5" class="t">헤더의 키</text><text x="325.0" y="111.5" class="s">Ocp-Apim-Subscription-Key</text><rect x="510" y="50" width="120" height="50" rx="4" class="b1"/><text x="570.0" y="71.5" class="t">서비스</text><text x="570.0" y="86.5" class="s">모델 실행</text><path d="M130 70 L250 42" class="ar"/><path d="M244.2 48.0 L250 42 L242.2 39.2" class="ar"/><path d="M130 80 L250 98" class="ar"/><path d="M242.4 101.4 L250 98 L243.7 92.5" class="ar"/><path d="M400 42 L510 68" class="ar"/><path d="M502.2 70.8 L510 68 L504.2 62.0" class="ar"/><path d="M400 98 L510 82" class="ar"/><path d="M503.7 87.5 L510 82 L502.4 78.6" class="ar"/><path d="M570 100 L570 140 L70 140 L70 100" class="ar"/><path d="M70 112 L70 100" class="ar"/><path d="M74.5 107.0 L70 100 L65.5 107.0" class="ar"/><text x="320" y="156" class="s">JSON 응답(결과, 신뢰도, 좌표)</text><rect x="250" y="170" width="150" height="30" rx="4" class="bx"/><text x="325.0" y="189.0" class="t">키 1과 키 2</text><text x="320" y="216" class="s">하나를 쓰는 동안 다른 하나를 다시 만들어 교체</text></svg>
+  <figcaption>리소스가 주는 것과 호출의 모양</figcaption>
+</figure>
+<div class="note">수업 노트북에는 키를 코드에 직접 적는 셀이 있었다. 키는 환경 변수나 Key Vault에 두고, 운영에서는 Microsoft Entra ID와 관리 ID로 키 없이 부르는 쪽이 권장된다. 이 문서의 코드도 모두 환경 변수에서 읽는 형태로 썼다.</div>
+<h3 id="s2-3"><span class="n">2.3.</span>네 가지 사용 방법<a class="edit" href="#s2-3">[편집]</a></h3>
+<p>같은 기능을 네 가지 경로로 쓸 수 있다. Studio(지금은 Foundry 포털)는 코드 없이 파일을 올려 결과 JSON을 보는 곳이라 기능을 고를 때 쓰고, CLI는 Speech처럼 명령 한 줄로 시험할 때, SDK는 앱에 넣을 때, REST는 SDK가 없는 언어나 세부를 직접 다룰 때 쓴다. 수업에서는 Studio로 결과 모양을 먼저 보고 REST로 같은 결과를 받아 화면에 그렸다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 156" class="dg" role="img" aria-label="Studio, CLI, SDK, REST 네 경로가 같은 엔드포인트를 부르는 구조"><rect x="2" y="20" width="146" height="46" rx="4" class="b0"/><text x="75.0" y="39.5" class="t">Studio, 포털</text><text x="75.0" y="54.5" class="s">코드 없이 시험</text><path d="M75 66 L320 110" class="ar"/><path d="M312.3 113.2 L320 110 L313.9 104.3" class="ar"/><rect x="161" y="20" width="146" height="46" rx="4" class="b1"/><text x="234.0" y="39.5" class="t">CLI</text><text x="234.0" y="54.5" class="s">명령 한 줄</text><path d="M234 66 L320 110" class="ar"/><path d="M311.7 110.8 L320 110 L315.8 102.8" class="ar"/><rect x="320" y="20" width="146" height="46" rx="4" class="b0"/><text x="393.0" y="39.5" class="t">SDK</text><text x="393.0" y="54.5" class="s">앱에 넣기</text><path d="M393 66 L320 110" class="ar"/><path d="M323.7 102.5 L320 110 L328.3 110.2" class="ar"/><rect x="479" y="20" width="146" height="46" rx="4" class="b1"/><text x="552.0" y="39.5" class="t">REST</text><text x="552.0" y="54.5" class="s">HTTP 직접</text><path d="M552 66 L320 110" class="ar"/><path d="M326.0 104.3 L320 110 L327.7 113.1" class="ar"/><rect x="220" y="110" width="200" height="36" rx="4" class="b2"/><text x="320.0" y="132.0" class="t">같은 서비스 엔드포인트</text><text x="80" y="92" class="s">결과 모양 확인</text><text x="560" y="92" class="s">세부 옵션 제어</text></svg>
+  <figcaption>네 경로, 같은 엔드포인트</figcaption>
+</figure>
+<h3 id="s2-4"><span class="n">2.4.</span>동기 호출과 비동기 호출<a class="edit" href="#s2-4">[편집]</a></h3>
+<p>응답 방식은 두 가지다. 이미지 분석이나 짧은 텍스트 분석처럼 금방 끝나는 작업은 요청 한 번에 결과가 돌아오는 동기 방식이다. Document Intelligence처럼 여러 쪽짜리 문서를 처리하는 작업은 요청하면 202 Accepted와 Operation-Location 헤더만 돌아오고, 그 주소를 몇 초 간격으로 다시 GET해서 상태가 succeeded가 되면 결과를 읽는 비동기 방식이다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 200" class="dg" role="img" aria-label="한 번에 결과가 오는 동기 호출과 202를 받고 Operation-Location을 폴링하는 비동기 호출"><text x="10" y="18" class="h l">동기</text><rect x="10" y="28" width="90" height="30" rx="4" class="b1"/><text x="55.0" y="47.0" class="t">앱</text><rect x="250" y="28" width="120" height="30" rx="4" class="b0"/><text x="310.0" y="47.0" class="t">서비스</text><path d="M100 38 L250 38" class="ar"/><path d="M243.0 42.5 L250 38 L243.0 33.5" class="ar"/><text x="175" y="32" class="s">POST</text><path d="M250 52 L100 52" class="ar"/><path d="M107.0 47.5 L100 52 L107.0 56.5" class="ar"/><text x="175" y="68" class="s">200 + 결과</text><text x="10" y="100" class="h l">비동기</text><rect x="10" y="110" width="90" height="30" rx="4" class="b1"/><text x="55.0" y="129.0" class="t">앱</text><rect x="250" y="110" width="120" height="30" rx="4" class="b0"/><text x="310.0" y="129.0" class="t">서비스</text><path d="M100 120 L250 120" class="ar"/><path d="M243.0 124.5 L250 120 L243.0 115.5" class="ar"/><text x="175" y="114" class="s">POST</text><path d="M250 134 L100 134" class="ar"/><path d="M107.0 129.5 L100 134 L107.0 138.5" class="ar"/><text x="175" y="150" class="s">202 + Operation-Location</text><rect x="420" y="104" width="210" height="42" rx="4" class="b2"/><text x="525.0" y="121.5" class="t">GET 반복(폴링)</text><text x="525.0" y="136.5" class="s">running이면 잠시 대기</text><path d="M370 125 L420 125" class="ar"/><path d="M413.0 129.5 L420 125 L413.0 120.5" class="ar"/><rect x="420" y="160" width="210" height="30" rx="4" class="b0"/><text x="525.0" y="179.0" class="t">succeeded면 결과 읽기</text><path d="M525 146 L525 160" class="ar"/><path d="M520.5 153.0 L525 160 L529.5 153.0" class="ar"/></svg>
+  <figcaption>동기와 비동기 호출</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>방식</th><th>서비스 예</th><th>응답</th><th>앱이 할 일</th></tr>
+  <tr><td>동기</td><td>Image Analysis 4.0, Language의 짧은 분석, STT 짧은 오디오 REST</td><td>200과 결과 JSON</td><td>결과를 바로 사용</td></tr>
+  <tr><td>비동기</td><td>Document Intelligence 분석, Language 긴 작업, Speech 일괄 전사</td><td>202와 작업 주소</td><td>상태를 폴링하고 완료 후 결과 조회</td></tr>
+</table></div>
+<h2 id="s3"><span class="n">3.</span>Document Intelligence<a class="edit" href="#s3">[편집]</a></h2>
+<div class="key"><b>핵심</b>글자만 필요하면 Read, 표와 구조까지면 Layout, 정해진 양식이면 사전 빌드, 우리 양식이면 사용자 지정 모델</div>
+<p>Document Intelligence(예전 이름 Form Recognizer)는 문서에서 글자, 표, 선택 표시, 키-값 쌍, 필드를 뽑아 구조화된 JSON으로 돌려주는 서비스다. OCR에 딥러닝 모델을 더해 "이 글자가 어디 있고 무슨 역할인지"까지 알려 준다는 점이 단순 OCR과 다르다.</p>
+<h3 id="s3-1"><span class="n">3.1.</span>모델 계열<a class="edit" href="#s3-1">[편집]</a></h3>
+<p>모델은 크게 세 계열이다. 문서 분석 모델(Read, Layout)은 양식과 상관없이 내용과 구조를 뽑고, 사전 빌드 모델은 송장, 영수증, 신분증처럼 많이 쓰는 양식의 필드 이름까지 정해서 돌려주며, 사용자 지정 모델은 내 양식을 라벨링해 학습시킨다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 222" class="dg" role="img" aria-label="문서 분석, 사전 빌드, 사용자 지정 세 계열과 각 계열의 모델"><rect x="240" y="6" width="160" height="32" rx="4" class="b2"/><text x="320.0" y="26.0" class="t">Document Intelligence</text><rect x="10" y="60" width="196" height="30" rx="4" class="b0"/><text x="108.0" y="79.0" class="t">문서 분석</text><path d="M320 38 L108 60" class="ar"/><path d="M114.5 54.8 L108 60 L115.4 63.8" class="ar"/><rect x="24" y="102" width="168" height="26" rx="4" class="b2"/><text x="108.0" y="119.0" class="t">Read</text><rect x="24" y="134" width="168" height="26" rx="4" class="b2"/><text x="108.0" y="151.0" class="t">Layout</text><rect x="222" y="60" width="196" height="30" rx="4" class="b1"/><text x="320.0" y="79.0" class="t">사전 빌드</text><path d="M320 38 L320 60" class="ar"/><path d="M315.5 53.0 L320 60 L324.5 53.0" class="ar"/><rect x="236" y="102" width="168" height="26" rx="4" class="b2"/><text x="320.0" y="119.0" class="t">송장, 영수증</text><rect x="236" y="134" width="168" height="26" rx="4" class="b2"/><text x="320.0" y="151.0" class="t">신분증, 명함</text><rect x="236" y="166" width="168" height="26" rx="4" class="b2"/><text x="320.0" y="183.0" class="t">세금, 계약, 급여</text><rect x="434" y="60" width="196" height="30" rx="4" class="b0"/><text x="532.0" y="79.0" class="t">사용자 지정</text><path d="M320 38 L532 60" class="ar"/><path d="M524.6 63.8 L532 60 L525.5 54.8" class="ar"/><rect x="448" y="102" width="168" height="26" rx="4" class="b2"/><text x="532.0" y="119.0" class="t">추출: 템플릿, 신경망</text><rect x="448" y="134" width="168" height="26" rx="4" class="b2"/><text x="532.0" y="151.0" class="t">구성(composed)</text><rect x="448" y="166" width="168" height="26" rx="4" class="b2"/><text x="532.0" y="183.0" class="t">분류기</text><text x="108" y="210" class="s">양식과 무관하게 내용, 구조</text><text x="320" y="210" class="s">필드 이름이 정해져 있음</text><text x="532" y="210" class="s">내 문서로 학습</text></svg>
+  <figcaption>Document Intelligence의 모델 계열</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>계열</th><th>모델</th><th>뽑는 것</th><th>언제</th></tr>
+  <tr><td>문서 분석</td><td>Read (prebuilt-read)</td><td>인쇄, 필기 텍스트, 줄과 단어, 언어</td><td>글자만 필요할 때</td></tr>
+  <tr><td>문서 분석</td><td>Layout (prebuilt-layout)</td><td>텍스트, 표, 선택 표시, 단락 역할, 그림, 옵션으로 키-값</td><td>구조가 필요할 때, RAG 전처리</td></tr>
+  <tr><td>사전 빌드</td><td>송장, 영수증, 신분증, 명함, 세금 양식, 계약, 의료 보험 카드 등</td><td>모델마다 정해진 필드</td><td>양식이 정해진 업무 문서</td></tr>
+  <tr><td>사용자 지정</td><td>템플릿, 신경망, 구성, 분류기</td><td>내가 정한 필드, 문서 종류</td><td>우리 회사 양식</td></tr>
+</table></div>
+<h3 id="s3-2"><span class="n">3.2.</span>Read와 결과 JSON<a class="edit" href="#s3-2">[편집]</a></h3>
+<p>Read는 가장 가벼운 모델이다. 결과는 문서 전체 텍스트인 content와, 쪽(pages) 아래의 줄(lines)과 단어(words), 그리고 단락(paragraphs), 글꼴 특성(styles), 언어로 나뉜다. 각 요소는 polygon 좌표와 신뢰도(confidence)를 갖고, 원문 위치는 content 안의 offset과 length(spans)로 가리킨다. 손글씨 여부는 styles의 isHandwritten으로 알 수 있다. 실습에서는 paragraphs의 polygon을 받아 원본 이미지 위에 사각형을 그렸다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 230" class="dg" role="img" aria-label="analyzeResult 아래 content, pages, paragraphs, styles, languages와 요소마다 붙는 polygon, confidence, spans"><rect x="10" y="10" width="130" height="30" rx="4" class="b2"/><text x="75.0" y="29.0" class="t">analyzeResult</text><rect x="60" y="54" width="140" height="28" rx="4" class="b0"/><text x="130.0" y="72.0" class="t">content</text><path d="M30 40 L30 68 L60 68" class="ar"/><text x="214" y="72" class="s l">문서 전체 텍스트</text><rect x="60" y="88" width="140" height="28" rx="4" class="b1"/><text x="130.0" y="106.0" class="t">pages</text><path d="M30 40 L30 102 L60 102" class="ar"/><text x="214" y="106" class="s l">쪽 &gt; lines &gt; words</text><rect x="60" y="122" width="140" height="28" rx="4" class="b0"/><text x="130.0" y="140.0" class="t">paragraphs</text><path d="M30 40 L30 136 L60 136" class="ar"/><text x="214" y="140" class="s l">단락과 role</text><rect x="60" y="156" width="140" height="28" rx="4" class="b0"/><text x="130.0" y="174.0" class="t">styles</text><path d="M30 40 L30 170 L60 170" class="ar"/><text x="214" y="174" class="s l">손글씨 여부</text><rect x="60" y="190" width="140" height="28" rx="4" class="b0"/><text x="130.0" y="208.0" class="t">languages</text><path d="M30 40 L30 204 L60 204" class="ar"/><text x="214" y="208" class="s l">감지한 언어</text><rect x="400" y="54" width="230" height="28" rx="4" class="b2"/><text x="515.0" y="72.0" class="t">polygon: 꼭짓점 좌표 8개</text><rect x="400" y="92" width="230" height="28" rx="4" class="b2"/><text x="515.0" y="110.0" class="t">confidence: 0~1 신뢰도</text><rect x="400" y="130" width="230" height="28" rx="4" class="b2"/><text x="515.0" y="148.0" class="t">spans: content의 offset, length</text><text x="515" y="182" class="s">요소마다 붙는 공통 정보</text></svg>
+  <figcaption>Read 결과 JSON의 뼈대</figcaption>
+</figure>
+<h3 id="s3-3"><span class="n">3.3.</span>Layout과 문서 구조<a class="edit" href="#s3-3">[편집]</a></h3>
+<p>Layout은 Read의 결과에 구조를 더한다. 문서의 요소를 기하적 역할(텍스트, 표, 그림, 선택 표시)과 논리적 역할(제목, 섹션 머리글, 머리글, 바닥글, 쪽 번호)로 나누어 단락마다 role을 붙인다. 표는 행과 열 번호, 병합 정보까지 셀 단위로 돌려준다. 결과를 Markdown으로 받을 수도 있어서 RAG에 넣을 문서를 청크로 나누기 전 단계로 많이 쓴다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 230" class="dg" role="img" aria-label="한 쪽 안에서 제목, 섹션 머리글, 본문, 표, 그림, 바닥글을 구분하는 Layout의 두 가지 역할"><rect x="20" y="10" width="250" height="210" rx="3" class="b2"/><rect x="34" y="18" width="222" height="22" rx="4" class="b1"/><text x="145.0" y="33.0" class="t">title</text><rect x="34" y="48" width="222" height="18" rx="4" class="b0"/><text x="145.0" y="61.0" class="t">sectionHeading</text><rect x="34" y="72" width="222" height="34" class="b0"/><text x="145" y="93" class="s">본문 단락</text><rect x="34" y="112" width="140" height="56" class="b1"/><text x="104" y="144" class="s">표</text><rect x="182" y="112" width="74" height="56" class="b0"/><text x="219" y="144" class="s">그림</text><rect x="34" y="176" width="100" height="18" rx="4" class="b2"/><text x="84.0" y="189.0" class="t">pageFooter</text><rect x="140" y="176" width="116" height="18" rx="4" class="b2"/><text x="198.0" y="189.0" class="t">pageNumber</text><rect x="310" y="30" width="150" height="34" rx="4" class="b1"/><text x="385.0" y="43.5" class="t">논리적 역할</text><text x="385.0" y="58.5" class="s">단락의 role</text><text x="470" y="44" class="s l">title, sectionHeading,</text><text x="470" y="60" class="s l">pageHeader, pageFooter</text><rect x="310" y="110" width="150" height="34" rx="4" class="b0"/><text x="385.0" y="123.5" class="t">기하적 역할</text><text x="385.0" y="138.5" class="s">요소 종류</text><text x="470" y="124" class="s l">텍스트, 표, 그림,</text><text x="470" y="140" class="s l">선택 표시</text><rect x="310" y="180" width="150" height="30" rx="4" class="b2"/><text x="385.0" y="199.0" class="t">Markdown 출력</text><text x="470" y="199" class="s l">제목 구조가 #로 남음</text></svg>
+  <figcaption>Layout이 구분하는 역할</figcaption>
+</figure>
+<h3 id="s3-4"><span class="n">3.4.</span>키-값 쌍과 일반 문서 모델의 변화<a class="edit" href="#s3-4">[편집]</a></h3>
+<p>수업 자료에는 키-값 쌍을 뽑는 일반 문서(General documents, prebuilt-document) 모델이 따로 있었다. v4.0(2024-11-30 GA)부터는 이 모델이 없어지고 Layout에 features=keyValuePairs를 붙이면 같은 결과가 나온다. 키는 "성명", 값은 그 옆에 적은 이름처럼 짝지어지고, 값이 비어 있으면 키만 돌아온다. 같은 기능이 쿼리 필드, 고해상도 OCR, 수식, 글꼴, 바코드, 언어와 함께 추가 기능(add-on)으로 정리되었다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 190" class="dg" role="img" aria-label="일반 문서 모델이 Layout의 keyValuePairs 기능으로 대체되고 추가 기능 목록으로 정리된 모습"><rect x="20" y="30" width="170" height="40" rx="4" class="b0"/><text x="105.0" y="46.5" class="t">prebuilt-document</text><text x="105.0" y="61.5" class="s">v3.1까지</text><path d="M190 50 L300 50" class="ar"/><path d="M293.0 54.5 L300 50 L293.0 45.5" class="ar"/><rect x="300" y="30" width="320" height="40" rx="4" class="b1"/><text x="460.0" y="46.5" class="t">prebuilt-layout + features=keyValuePairs</text><text x="460.0" y="61.5" class="s">v4.0 2024-11-30</text><text x="245" y="44" class="s">대체</text><rect x="10" y="100" width="145" height="26" rx="4" class="bx"/><text x="82.5" y="117.0" class="t">keyValuePairs</text><rect x="167" y="100" width="145" height="26" rx="4" class="b2"/><text x="239.5" y="117.0" class="t">queryFields</text><rect x="324" y="100" width="145" height="26" rx="4" class="b2"/><text x="396.5" y="117.0" class="t">ocrHighResolution</text><rect x="481" y="100" width="145" height="26" rx="4" class="b2"/><text x="553.5" y="117.0" class="t">formulas</text><rect x="10" y="134" width="145" height="26" rx="4" class="b2"/><text x="82.5" y="151.0" class="t">styleFont</text><rect x="167" y="134" width="145" height="26" rx="4" class="b2"/><text x="239.5" y="151.0" class="t">barcodes</text><rect x="324" y="134" width="145" height="26" rx="4" class="b2"/><text x="396.5" y="151.0" class="t">languages</text><text x="320" y="180" class="s">필요한 것만 켜는 추가 기능, 켜면 비용과 시간이 늘 수 있다</text></svg>
+  <figcaption>일반 문서 모델에서 Layout 추가 기능으로</figcaption>
+</figure>
+<h3 id="s3-5"><span class="n">3.5.</span>사전 빌드 모델<a class="edit" href="#s3-5">[편집]</a></h3>
+<p>사전 빌드 모델은 양식별로 필드 이름이 정해져 있다. 송장은 공급업체, 고객, 금액, 품목 같은 필드를, 영수증은 가맹점, 거래 일시, 품목, 합계를 돌려준다. 정해진 필드에 없는 값이 필요하면 쿼리 필드로 필드 이름을 더 적어 함께 뽑을 수 있다. 모델마다 지원하는 언어와 국가가 달라서, 한국어 문서를 넣기 전에 언어 지원 표를 먼저 확인해야 한다. Studio에서 여러 모델에 같은 문서를 넣어 보니 같은 글자를 읽어도 모델에 따라 어떤 필드로 묶어 주는지가 확연히 달랐다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>모델</th><th>대표 필드</th><th>메모</th></tr>
+  <tr><td>송장 (prebuilt-invoice)</td><td>공급업체, 고객, 송장 번호, 날짜, 품목, 합계</td><td>쿼리 필드로 필드 추가 가능</td></tr>
+  <tr><td>영수증 (prebuilt-receipt)</td><td>가맹점, 거래 일시, 품목, 소계, 합계</td><td>영수증 종류에 따라 지원 언어가 다름</td></tr>
+  <tr><td>신분증 (prebuilt-idDocument)</td><td>이름, 생년월일, 문서 번호, 만료일</td><td>지원 국가와 문서 종류 목록 확인</td></tr>
+  <tr><td>명함 (prebuilt-businessCard)</td><td>이름, 회사, 직함, 연락처</td><td>추가 기능을 지원하지 않는 모델</td></tr>
+  <tr><td>미국 세금, 모기지, 급여 명세서</td><td>양식별 필드</td><td>미국 양식 중심</td></tr>
+  <tr><td>계약 (prebuilt-contract)</td><td>당사자, 날짜, 관할</td><td>계약서 구조</td></tr>
+</table></div>
+<h3 id="s3-6"><span class="n">3.6.</span>사용자 지정 모델<a class="edit" href="#s3-6">[편집]</a></h3>
+<p>우리 회사 양식은 직접 학습시킨다. 추출 모델은 두 가지 빌드 방식이 있다. 템플릿 모델은 배치가 고정된 양식(같은 위치에 같은 칸)에 맞고 학습이 빠르다. 신경망 모델은 같은 정보가 서로 다른 배치로 들어 있는 문서(회사마다 모양이 다른 원천징수 영수증 같은 것)에 맞고, 서명 감지와 겹치는 필드도 지원한다. 여러 모델을 하나로 묶는 구성 모델과, 문서 종류를 먼저 판별해 알맞은 모델로 보내는 분류기를 더하면 여러 양식이 섞인 업무도 처리할 수 있다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 172" class="dg" role="img" aria-label="칸의 위치가 고정된 문서에 맞는 템플릿 모델과 배치가 다른 문서에 맞는 신경망 모델"><text x="10" y="16" class="h l">템플릿 모델</text><text x="330" y="16" class="h l">신경망 모델</text><rect x="10" y="26" width="88" height="96" rx="3" class="b2"/><rect x="18" y="36" width="40" height="12" class="b1"/><rect x="18" y="60" width="70" height="12" class="b0"/><rect x="18" y="84" width="54" height="12" class="b0"/><rect x="110" y="26" width="88" height="96" rx="3" class="b2"/><rect x="118" y="36" width="40" height="12" class="b1"/><rect x="118" y="60" width="70" height="12" class="b0"/><rect x="118" y="84" width="54" height="12" class="b0"/><rect x="210" y="26" width="88" height="96" rx="3" class="b2"/><rect x="218" y="36" width="40" height="12" class="b1"/><rect x="218" y="60" width="70" height="12" class="b0"/><rect x="218" y="84" width="54" height="12" class="b0"/><rect x="330" y="26" width="88" height="96" rx="3" class="b2"/><rect x="338" y="36" width="40" height="12" class="b1"/><rect x="338" y="60" width="70" height="12" class="b0"/><rect x="350" y="84" width="54" height="12" class="b0"/><rect x="430" y="26" width="88" height="96" rx="3" class="b2"/><rect x="438" y="84" width="40" height="12" class="b1"/><rect x="444" y="36" width="60" height="12" class="b0"/><rect x="450" y="60" width="54" height="12" class="b0"/><rect x="530" y="26" width="88" height="96" rx="3" class="b2"/><rect x="538" y="60" width="40" height="12" class="b1"/><rect x="550" y="84" width="50" height="12" class="b0"/><rect x="550" y="36" width="54" height="12" class="b0"/><text x="155" y="142" class="s">칸의 위치가 늘 같다</text><text x="475" y="142" class="s">같은 정보, 다른 배치</text><text x="155" y="160" class="s">학습 데이터 최대 500쪽, 50MB</text><text x="475" y="160" class="s">최대 50,000쪽, 1GB</text></svg>
+  <figcaption>템플릿 모델과 신경망 모델</figcaption>
+</figure>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 190" class="dg" role="img" aria-label="분류기가 문서 종류를 판별해 송장, 주문서, 계약 모델로 보내고 필드 결과를 모으는 흐름"><rect x="10" y="60" width="110" height="40" rx="4" class="b1"/><text x="65.0" y="76.5" class="t">섞인 문서</text><text x="65.0" y="91.5" class="s">여러 양식</text><rect x="170" y="60" width="120" height="40" rx="4" class="b2"/><text x="230.0" y="76.5" class="t">분류기</text><text x="230.0" y="91.5" class="s">문서 종류 판별</text><path d="M120 80 L170 80" class="ar"/><path d="M163.0 84.5 L170 80 L163.0 75.5" class="ar"/><rect x="360" y="14" width="130" height="36" rx="4" class="b0"/><text x="425.0" y="36.0" class="t">송장 모델</text><path d="M290 80 L360 32" class="ar"/><path d="M356.8 39.7 L360 32 L351.7 32.2" class="ar"/><path d="M490 32 L530 80" class="ar"/><path d="M522.1 77.5 L530 80 L529.0 71.7" class="ar"/><rect x="360" y="64" width="130" height="36" rx="4" class="b0"/><text x="425.0" y="86.0" class="t">주문서 모델</text><path d="M290 80 L360 82" class="ar"/><path d="M352.9 86.3 L360 82 L353.1 77.3" class="ar"/><path d="M490 82 L530 80" class="ar"/><path d="M523.2 84.8 L530 80 L522.8 75.9" class="ar"/><rect x="360" y="114" width="130" height="36" rx="4" class="b0"/><text x="425.0" y="136.0" class="t">계약 모델</text><path d="M290 80 L360 132" class="ar"/><path d="M351.7 131.4 L360 132 L357.1 124.2" class="ar"/><path d="M490 132 L530 80" class="ar"/><path d="M529.3 88.3 L530 80 L522.2 82.8" class="ar"/><rect x="530" y="60" width="100" height="40" rx="4" class="b1"/><text x="580.0" y="84.0" class="t">필드 결과</text><path d="M350 6 L500 6 L500 164 L350 164 Z" class="ar2"/><text x="425" y="180" class="s">구성 모델로 묶을 수도 있음</text></svg>
+  <figcaption>분류기와 구성 모델로 여러 양식 처리</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>템플릿</th><th>신경망</th><th>분류기</th></tr>
+  <tr><td>맞는 문서</td><td>배치가 고정된 양식</td><td>배치가 다양한 문서</td><td>종류가 섞인 묶음</td></tr>
+  <tr><td>학습 쪽수 상한</td><td>500쪽</td><td>50,000쪽</td><td>10,000쪽</td></tr>
+  <tr><td>학습 데이터 크기</td><td>50MB</td><td>1GB</td><td>1GB(v4.0 GA는 2GB)</td></tr>
+  <tr><td>결과</td><td>라벨링한 필드</td><td>라벨링한 필드, 서명, 표</td><td>문서 종류와 쪽 범위</td></tr>
+</table></div>
+<h3 id="s3-7"><span class="n">3.7.</span>입력 요건<a class="edit" href="#s3-7">[편집]</a></h3>
+<p>넣을 수 있는 문서에는 한도가 있다. 이 숫자들은 Learn과 수업 자료가 같았다. 무료(F0) 계층은 앞의 2쪽만 처리하고 파일도 4MB까지라, 실습에서 여러 쪽짜리 PDF를 넣고 결과가 2쪽에서 끝나면 계층부터 확인한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 204" class="dg" role="img" aria-label="쪽수, 파일 크기, 이미지 크기, 글자 높이, 암호, Office 파일의 입력 한도"><rect x="10" y="8" width="120" height="26" rx="4" class="b1"/><text x="70.0" y="25.0" class="t">쪽수</text><rect x="140" y="8" width="290" height="26" rx="4" class="b0"/><text x="285.0" y="25.0" class="t">PDF, TIFF 최대 2,000쪽</text><rect x="440" y="8" width="190" height="26" rx="4" class="b2"/><text x="535.0" y="25.0" class="t">F0은 앞 2쪽만</text><rect x="10" y="40" width="120" height="26" rx="4" class="b1"/><text x="70.0" y="57.0" class="t">파일 크기</text><rect x="140" y="40" width="290" height="26" rx="4" class="b0"/><text x="285.0" y="57.0" class="t">S0 500MB</text><rect x="440" y="40" width="190" height="26" rx="4" class="b2"/><text x="535.0" y="57.0" class="t">F0 4MB</text><rect x="10" y="72" width="120" height="26" rx="4" class="b1"/><text x="70.0" y="89.0" class="t">이미지 크기</text><rect x="140" y="72" width="290" height="26" rx="4" class="b0"/><text x="285.0" y="89.0" class="t">50 x 50 ~ 10,000 x 10,000 픽셀</text><rect x="10" y="104" width="120" height="26" rx="4" class="b1"/><text x="70.0" y="121.0" class="t">글자 높이</text><rect x="140" y="104" width="290" height="26" rx="4" class="b0"/><text x="285.0" y="121.0" class="t">1024 x 768에서 최소 12픽셀</text><rect x="440" y="104" width="190" height="26" rx="4" class="b2"/><text x="535.0" y="121.0" class="t">150 DPI 약 8포인트</text><rect x="10" y="136" width="120" height="26" rx="4" class="b1"/><text x="70.0" y="153.0" class="t">암호</text><rect x="140" y="136" width="290" height="26" rx="4" class="b0"/><text x="285.0" y="153.0" class="t">잠긴 PDF는 해제 후 제출</text><rect x="10" y="168" width="120" height="26" rx="4" class="b1"/><text x="70.0" y="185.0" class="t">Office 파일</text><rect x="140" y="168" width="290" height="26" rx="4" class="b0"/><text x="285.0" y="185.0" class="t">문자열 최대 800만 자</text><rect x="440" y="168" width="190" height="26" rx="4" class="b2"/><text x="535.0" y="185.0" class="t">Read, Layout, 분류기</text></svg>
+  <figcaption>Document Intelligence 입력 한도</figcaption>
+</figure>
+<h3 id="s3-8"><span class="n">3.8.</span>REST로 부르는 순서<a class="edit" href="#s3-8">[편집]</a></h3>
+<p>실습 노트북은 SDK 없이 requests로 Read를 불렀다. 순서는 이렇다. 첫째, documentModels/prebuilt-read:analyze 경로로 POST하면서 이미지 바이트나 URL을 보낸다. 앞부분은 {endpoint}/documentintelligence이고 api-version을 쿼리로 붙인다. 둘째, 202 응답의 Operation-Location 헤더 주소를 꺼낸다. 셋째, 같은 키를 넣어 그 주소를 GET하면서 status가 running이면 잠깐 쉬고 다시 묻는다. 넷째, succeeded가 되면 analyzeResult를 읽는다. 폴링 간격을 너무 짧게 잡으면 초당 요청 한도에 걸리므로 응답의 Retry-After를 따르는 편이 안전하다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 180" class="dg" role="img" aria-label="POST, 202와 Operation-Location, GET 폴링, succeeded 후 결과로 사각형을 그리는 순서"><rect x="2" y="30" width="146" height="44" rx="4" class="b0"/><text x="75.0" y="48.5" class="t">1. POST :analyze</text><text x="75.0" y="63.5" class="s">바이트 또는 URL</text><path d="M148 52 L160 52" class="ar"/><path d="M153.0 56.5 L160 52 L153.0 47.5" class="ar"/><rect x="161" y="30" width="146" height="44" rx="4" class="b1"/><text x="234.0" y="48.5" class="t">2. 202 Accepted</text><text x="234.0" y="63.5" class="s">Operation-Location</text><path d="M307 52 L319 52" class="ar"/><path d="M312.0 56.5 L319 52 L312.0 47.5" class="ar"/><rect x="320" y="30" width="146" height="44" rx="4" class="b0"/><text x="393.0" y="48.5" class="t">3. GET 폴링</text><text x="393.0" y="63.5" class="s">status 확인</text><path d="M466 52 L478 52" class="ar"/><path d="M471.0 56.5 L478 52 L471.0 47.5" class="ar"/><rect x="479" y="30" width="146" height="44" rx="4" class="b1"/><text x="552.0" y="48.5" class="t">4. succeeded</text><text x="552.0" y="63.5" class="s">analyzeResult</text><path d="M392 74 L392 104 L470 104 L470 74" class="ar2"/><text x="431" y="120" class="s">running이면 대기 후 반복</text><rect x="160" y="140" width="320" height="30" rx="4" class="b2"/><text x="320.0" y="159.0" class="t">paragraphs의 polygon으로 이미지에 사각형 그리기</text><path d="M557 74 L557 155" class="ar"/><path d="M552.5 148.0 L557 155 L561.5 148.0" class="ar"/><path d="M557 155 L480 155" class="ar"/><path d="M487.0 150.5 L480 155 L487.0 159.5" class="ar"/></svg>
+  <figcaption>Read를 REST로 부르는 순서</figcaption>
+</figure>
+<pre><code>import os, time, requests
+
+endpoint = os.environ["DI_ENDPOINT"]          # https://&lt;리소스&gt;.cognitiveservices.azure.com
+key = os.environ["DI_KEY"]
+url = f"{endpoint}/documentintelligence/documentModels/prebuilt-read:analyze"
+params = {"api-version": "2024-11-30"}
+headers = {"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/octet-stream"}
+
+with open("receipt.jpg", "rb") as f:
+    r = requests.post(url, params=params, headers=headers, data=f.read())
+r.raise_for_status()                          # 202가 정상
+op = r.headers["Operation-Location"]
+
+while True:
+    res = requests.get(op, headers={"Ocp-Apim-Subscription-Key": key}).json()
+    if res["status"] in ("succeeded", "failed"):
+        break
+    time.sleep(int(r.headers.get("Retry-After", 1)))
+
+for p in res["analyzeResult"]["paragraphs"]:
+    print(p.get("role"), p["content"], p["boundingRegions"][0]["polygon"])</code></pre>
+<h3 id="s3-9"><span class="n">3.9.</span>API 버전<a class="edit" href="#s3-9">[편집]</a></h3>
+<p>Studio에서 같은 Read를 열어도 리소스 지역에 따라 고를 수 있는 API 버전이 달랐다. 버전마다 모델 목록과 결과 필드가 조금씩 다르므로, 코드의 api-version과 Studio에서 본 버전이 같은지부터 맞추는 게 좋다. 현재 GA는 v4.0(2024-11-30)이고 v3.1(2023-07-31)도 지원된다. v3.0과 v2.1은 종료 일정이 잡혀 있다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 150" class="dg" role="img" aria-label="v2.1, v3.0, v3.1, v4.0 버전과 종료 일정"><path d="M20 80 L620 80" class="ar"/><circle cx="60" cy="80" r="6" class="bx"/><rect x="0" y="22" width="120" height="40" rx="4" class="bx"/><text x="60.0" y="38.5" class="t">v2.1</text><text x="60.0" y="53.5" class="s">2027-09-15 종료</text><circle cx="200" cy="80" r="6" class="bx"/><rect x="140" y="22" width="120" height="40" rx="4" class="bx"/><text x="200.0" y="38.5" class="t">v3.0</text><text x="200.0" y="53.5" class="s">2022-08-31</text><circle cx="340" cy="80" r="6" class="b1"/><rect x="280" y="22" width="120" height="40" rx="4" class="b1"/><text x="340.0" y="38.5" class="t">v3.1</text><text x="340.0" y="53.5" class="s">2023-07-31</text><circle cx="500" cy="80" r="6" class="b0"/><rect x="440" y="22" width="120" height="40" rx="4" class="b0"/><text x="500.0" y="38.5" class="t">v4.0</text><text x="500.0" y="53.5" class="s">2024-11-30 GA</text><text x="200" y="110" class="s">2029-03-30 종료</text><text x="340" y="110" class="s">이전 GA</text><text x="500" y="110" class="s">현재 GA, 새 개발</text><text x="320" y="140" class="s">v4.0부터 prebuilt-document 대신 Layout의 keyValuePairs</text></svg>
+  <figcaption>Document Intelligence API 버전</figcaption>
+</figure>
+<h2 id="s4"><span class="n">4.</span>Content Understanding<a class="edit" href="#s4">[편집]</a></h2>
+<div class="key"><b>핵심</b>양식을 몰라도 원하는 필드를 스키마로 적으면 생성형 모델이 채워 준다</div>
+<p>Content Understanding은 문서뿐 아니라 이미지, 오디오, 비디오까지 받아 내가 정의한 필드 스키마대로 값을 뽑는 서비스다. Document Intelligence가 OCR과 구조 추출에 강하다면, Content Understanding은 그 결과 위에 생성형 모델을 얹어 "이 통화에서 고객이 불만을 말했는가" 같은 해석형 필드까지 채운다. 2025-11-01 API 버전으로 GA가 되었고, 이때부터 생성형 기능은 내 Foundry 모델 배포를 연결해 쓰며 그 토큰 비용이 따로 든다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 182" class="dg" role="img" aria-label="문서, 이미지, 오디오, 비디오를 분석기에 넣고 필드 스키마에 맞춘 결과를 받는 흐름"><rect x="10" y="14" width="90" height="30" rx="4" class="b1"/><text x="55.0" y="33.0" class="t">문서</text><path d="M100 29 L160 90" class="ar"/><path d="M151.9 88.2 L160 90 L158.3 81.9" class="ar"/><rect x="10" y="54" width="90" height="30" rx="4" class="b1"/><text x="55.0" y="73.0" class="t">이미지</text><path d="M100 69 L160 90" class="ar"/><path d="M151.9 91.9 L160 90 L154.9 83.4" class="ar"/><rect x="10" y="94" width="90" height="30" rx="4" class="b1"/><text x="55.0" y="113.0" class="t">오디오</text><path d="M100 109 L160 90" class="ar"/><path d="M154.7 96.4 L160 90 L152.0 87.8" class="ar"/><rect x="10" y="134" width="90" height="30" rx="4" class="b1"/><text x="55.0" y="153.0" class="t">비디오</text><path d="M100 149 L160 90" class="ar"/><path d="M158.2 98.1 L160 90 L151.9 91.7" class="ar"/><rect x="160" y="60" width="150" height="60" rx="4" class="b0"/><text x="235.0" y="86.5" class="t">분석기(analyzer)</text><text x="235.0" y="101.5" class="s">추출 + 생성형 모델</text><rect x="350" y="20" width="130" height="40" rx="4" class="b2"/><text x="415.0" y="36.5" class="t">필드 스키마</text><text x="415.0" y="51.5" class="s">이름, 형식, 설명</text><path d="M415 60 L300 76" class="ar2"/><path d="M306.3 70.6 L300 76 L307.6 79.5" class="ar2"/><path d="M310 100 L350 120" class="ar"/><path d="M341.7 120.9 L350 120 L345.8 112.8" class="ar"/><rect x="350" y="100" width="130" height="40" rx="4" class="b0"/><text x="415.0" y="116.5" class="t">구조화 결과</text><text x="415.0" y="131.5" class="s">필드 값, 신뢰도</text><rect x="510" y="100" width="120" height="40" rx="4" class="b1"/><text x="570.0" y="116.5" class="t">다음 처리</text><text x="570.0" y="131.5" class="s">검색, 자동화</text><path d="M480 120 L510 120" class="ar"/><path d="M503.0 124.5 L510 120 L503.0 115.5" class="ar"/><text x="320" y="170" class="s">분류(contentCategories)로 문서를 나눠 알맞은 분석기로 보낼 수 있다</text></svg>
+  <figcaption>Content Understanding의 흐름</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>Document Intelligence</th><th>Content Understanding</th></tr>
+  <tr><td>입력</td><td>문서와 이미지</td><td>문서, 이미지, 오디오, 비디오</td></tr>
+  <tr><td>추출 방식</td><td>OCR, 레이아웃, 학습한 필드</td><td>추출에 생성형 모델을 더한 필드 채우기</td></tr>
+  <tr><td>새 양식 대응</td><td>라벨링 후 학습</td><td>스키마(필드 이름과 설명) 작성</td></tr>
+  <tr><td>해석형 필드</td><td>없음</td><td>요약, 분류, 판단형 필드 가능</td></tr>
+  <tr><td>비용 구조</td><td>쪽 단위</td><td>추출과 문맥화 요금 + 연결한 모델의 토큰</td></tr>
+  <tr><td>맞는 일</td><td>정해진 양식의 정확한 추출</td><td>양식이 다양하거나 판단이 필요한 추출</td></tr>
+</table></div>
+<p>수업에서는 분석기를 만들어 필드를 정의하고, 분석기를 저장한 뒤 REST로 호출하는 순서를 따라갔다. 분류 기능을 쓰면 한 파일 안에서 문서 종류별로 구간을 나눠 각각 다른 분석기로 보내는 것도 한 번의 호출로 된다. 필드 스키마를 쓸 때는 필드 설명을 구체적으로 적을수록 결과가 안정적이었다. 프롬프트를 쓰는 것과 감각이 비슷하다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 116" class="dg" role="img" aria-label="분석기 만들기, 필드 정의, 시험, 저장과 호출 순서와 설명 수정 반복"><rect x="2" y="24" width="146" height="44" rx="4" class="b0"/><text x="75.0" y="42.5" class="t">1. 분석기 만들기</text><text x="75.0" y="57.5" class="s">기본 분석기 선택</text><path d="M148 46 L160 46" class="ar"/><path d="M153.0 50.5 L160 46 L153.0 41.5" class="ar"/><rect x="161" y="24" width="146" height="44" rx="4" class="b1"/><text x="234.0" y="42.5" class="t">2. 필드 정의</text><text x="234.0" y="57.5" class="s">이름, 형식, 설명</text><path d="M307 46 L319 46" class="ar"/><path d="M312.0 50.5 L319 46 L312.0 41.5" class="ar"/><rect x="320" y="24" width="146" height="44" rx="4" class="b0"/><text x="393.0" y="42.5" class="t">3. 시험</text><text x="393.0" y="57.5" class="s">샘플로 결과 확인</text><path d="M466 46 L478 46" class="ar"/><path d="M471.0 50.5 L478 46 L471.0 41.5" class="ar"/><rect x="479" y="24" width="146" height="44" rx="4" class="b1"/><text x="552.0" y="42.5" class="t">4. 저장, 호출</text><text x="552.0" y="57.5" class="s">REST analyze</text><path d="M393 68 L393 92 L237 92 L237 68" class="ar2"/><text x="315" y="106" class="s">결과가 어긋나면 설명을 고쳐 다시</text></svg>
+  <figcaption>분석기를 만드는 순서</figcaption>
+</figure>
+<h2 id="s5"><span class="n">5.</span>AI Language<a class="edit" href="#s5">[편집]</a></h2>
+<div class="key"><b>핵심</b>텍스트에서 정보를 뽑고(NER, PII), 나누고(감정, 언어), 줄이고(요약), 옮기는(번역) 기능 묶음</div>
+<p>AI Language는 텍스트를 이해하고 분석하는 자연어 처리(NLP) 서비스다. 기능이 많아서 다섯 묶음으로 나누어 기억했다. 수업에서는 Language Studio에서 문장을 붙여 넣고 Run을 눌러 기능별 결과를 살폈다.</p>
+<h3 id="s5-1"><span class="n">5.1.</span>기능 묶음<a class="edit" href="#s5-1">[편집]</a></h3>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 244" class="dg" role="img" aria-label="정보 추출, 텍스트 분류, 질문과 대화, 요약, 번역 다섯 묶음과 각 기능"><rect x="250" y="6" width="140" height="30" rx="4" class="b2"/><text x="320.0" y="25.0" class="t">AI Language</text><rect x="4" y="60" width="120" height="28" rx="4" class="b0"/><text x="64.0" y="78.0" class="t">정보 추출</text><path d="M320 36 L64 60" class="ar"/><path d="M70.5 54.9 L64 60 L71.4 63.8" class="ar"/><rect x="4" y="98" width="120" height="22" rx="4" class="b2"/><text x="64.0" y="113.0" class="t">NER, 사용자 NER</text><rect x="4" y="126" width="120" height="22" rx="4" class="b2"/><text x="64.0" y="141.0" class="t">PII</text><rect x="4" y="154" width="120" height="22" rx="4" class="b2"/><text x="64.0" y="169.0" class="t">핵심 구문</text><rect x="4" y="182" width="120" height="22" rx="4" class="b2"/><text x="64.0" y="197.0" class="t">엔터티 링크</text><rect x="4" y="210" width="120" height="22" rx="4" class="b2"/><text x="64.0" y="225.0" class="t">의료 텍스트</text><rect x="131" y="60" width="120" height="28" rx="4" class="b1"/><text x="191.0" y="78.0" class="t">텍스트 분류</text><path d="M320 36 L191 60" class="ar"/><path d="M197.1 54.3 L191 60 L198.7 63.1" class="ar"/><rect x="131" y="98" width="120" height="22" rx="4" class="b2"/><text x="191.0" y="113.0" class="t">언어 감지</text><rect x="131" y="126" width="120" height="22" rx="4" class="b2"/><text x="191.0" y="141.0" class="t">감정 분석</text><rect x="131" y="154" width="120" height="22" rx="4" class="b2"/><text x="191.0" y="169.0" class="t">의견 마이닝</text><rect x="131" y="182" width="120" height="22" rx="4" class="b2"/><text x="191.0" y="197.0" class="t">사용자 지정 분류</text><rect x="258" y="60" width="120" height="28" rx="4" class="b0"/><text x="318.0" y="78.0" class="t">질문과 대화</text><path d="M320 36 L318 60" class="ar"/><path d="M314.1 52.7 L318 60 L323.1 53.4" class="ar"/><rect x="258" y="98" width="120" height="22" rx="4" class="b2"/><text x="318.0" y="113.0" class="t">질문 답변</text><rect x="258" y="126" width="120" height="22" rx="4" class="b2"/><text x="318.0" y="141.0" class="t">CLU</text><rect x="258" y="154" width="120" height="22" rx="4" class="b2"/><text x="318.0" y="169.0" class="t">오케스트레이션</text><rect x="385" y="60" width="120" height="28" rx="4" class="b1"/><text x="445.0" y="78.0" class="t">요약</text><path d="M320 36 L445 60" class="ar"/><path d="M437.3 63.1 L445 60 L439.0 54.3" class="ar"/><rect x="385" y="98" width="120" height="22" rx="4" class="b2"/><text x="445.0" y="113.0" class="t">추출 요약</text><rect x="385" y="126" width="120" height="22" rx="4" class="b2"/><text x="445.0" y="141.0" class="t">추상 요약</text><rect x="385" y="154" width="120" height="22" rx="4" class="b2"/><text x="445.0" y="169.0" class="t">대화 요약</text><rect x="512" y="60" width="120" height="28" rx="4" class="b0"/><text x="572.0" y="78.0" class="t">번역</text><path d="M320 36 L572 60" class="ar"/><path d="M564.6 63.8 L572 60 L565.5 54.9" class="ar"/><rect x="512" y="98" width="120" height="22" rx="4" class="b2"/><text x="572.0" y="113.0" class="t">텍스트 번역</text><rect x="512" y="126" width="120" height="22" rx="4" class="b2"/><text x="572.0" y="141.0" class="t">문서 번역</text><rect x="512" y="154" width="120" height="22" rx="4" class="b2"/><text x="572.0" y="169.0" class="t">사용자 지정 번역</text></svg>
+  <figcaption>AI Language의 다섯 묶음</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>묶음</th><th>기능</th><th>쓰는 곳</th></tr>
+  <tr><td>정보 추출</td><td>NER, 사용자 지정 NER, PII, 핵심 구문, 엔터티 링크, 의료 텍스트</td><td>문서 태깅, 개인정보 마스킹, 검색 색인 강화</td></tr>
+  <tr><td>텍스트 분류</td><td>언어 감지, 감정 분석과 의견 마이닝, 사용자 지정 분류</td><td>고객 후기 분석, 문서 자동 분류</td></tr>
+  <tr><td>질문과 대화</td><td>질문 답변, CLU(대화 언어 이해), 오케스트레이션</td><td>FAQ 봇, 의도와 개체 추출</td></tr>
+  <tr><td>요약</td><td>추출 요약, 추상 요약, 대화 요약</td><td>긴 문서와 통화 기록 요약</td></tr>
+  <tr><td>번역</td><td>텍스트 번역, 문서 번역, 사용자 지정 번역</td><td>100개 넘는 언어 변환</td></tr>
+</table></div>
+<h3 id="s5-2"><span class="n">5.2.</span>Language Studio와 Foundry<a class="edit" href="#s5-2">[편집]</a></h3>
+<p>수업 자료의 Language Studio는 2027년 3월 20일에 종료될 예정이라, 같은 기능을 Microsoft Foundry 포털에서 쓰는 방향으로 바뀌고 있다. 종료되어도 기존 프로젝트, 데이터, 엔드포인트는 그대로 남고 코드로 부르는 REST API도 영향이 없다. 포털 화면만 옮겨 가는 것이다. 지역은 East US가 모든 기능을 지원해서 실습 지역으로 골랐다.</p>
+<h3 id="s5-3"><span class="n">5.3.</span>NER와 PII<a class="edit" href="#s5-3">[편집]</a></h3>
+<p>NER(명명된 엔티티 인식)은 비정형 텍스트에서 사람, 장소, 조직, 날짜 같은 미리 정해진 범주의 말을 찾아 분류한다. 결과에는 엔터티 텍스트, 범주, 신뢰도, 원문 위치가 들어 있고 Studio는 원문에 색을 입혀 보여 줬다. PII 추출은 같은 모양이지만 전화번호, 이메일, 주민 번호 같은 개인 식별 정보를 찾고, Hide PII를 켜면 원문의 해당 부분이 별표로 가려진 문자열도 돌려준다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 176" class="dg" role="img" aria-label="NER가 문장에서 엔터티를 범주별로 찾는 모양과 PII 추출이 개인 정보를 가려 반환하는 모양"><text x="10" y="18" class="h l">입력</text><rect x="10" y="26" width="330" height="40" rx="3" class="b2"/><text x="20" y="50" class="s l">김민수 대리는 5월 3일 서울 본사에서 계약을 맺었다</text><rect x="20" y="80" width="62" height="22" rx="4" class="b1"/><text x="51.0" y="95.0" class="t">사람</text><rect x="120" y="80" width="62" height="22" rx="4" class="b0"/><text x="151.0" y="95.0" class="t">날짜</text><rect x="200" y="80" width="62" height="22" rx="4" class="b0"/><text x="231.0" y="95.0" class="t">장소</text><rect x="280" y="80" width="62" height="22" rx="4" class="b1"/><text x="311.0" y="95.0" class="t">이벤트</text><text x="10" y="124" class="h l">결과 항목</text><rect x="10" y="134" width="78" height="24" rx="4" class="b2"/><text x="49.0" y="150.0" class="t">text</text><rect x="94" y="134" width="78" height="24" rx="4" class="b2"/><text x="133.0" y="150.0" class="t">category</text><rect x="178" y="134" width="78" height="24" rx="4" class="b2"/><text x="217.0" y="150.0" class="t">신뢰도</text><rect x="262" y="134" width="78" height="24" rx="4" class="b2"/><text x="301.0" y="150.0" class="t">위치</text><text x="370" y="18" class="h l">PII 추출</text><rect x="370" y="28" width="260" height="36" rx="4" class="b0"/><text x="500.0" y="42.5" class="t">원문</text><text x="500.0" y="57.5" class="s">010-0000-0000 / kim@example.com</text><path d="M500 64 L500 86" class="ar"/><path d="M495.5 79.0 L500 86 L504.5 79.0" class="ar"/><rect x="370" y="86" width="260" height="36" rx="4" class="b1"/><text x="500.0" y="100.5" class="t">redactedText</text><text x="500.0" y="115.5" class="s">*********** / **************</text><text x="500" y="150" class="s">Hide PII를 켜면 가려진 문자열도 반환</text></svg>
+  <figcaption>NER와 PII 추출</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>범주</th><th>뜻</th></tr>
+  <tr><td>Person, PersonType</td><td>사람 이름 / 직업과 역할</td></tr>
+  <tr><td>Location</td><td>지명, 랜드마크, 지리적 개체</td></tr>
+  <tr><td>Organization</td><td>회사, 정부 기관, 스포츠 클럽 등(국적, 종교는 제외)</td></tr>
+  <tr><td>Event</td><td>역사적, 사회적, 자연적 사건</td></tr>
+  <tr><td>DateTime, Quantity</td><td>날짜와 시각 / 숫자와 단위</td></tr>
+  <tr><td>URL, Email, PhoneNumber</td><td>웹 주소, 이메일, 전화번호</td></tr>
+</table></div>
+<h3 id="s5-4"><span class="n">5.4.</span>NER 결과를 평가하는 말<a class="edit" href="#s5-4">[편집]</a></h3>
+<p>NER도 다른 AI 모델처럼 판단이 맞거나 틀릴 수 있어서 네 가지로 나눠 센다. 시스템이 전화번호를 전화번호로 읽으면 진양성(TP), 전화번호가 아닌 것을 전화번호로 읽으면 위양성(FP), 전화번호를 놓치면 위음성(FN), 전화번호가 아닌 것을 아니라고 판단하면 진음성(TN)이다. 개인정보를 가리는 용도라면 놓치는 쪽(FN)이 더 위험해서 재현율을 보고, 검색 태깅처럼 틀린 태그가 거슬리는 용도라면 정밀도를 본다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 206" class="dg" role="img" aria-label="실제와 시스템 판단을 교차한 진양성, 위음성, 위양성, 진음성과 정밀도, 재현율 식"><text x="160" y="22" class="h l">시스템 판단: 맞음</text><text x="390" y="22" class="h l">시스템 판단: 아님</text><text x="20" y="76" class="h l">실제로 맞음</text><text x="20" y="146" class="h l">실제로 아님</text><rect x="150" y="34" width="200" height="60" rx="4" class="b0"/><text x="250.0" y="60.5" class="t">진양성 TP</text><text x="250.0" y="75.5" class="s">찾아야 할 것을 찾음</text><rect x="370" y="34" width="200" height="60" rx="4" class="bx"/><text x="470.0" y="60.5" class="t">위음성 FN</text><text x="470.0" y="75.5" class="s">찾아야 할 것을 놓침</text><rect x="150" y="104" width="200" height="60" rx="4" class="bx"/><text x="250.0" y="130.5" class="t">위양성 FP</text><text x="250.0" y="145.5" class="s">아닌 것을 찾았다고 함</text><rect x="370" y="104" width="200" height="60" rx="4" class="b0"/><text x="470.0" y="130.5" class="t">진음성 TN</text><text x="470.0" y="145.5" class="s">아닌 것을 아니라고 함</text><text x="320" y="196" class="s">정밀도 = TP / (TP + FP)    재현율 = TP / (TP + FN)</text></svg>
+  <figcaption>네 가지 판정과 정밀도, 재현율</figcaption>
+</figure>
+<h3 id="s5-5"><span class="n">5.5.</span>핵심 구문, 엔터티 링크<a class="edit" href="#s5-5">[편집]</a></h3>
+<p>핵심 구문 추출은 문장에서 중심이 되는 구를 쉼표로 이어 돌려주고, 엔터티 링크는 찾은 엔터티가 무엇인지 모호성을 없애 Wikipedia 문서에 연결한다. "화성"이 행성인지 로마 신인지처럼 문맥으로 구분해야 하는 말에 쓴다. 두 기능은 마이크로소프트가 2029년 3월 31일 지원 종료를 예고한 목록에 들어 있어서, 새로 만든다면 생성형 모델로 대체하는 쪽을 먼저 본다(<a href="#s11">11</a>장).</p>
+<h3 id="s5-6"><span class="n">5.6.</span>감정 분석과 의견 마이닝<a class="edit" href="#s5-6">[편집]</a></h3>
+<p>감정 분석은 문서와 문장마다 긍정, 부정, 중립, 혼합 중 하나와 각각의 확률을 돌려준다. 의견 마이닝(측면 기반 감정 분석)을 켜면 한 문장 안에서 "음식(대상)은 맛있지만(긍정) 서비스(대상)는 느리다(부정)"처럼 대상별로 감정을 따로 준다. 후기를 점수 하나로 줄이면 사라지는 정보가 의견 마이닝으로 남는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 124" class="dg" role="img" aria-label="한 문장이 문장 감정은 혼합으로, 의견 마이닝에서는 음식 긍정과 서비스 부정으로 나뉘는 모양"><rect x="10" y="14" width="232" height="46" rx="4" class="b2"/><text x="126.0" y="41.0" class="t">"음식은 맛있지만 서비스는 느리다"</text><path d="M242 37 L260 20" class="ar"/><path d="M258.0 28.1 L260 20 L251.8 21.5" class="ar"/><path d="M242 37 L260 74" class="ar"/><path d="M252.9 69.7 L260 74 L261.0 65.7" class="ar"/><rect x="260" y="4" width="190" height="34" rx="4" class="b0"/><text x="355.0" y="17.5" class="t">문장 감정</text><text x="355.0" y="32.5" class="s">혼합(mixed)</text><rect x="260" y="56" width="190" height="56" rx="4" class="b1"/><text x="355.0" y="73.0" class="t">의견 마이닝</text><text x="355.0" y="88.0" class="s">음식 : 긍정(맛있다)</text><text x="355.0" y="103.0" class="s">서비스 : 부정(느리다)</text><text x="470" y="28" class="s l">문서, 문장 단위</text><text x="470" y="80" class="s l">대상 단위</text></svg>
+  <figcaption>감정 분석과 의견 마이닝</figcaption>
+</figure>
+<h3 id="s5-7"><span class="n">5.7.</span>언어 감지, 질문 답변<a class="edit" href="#s5-7">[편집]</a></h3>
+<p>언어 감지는 100개 넘는 언어를 감지하고 언어 이름, 코드, 신뢰도를 준다. 입력 언어를 몰라 자동 감지를 선택하면 추가 비용이 생길 수 있어서, 언어를 아는 앱은 코드를 직접 넣는 편이 낫다. 질문 답변은 지문을 주고 질문하면 답이 있는 구간을 길게 또는 짧게 뽑아 주는 기능이고, FAQ나 매뉴얼에서 질문과 답을 뽑아 지식 베이스를 만들 수도 있다. 이 계열(사용자 지정 질문 답변, CLU, 오케스트레이션)도 지원 종료 예고 목록에 들어 있다.</p>
+<h3 id="s5-8"><span class="n">5.8.</span>요약<a class="edit" href="#s5-8">[편집]</a></h3>
+<p>요약은 두 방식이 있다. 추출 요약은 원문에서 중요한 문장을 골라 이어 붙이고, 그 문장 수를 정할 수 있다. 추상 요약은 원문의 뜻을 이해해 새 문장으로 다시 쓴다. 추출 요약은 원문 그대로라 사실이 바뀔 위험이 적고, 추상 요약은 읽기 좋지만 없는 내용이 섞일 수 있어서 확인이 필요하다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>추출 요약</th><th>추상 요약</th></tr>
+  <tr><td>방식</td><td>원문 문장을 선택해 연결</td><td>뜻을 이해해 새 문장으로 생성</td></tr>
+  <tr><td>장점</td><td>원문 표현 유지, 근거 위치 확인 쉬움</td><td>자연스럽고 짧게 압축</td></tr>
+  <tr><td>위험</td><td>문장이 끊겨 흐름이 거칠 수 있음</td><td>원문에 없는 내용이 섞일 수 있음</td></tr>
+  <tr><td>조절</td><td>요약 문장 수</td><td>요약 길이</td></tr>
+</table></div>
+<h3 id="s5-9"><span class="n">5.9.</span>번역<a class="edit" href="#s5-9">[편집]</a></h3>
+<p>번역은 짧은 텍스트나 문서 전체를 100개 넘는 언어로 옮기고, 용어집이나 데이터로 맞춘 사용자 지정 번역 모델도 만들 수 있다. 문서 번역은 서식을 유지한 채 옮기는 것이 장점이다. Translator는 Speech와 마찬가지로 별도 서비스로도 부를 수 있다.</p>
+<h3 id="s5-10"><span class="n">5.10.</span>투명성 노트와 책임 있는 사용<a class="edit" href="#s5-10">[편집]</a></h3>
+<p>AI 시스템은 기술뿐 아니라 쓰는 사람과 영향받는 사람, 배포 환경까지 포함한다고 보고, 서비스마다 투명성 노트에 능력과 한계, 권장 사용과 금지 사용을 적어 두었다. NER의 대표 시나리오는 검색 색인 강화, 업무 자동화(보험 청구에서 이름과 날짜 모아 보기), 분석 대시보드다. PII는 반대로 자동 삭제나 분류만으로 쓰면 안 된다. 개인정보를 못 가려서 신원 도용 같은 피해가 생길 수 있어서, 이런 시나리오에는 사람이 확인하는 단계가 반드시 있어야 한다. 동의 없이 개인을 식별하는 데 쓰는 것도 막혀 있다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 120" class="dg" role="img" aria-label="권장 사용과 주의해야 할 사용, 그리고 사람의 검토가 필요한 경우"><rect x="10" y="20" width="140" height="36" rx="4" class="b0"/><text x="80.0" y="34.5" class="t">권장</text><text x="80.0" y="49.5" class="s">검색 태깅, 업무 보조</text><rect x="10" y="70" width="140" height="36" rx="4" class="b0"/><text x="80.0" y="84.5" class="t">권장</text><text x="80.0" y="99.5" class="s">분석 대시보드</text><rect x="250" y="20" width="180" height="36" rx="4" class="bx"/><text x="340.0" y="34.5" class="t">주의</text><text x="340.0" y="49.5" class="s">PII만으로 자동 삭제</text><rect x="250" y="70" width="180" height="36" rx="4" class="bx"/><text x="340.0" y="84.5" class="t">주의</text><text x="340.0" y="99.5" class="s">동의 없는 개인 식별</text><rect x="490" y="34" width="140" height="56" rx="4" class="b2"/><text x="560.0" y="58.5" class="t">사람의 검토</text><text x="560.0" y="73.5" class="s">를 반드시 둔다</text><path d="M430 38 L490 54" class="ar"/><path d="M482.1 56.5 L490 54 L484.4 47.8" class="ar"/><path d="M430 88 L490 72" class="ar"/><path d="M484.4 78.2 L490 72 L482.1 69.5" class="ar"/></svg>
+  <figcaption>투명성 노트의 권장과 주의</figcaption>
+</figure>
+<h2 id="s6"><span class="n">6.</span>AI Speech<a class="edit" href="#s6">[편집]</a></h2>
+<div class="key"><b>핵심</b>음성을 글로(STT), 글을 음성으로(TTS), 한 언어를 다른 언어로, 그리고 화자 확인까지</div>
+<p>AI Speech는 오디오를 다루는 서비스 묶음이다. 음성 텍스트 변환(STT), 텍스트 음성 변환(TTS), 음성 번역, 화자 인식, 키워드 인식, 발음 평가, 언어 식별로 이루어져 있다. 이 가운데 수업의 중심은 STT와 TTS였고, Speech Studio, CLI, REST를 차례로 써 보았다.</p>
+<h3 id="s6-1"><span class="n">6.1.</span>서비스 구성<a class="edit" href="#s6-1">[편집]</a></h3>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 130" class="dg" role="img" aria-label="STT, TTS, 음성 번역, 화자 인식, 발음 평가, 언어 식별로 이루어진 AI Speech"><rect x="250" y="6" width="140" height="30" rx="4" class="b2"/><text x="320.0" y="25.0" class="t">AI Speech</text><rect x="4" y="70" width="98" height="44" rx="4" class="b0"/><text x="53.0" y="88.5" class="t">STT</text><text x="53.0" y="103.5" class="s">음성 &gt; 텍스트</text><path d="M320 36 L53 70" class="ar"/><path d="M59.4 64.7 L53 70 L60.5 73.6" class="ar"/><rect x="109" y="70" width="98" height="44" rx="4" class="b1"/><text x="158.0" y="88.5" class="t">TTS</text><text x="158.0" y="103.5" class="s">텍스트 &gt; 음성</text><path d="M320 36 L158 70" class="ar"/><path d="M163.9 64.2 L158 70 L165.8 73.0" class="ar"/><rect x="214" y="70" width="98" height="44" rx="4" class="b0"/><text x="263.0" y="88.5" class="t">음성 번역</text><text x="263.0" y="103.5" class="s">말 &gt; 다른 언어</text><path d="M320 36 L263 70" class="ar"/><path d="M266.7 62.5 L263 70 L271.3 70.3" class="ar"/><rect x="319" y="70" width="98" height="44" rx="4" class="b1"/><text x="368.0" y="88.5" class="t">화자 인식</text><text x="368.0" y="103.5" class="s">확인, 식별</text><path d="M320 36 L368 70" class="ar"/><path d="M359.7 69.6 L368 70 L364.9 62.3" class="ar"/><rect x="424" y="70" width="98" height="44" rx="4" class="b0"/><text x="473.0" y="88.5" class="t">발음 평가</text><text x="473.0" y="103.5" class="s">정확도, 유창성</text><path d="M320 36 L473 70" class="ar"/><path d="M465.2 72.9 L473 70 L467.1 64.1" class="ar"/><rect x="529" y="70" width="98" height="44" rx="4" class="b1"/><text x="578.0" y="88.5" class="t">언어 식별</text><text x="578.0" y="103.5" class="s">어떤 언어인지</text><path d="M320 36 L578 70" class="ar"/><path d="M570.5 73.5 L578 70 L571.6 64.6" class="ar"/></svg>
+  <figcaption>AI Speech의 구성</figcaption>
+</figure>
+<div class="note">수업 당시 자료의 의도 인식(intent recognition)은 2025년 9월 30일에 종료되었다. 음성을 텍스트로 바꾼 뒤 CLU나 Azure OpenAI에 보내 의도를 분류하는 두 단계 방식으로 대체한다. 화자 인식은 제한된 접근(Limited Access) 서비스라 신청과 승인이 필요하다.</div>
+<h3 id="s6-2"><span class="n">6.2.</span>STT의 네 가지 방식<a class="edit" href="#s6-2">[편집]</a></h3>
+<p>STT는 오디오를 어떻게 넣느냐에 따라 네 방식으로 나뉜다. 실시간 전사는 마이크나 스트림에서 말하는 즉시 결과가 나온다. 빠른 전사(fast transcription)는 파일을 한 번에 올리면 실시간보다 빠르게 결과를 돌려주고, 한 요청에 파일 하나만 보낸다. 일괄 전사(batch)는 저장소의 많은 파일을 맡겨 두고 나중에 결과를 가져오는 방식이라 시작까지 시간이 걸릴 수 있다. 사용자 지정(Custom Speech)은 내 용어에 맞게 모델을 맞춘다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>방식</th><th>입력</th><th>응답</th><th>맞는 일</th></tr>
+  <tr><td>실시간</td><td>마이크, 스트림</td><td>말하는 중간 결과와 최종 결과</td><td>받아쓰기, 음성 챗봇</td></tr>
+  <tr><td>빠른 전사</td><td>파일 하나(5시간 미만, 500MB 미만)</td><td>한 번에 결과</td><td>짧은 회의, 즉시 필요한 전사</td></tr>
+  <tr><td>일괄 전사</td><td>저장소의 많은 파일(SAS URL)</td><td>작업을 맡기고 나중에 조회</td><td>대량 녹음, 콜센터</td></tr>
+  <tr><td>사용자 지정</td><td>내 용어와 소리 데이터로 학습</td><td>맞춘 모델 엔드포인트</td><td>전문 용어, 소음이 큰 환경</td></tr>
+</table></div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 266" class="dg" role="img" aria-label="실시간, 빠른 전사, 일괄 전사, 사용자 지정 네 가지 STT 흐름"><text x="10" y="18" class="h l">실시간</text><rect x="10" y="26" width="80" height="28" rx="4" class="b1"/><text x="50.0" y="44.0" class="t">마이크</text><path d="M90 40 L140 40" class="ar"/><path d="M133.0 44.5 L140 40 L133.0 35.5" class="ar"/><rect x="140" y="26" width="100" height="28" rx="4" class="b0"/><text x="190.0" y="44.0" class="t">STT</text><path d="M240 40 L290 40" class="ar"/><path d="M283.0 44.5 L290 40 L283.0 35.5" class="ar"/><rect x="290" y="26" width="110" height="28" rx="4" class="b2"/><text x="345.0" y="44.0" class="t">바로 글자</text><text x="10" y="84" class="h l">빠른 전사</text><rect x="10" y="92" width="80" height="28" rx="4" class="b1"/><text x="50.0" y="110.0" class="t">파일 1개</text><path d="M90 106 L140 106" class="ar"/><path d="M133.0 110.5 L140 106 L133.0 101.5" class="ar"/><rect x="140" y="92" width="100" height="28" rx="4" class="b0"/><text x="190.0" y="110.0" class="t">STT</text><path d="M240 106 L290 106" class="ar"/><path d="M283.0 110.5 L290 106 L283.0 101.5" class="ar"/><rect x="290" y="92" width="110" height="28" rx="4" class="b2"/><text x="345.0" y="110.0" class="t">한 번에 결과</text><text x="10" y="150" class="h l">일괄</text><rect x="10" y="158" width="80" height="28" rx="4" class="b1"/><text x="50.0" y="176.0" class="t">파일 여러 개</text><path d="M90 172 L140 172" class="ar"/><path d="M133.0 176.5 L140 172 L133.0 167.5" class="ar"/><rect x="140" y="158" width="100" height="28" rx="4" class="b0"/><text x="190.0" y="176.0" class="t">작업 큐</text><path d="M240 172 L290 172" class="ar"/><path d="M283.0 176.5 L290 172 L283.0 167.5" class="ar"/><rect x="290" y="158" width="110" height="28" rx="4" class="b2"/><text x="345.0" y="176.0" class="t">나중에 조회</text><text x="10" y="216" class="h l">사용자 지정</text><rect x="10" y="224" width="80" height="28" rx="4" class="b1"/><text x="50.0" y="242.0" class="t">내 데이터</text><path d="M90 238 L140 238" class="ar"/><path d="M133.0 242.5 L140 238 L133.0 233.5" class="ar"/><rect x="140" y="224" width="100" height="28" rx="4" class="b0"/><text x="190.0" y="242.0" class="t">학습, 배포</text><path d="M240 238 L290 238" class="ar"/><path d="M283.0 242.5 L290 238 L283.0 233.5" class="ar"/><rect x="290" y="224" width="110" height="28" rx="4" class="b2"/><text x="345.0" y="242.0" class="t">내 엔드포인트</text><text x="440" y="40" class="s l">지연이 가장 짧음</text><text x="440" y="106" class="s l">파일 하나, 빠름</text><text x="440" y="172" class="s l">가장 느릴 수 있음</text><text x="440" y="238" class="s l">용어에 맞춤</text></svg>
+  <figcaption>STT 네 방식의 흐름</figcaption>
+</figure>
+<h3 id="s6-3"><span class="n">6.3.</span>Whisper를 쓰는 두 경로<a class="edit" href="#s6-3">[편집]</a></h3>
+<p>Whisper는 OpenAI의 음성 인식 모델이고 두 경로로 쓸 수 있다. Azure OpenAI로 쓰면 파일 한 개씩 빠르게 전사하고 프롬프트로 출력 방향을 줄 수 있으며, 다른 언어 음성을 영어로 번역하는 용도에도 맞다. 대신 파일은 25MB까지이고 화자 구분이 없다. Azure Speech의 일괄 전사로 쓰면 최대 1GB 파일, 대량 처리, 화자 구분(diarization), 단어 단위 시각을 쓸 수 있다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>Azure OpenAI 경로</th><th>Speech 일괄 전사 경로</th></tr>
+  <tr><td>파일 크기</td><td>25MB까지</td><td>1GB까지</td></tr>
+  <tr><td>처리 단위</td><td>파일 하나씩 빠르게</td><td>대량 일괄</td></tr>
+  <tr><td>화자 구분</td><td>지원하지 않음</td><td>지원</td></tr>
+  <tr><td>단어 시각</td><td>-</td><td>지원</td></tr>
+  <tr><td>번역</td><td>다른 언어 음성을 영어로</td><td>-</td></tr>
+  <tr><td>형식</td><td>mp3, mp4, mpeg, mpga, m4a, wav, webm</td><td>mp3, wav, ogg</td></tr>
+</table></div>
+<h3 id="s6-4"><span class="n">6.4.</span>Custom Speech와 정확도<a class="edit" href="#s6-4">[편집]</a></h3>
+<p>기본 모델이 소음이 많은 환경이나 업계 용어를 못 알아들을 때 Custom Speech로 모델을 맞춘다. 데이터 종류는 세 가지다. 일반 텍스트(Plain text)나 구조화 텍스트는 그 분야 문장을 학습시키는 언어 데이터이고, 발음(Pronunciation) 데이터는 약어와 특이한 발음을 알려 주며, 소리와 정답 글자를 짝지은 오디오 데이터는 소리 환경에 맞춘다. 정확도는 단어 오류율(WER)로 잰다. WER은 원문 대비 바뀐 단어(S), 빠진 단어(D), 끼어든 단어(I)의 합을 원문 단어 수(N)로 나눈 값이고 낮을수록 좋다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 136" class="dg" role="img" aria-label="기준 문장과 인식 결과를 비교해 삭제, 삽입, 치환을 세어 단어 오류율을 구하는 모양"><rect x="10" y="14" width="190" height="46" rx="4" class="b0"/><text x="105.0" y="33.5" class="t">기준 문장(정답)</text><text x="105.0" y="48.5" class="s">오늘 회의는 세 시에 시작</text><rect x="10" y="74" width="190" height="46" rx="4" class="b1"/><text x="105.0" y="93.5" class="t">인식 결과</text><text x="105.0" y="108.5" class="s">오늘 회의 세 시에 시작해요</text><rect x="250" y="14" width="120" height="30" rx="4" class="bx"/><text x="310.0" y="25.5" class="t">삭제 D</text><text x="310.0" y="40.5" class="s">는 빠짐</text><rect x="250" y="54" width="120" height="30" rx="4" class="bx"/><text x="310.0" y="65.5" class="t">삽입 I</text><text x="310.0" y="80.5" class="s">해요 끼어듦</text><rect x="250" y="94" width="120" height="30" rx="4" class="b2"/><text x="310.0" y="105.5" class="t">치환 S</text><text x="310.0" y="120.5" class="s">필요하면 바뀐 단어</text><rect x="410" y="40" width="220" height="56" rx="4" class="b2"/><text x="520.0" y="64.5" class="t">WER = (S + D + I) / N</text><text x="520.0" y="79.5" class="s">낮을수록 정확</text><path d="M370 28 L410 56" class="ar"/><path d="M401.7 55.7 L410 56 L406.8 48.3" class="ar"/><path d="M370 69 L410 68" class="ar"/><path d="M403.1 72.7 L410 68 L402.9 63.7" class="ar"/><path d="M370 109 L410 80" class="ar"/><path d="M407.0 87.8 L410 80 L401.7 80.5" class="ar"/></svg>
+  <figcaption>단어 오류율(WER)</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>데이터</th><th>용도</th><th>예</th></tr>
+  <tr><td>일반 텍스트</td><td>분야 문장을 학습</td><td>제품명이 많이 나오는 문장</td></tr>
+  <tr><td>구조화 텍스트</td><td>문장 틀에 용어를 끼워 학습</td><td>"{제품} 재고 알려 줘"</td></tr>
+  <tr><td>발음</td><td>약어, 특이 발음 보정</td><td>약어를 읽는 방식 지정</td></tr>
+  <tr><td>오디오 + 정답 글자</td><td>소리 환경에 맞춤</td><td>소음이 큰 공장 녹음</td></tr>
+</table></div>
+<h3 id="s6-5"><span class="n">6.5.</span>TTS와 SSML<a class="edit" href="#s6-5">[편집]</a></h3>
+<p>TTS는 텍스트를 음성으로 합성한다. 미리 만들어진 신경망(neural) 음성 중에서 고르는 방식이 기본이고, 수업에서 한국어는 SunHi, InJoon 같은 신경망 음성과 다국어 음성, 고품질(HD) 음성을 목록에서 골라 비교했다. 내 브랜드만의 음성은 Custom Neural Voice로 만드는데, Lite는 제한 없이 시험할 수 있지만 Pro는 승인이 필요한 제한된 접근 기능이다. 10분을 넘는 긴 글은 일괄 합성(batch synthesis)으로 맡긴다.</p>
+<p>음성의 말투와 속도, 쉼은 SSML(음성 합성 마크업 언어)이라는 XML로 지정한다. speak 안의 voice가 음성을 고르고, prosody가 속도와 높낮이를, break가 쉼을, say-as가 숫자와 날짜를 읽는 방식을, phoneme이 발음을, mstts:express-as가 스타일을 정한다. 입 모양 정보인 시각소(viseme)를 받으면 아바타 입을 움직일 수 있다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 144" class="dg" role="img" aria-label="speak, voice, prosody, break, say-as, phoneme, express-as로 이어지는 SSML 요소"><rect x="10" y="14" width="120" height="34" rx="4" class="b0"/><text x="70.0" y="27.5" class="t">&lt;speak&gt;</text><text x="70.0" y="42.5" class="s">문서 전체</text><rect x="50" y="58" width="140" height="34" rx="4" class="b1"/><text x="120.0" y="71.5" class="t">&lt;voice name&gt;</text><text x="120.0" y="86.5" class="s">음성 선택</text><rect x="90" y="102" width="130" height="30" rx="4" class="b2"/><text x="155.0" y="113.5" class="t">&lt;prosody&gt;</text><text x="155.0" y="128.5" class="s">속도, 높낮이, 음량</text><rect x="250" y="58" width="110" height="30" rx="4" class="b2"/><text x="305.0" y="69.5" class="t">&lt;break&gt;</text><text x="305.0" y="84.5" class="s">쉼</text><rect x="250" y="98" width="130" height="30" rx="4" class="b2"/><text x="315.0" y="109.5" class="t">&lt;say-as&gt;</text><text x="315.0" y="124.5" class="s">숫자, 날짜 읽기</text><rect x="400" y="58" width="120" height="30" rx="4" class="b2"/><text x="460.0" y="69.5" class="t">&lt;phoneme&gt;</text><text x="460.0" y="84.5" class="s">발음 지정</text><rect x="400" y="98" width="220" height="30" rx="4" class="b2"/><text x="510.0" y="109.5" class="t">&lt;mstts:express-as&gt;</text><text x="510.0" y="124.5" class="s">말하기 스타일</text><path d="M70 48 L90 58" class="ar"/><path d="M81.7 58.9 L90 58 L85.8 50.8" class="ar"/><path d="M150 92 L150 102" class="ar"/><path d="M145.5 95.0 L150 102 L154.5 95.0" class="ar"/><path d="M190 75 L250 73" class="ar"/><path d="M243.2 77.7 L250 73 L242.9 68.7" class="ar"/><path d="M190 80 L250 108" class="ar"/><path d="M241.8 109.1 L250 108 L245.6 101.0" class="ar"/><path d="M360 73 L400 73" class="ar"/><path d="M393.0 77.5 L400 73 L393.0 68.5" class="ar"/><path d="M380 112 L400 112" class="ar"/><path d="M393.0 116.5 L400 112 L393.0 107.5" class="ar"/></svg>
+  <figcaption>SSML 요소</figcaption>
+</figure>
+<pre><code>&lt;speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ko-KR"&gt;
+  &lt;voice name="ko-KR-SunHiNeural"&gt;
+    안녕하세요. &lt;break time="400ms"/&gt;
+    &lt;prosody rate="-10%"&gt;천천히 말해 볼게요.&lt;/prosody&gt;
+  &lt;/voice&gt;
+&lt;/speak&gt;</code></pre>
+<h3 id="s6-6"><span class="n">6.6.</span>음성 번역과 비디오 번역<a class="edit" href="#s6-6">[편집]</a></h3>
+<p>음성 번역은 말을 실시간으로 다른 언어의 글자나 음성으로 바꾼다. 흐름은 STT로 받아 쓰고, 번역하고, 필요하면 TTS로 읽는 세 단계가 하나의 호출로 묶인 것이다. 비디오 번역은 영상의 말을 다른 언어로 옮기고 원래 화자의 목소리 느낌을 유지하는 기능이며, 수업에서 소개한 한도는 500MB 미만, 60분 미만이었다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 100" class="dg" role="img" aria-label="STT, 번역, TTS 세 단계가 하나의 호출로 묶인 음성 번역"><rect x="10" y="24" width="110" height="40" rx="4" class="b1"/><text x="65.0" y="48.0" class="t">한국어 음성</text><path d="M120 44 L170 44" class="ar"/><path d="M163.0 48.5 L170 44 L163.0 39.5" class="ar"/><rect x="170" y="24" width="110" height="40" rx="4" class="b0"/><text x="225.0" y="40.5" class="t">STT</text><text x="225.0" y="55.5" class="s">한국어 글자</text><path d="M280 44 L330 44" class="ar"/><path d="M323.0 48.5 L330 44 L323.0 39.5" class="ar"/><rect x="330" y="24" width="110" height="40" rx="4" class="b0"/><text x="385.0" y="40.5" class="t">번역</text><text x="385.0" y="55.5" class="s">영어 글자</text><path d="M440 44 L490 44" class="ar"/><path d="M483.0 48.5 L490 44 L483.0 39.5" class="ar"/><rect x="490" y="24" width="140" height="40" rx="4" class="b1"/><text x="560.0" y="40.5" class="t">TTS</text><text x="560.0" y="55.5" class="s">영어 음성(선택)</text><path d="M65 24 L65 8 L560 8 L560 24" class="ar2"/><text x="320" y="90" class="s">음성 번역은 이 세 단계를 한 번의 호출로 제공</text></svg>
+  <figcaption>음성 번역의 세 단계</figcaption>
+</figure>
+<h3 id="s6-7"><span class="n">6.7.</span>사용하는 네 가지 방법<a class="edit" href="#s6-7">[편집]</a></h3>
+<p>Speech도 Studio, CLI, SDK, REST 네 경로가 있다. 특히 CLI(Speech CLI)는 코드 없이 명령 한 줄로 마이크 입력이나 파일 전사를 시험할 수 있다. 설치에는 Visual C++ 재배포 가능 패키지와 .NET 8 런타임이 필요하고, dotnet 도구로 설치한 뒤 키와 지역을 설정한다.</p>
+<pre><code>dotnet tool install --global Microsoft.CognitiveServices.Speech.CLI
+spx config @key --set &lt;리소스 키&gt;
+spx config @region --set eastus
+spx recognize --microphone --language ko-kr
+spx recognize --file sample.wav --language ko-kr</code></pre>
+<h3 id="s6-8"><span class="n">6.8.</span>REST로 STT와 TTS<a class="edit" href="#s6-8">[편집]</a></h3>
+<p>REST 노트북은 지역이 주소에 들어가는 두 엔드포인트를 썼다. STT는 지역별 stt 호스트의 conversation 경로에 language=ko-KR 쿼리를 붙이고 Content-Type을 audio/wav로 하여 WAV 바이트를 POST한다. 응답의 DisplayText가 인식된 문장이다. TTS는 지역별 tts 호스트에 SSML을 본문으로 POST하고 X-Microsoft-OutputFormat 헤더로 출력 형식을 정한다. 수업에서 쓴 riff-8khz-16bit-mono-pcm은 WAV 헤더가 붙은 8kHz 16비트 모노 PCM이라 바로 재생된다. 짧은 오디오용 REST는 응답이 한 번에 오는 동기 방식이고, 길거나 대량이면 빠른 전사나 일괄 전사를 쓴다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 136" class="dg" role="img" aria-label="WAV 바이트를 STT REST로 보내 DisplayText를 받고, SSML을 TTS REST로 보내 오디오 바이트를 받는 흐름"><rect x="10" y="14" width="110" height="40" rx="4" class="b1"/><text x="65.0" y="38.0" class="t">WAV 바이트</text><path d="M120 34 L190 34" class="ar"/><path d="M183.0 38.5 L190 34 L183.0 29.5" class="ar"/><rect x="190" y="14" width="200" height="40" rx="4" class="b0"/><text x="290.0" y="30.5" class="t">STT REST</text><text x="290.0" y="45.5" class="s">language=ko-KR, audio/wav</text><path d="M390 34 L450 34" class="ar"/><path d="M443.0 38.5 L450 34 L443.0 29.5" class="ar"/><rect x="450" y="14" width="180" height="40" rx="4" class="b2"/><text x="540.0" y="30.5" class="t">DisplayText</text><text x="540.0" y="45.5" class="s">인식된 문장</text><rect x="10" y="84" width="110" height="40" rx="4" class="b1"/><text x="65.0" y="108.0" class="t">SSML 본문</text><path d="M120 104 L190 104" class="ar"/><path d="M183.0 108.5 L190 104 L183.0 99.5" class="ar"/><rect x="190" y="84" width="200" height="40" rx="4" class="b0"/><text x="290.0" y="100.5" class="t">TTS REST</text><text x="290.0" y="115.5" class="s">X-Microsoft-OutputFormat</text><path d="M390 104 L450 104" class="ar"/><path d="M443.0 108.5 L450 104 L443.0 99.5" class="ar"/><rect x="450" y="84" width="180" height="40" rx="4" class="b2"/><text x="540.0" y="100.5" class="t">오디오 바이트</text><text x="540.0" y="115.5" class="s">riff-8khz-16bit-mono-pcm</text></svg>
+  <figcaption>STT와 TTS REST</figcaption>
+</figure>
+<h2 id="s7"><span class="n">7.</span>AI Vision<a class="edit" href="#s7">[편집]</a></h2>
+<div class="key"><b>핵심</b>이미지에서 캡션, 태그, 객체 위치, 글자를 한 번의 호출로 뽑는다. 단 Image Analysis 4.0은 2028년 9월 25일 종료 예정</div>
+<p>AI Vision은 이미지를 처리해 시각적 특징을 정보로 돌려주는 서비스다. 큰 갈래는 이미지 분석(Image Analysis), 비디오 분석(공간 분석, 비디오 검색), OCR, 얼굴(Face)이다. 이 장은 수업에서 가장 많이 쓴 이미지 분석을 중심으로 정리했고, 마지막 절에서 종료 일정과 대체 수단을 따로 적었다.</p>
+<h3 id="s7-1"><span class="n">7.1.</span>Florence 기반 모델<a class="edit" href="#s7-1">[편집]</a></h3>
+<p>Azure AI Vision 4.0의 모델은 마이크로소프트의 비전 파운데이션 모델 프로젝트인 Florence를 바탕으로 한다. 2021년 v1, 2023년 v2로 이어졌고, 공개 모델인 Florence-2는 하나의 모델이 캡션, 객체 검출, 분할, OCR 같은 여러 비전 작업을 프롬프트 지시만 바꿔 처리하도록 학습한 구조다. 작업마다 모델을 따로 두던 방식과 달리 하나로 처리하니 라이선스와 비용 면에서 부담이 작다는 점이 수업에서 강조된 부분이다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 156" class="dg" role="img" aria-label="작업마다 모델을 두는 방식과 하나의 파운데이션 모델이 여러 작업을 처리하는 방식"><text x="10" y="18" class="h l">작업별 모델</text><rect x="10" y="28" width="110" height="32" rx="4" class="b2"/><text x="65.0" y="48.0" class="t">캡션 모델</text><rect x="10" y="68" width="110" height="32" rx="4" class="b2"/><text x="65.0" y="88.0" class="t">검출 모델</text><rect x="10" y="108" width="110" height="32" rx="4" class="b2"/><text x="65.0" y="128.0" class="t">OCR 모델</text><text x="340" y="18" class="h l">통합 모델(Florence)</text><rect x="340" y="28" width="120" height="112" rx="4" class="b0"/><text x="400.0" y="73.0" class="t">Florence</text><text x="400.0" y="88.0" class="s">비전 파운데이션</text><text x="400.0" y="103.0" class="s">모델</text><rect x="500" y="28" width="120" height="32" rx="4" class="b1"/><text x="560.0" y="48.0" class="t">캡션</text><path d="M460 84 L500 44" class="ar"/><path d="M498.2 52.1 L500 44 L491.9 45.8" class="ar"/><rect x="500" y="68" width="120" height="32" rx="4" class="b1"/><text x="560.0" y="88.0" class="t">객체 검출</text><path d="M460 84 L500 84" class="ar"/><path d="M493.0 88.5 L500 84 L493.0 79.5" class="ar"/><rect x="500" y="108" width="120" height="32" rx="4" class="b1"/><text x="560.0" y="128.0" class="t">OCR</text><path d="M460 84 L500 124" class="ar"/><path d="M491.9 122.2 L500 124 L498.2 115.9" class="ar"/><text x="230" y="90" class="s">작업마다 모델을 따로 둠</text></svg>
+  <figcaption>작업별 모델과 통합 모델</figcaption>
+</figure>
+<h3 id="s7-2"><span class="n">7.2.</span>4.0과 3.2<a class="edit" href="#s7-2">[편집]</a></h3>
+<p>Image Analysis에는 4.0과 3.2 두 버전이 있다. 원하는 기능이 4.0에 있으면 4.0을 쓰고, 3.2에만 있는 기능이 필요하면 3.2를 쓴다. 4.0은 더 나은 모델과 동기식 OCR, 사람 감지, 스마트 자르기를 주고, 3.2는 브랜드, 이미지 분류, 얼굴 감지, 랜드마크, 유명인, 성인 콘텐츠 같은 폭넓은 기능을 가진다. 4.0은 지원 형식도 더 넓어서 JPEG, PNG, GIF, BMP에 WEBP, ICO, TIFF, MPO가 더해진다. Vision Studio가 Foundry 포털에 통합된 뒤로는 4.0만 포털에서 쓸 수 있고, 기존 기능의 REST API는 그대로 동작한다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>기능</th><th>4.0</th><th>3.2</th></tr>
+  <tr><td>캡션, 밀집 캡션</td><td>O(일부 지역)</td><td>설명(Describe)이 모든 지역</td></tr>
+  <tr><td>태그</td><td>O</td><td>O</td></tr>
+  <tr><td>객체 검출</td><td>O</td><td>O</td></tr>
+  <tr><td>글자 읽기(OCR)</td><td>O(동기식)</td><td>별도 Read API</td></tr>
+  <tr><td>사람 감지</td><td>O</td><td>-</td></tr>
+  <tr><td>스마트 자르기</td><td>O</td><td>O</td></tr>
+  <tr><td>브랜드, 이미지 분류, 랜드마크, 유명인, 성인 콘텐츠</td><td>-</td><td>O</td></tr>
+  <tr><td>지원 형식</td><td>JPEG, PNG, GIF, BMP, WEBP, ICO, TIFF, MPO</td><td>JPEG, PNG, GIF, BMP</td></tr>
+</table></div>
+<h3 id="s7-3"><span class="n">7.3.</span>기능별 결과 읽기<a class="edit" href="#s7-3">[편집]</a></h3>
+<p>Analyze 호출은 features 쿼리에 원하는 기능을 쉼표로 이어 쓴다(tags, read, caption, denseCaptions, smartCrops, objects, people). 요청 본문은 {"url": "이미지 주소"} 모양이고, 이미지 바이트를 직접 보낼 수도 있다. 응답은 기능마다 구조가 달라서 읽는 방법을 따로 외워 두어야 했다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 220" class="dg" role="img" aria-label="caption, denseCaptions, tags, objects, read, smartCrops 기능과 각 결과 항목 이름"><rect x="10" y="10" width="120" height="28" rx="4" class="b1"/><text x="70.0" y="28.0" class="t">caption</text><path d="M130 24 L170 24" class="ar"/><path d="M163.0 28.5 L170 24 L163.0 19.5" class="ar"/><rect x="170" y="10" width="190" height="28" rx="4" class="b0"/><text x="265.0" y="28.0" class="t">captionResult</text><text x="376" y="28" class="s l">이미지 전체 한 문장</text><rect x="10" y="44" width="120" height="28" rx="4" class="b1"/><text x="70.0" y="62.0" class="t">denseCaptions</text><path d="M130 58 L170 58" class="ar"/><path d="M163.0 62.5 L170 58 L163.0 53.5" class="ar"/><rect x="170" y="44" width="190" height="28" rx="4" class="b0"/><text x="265.0" y="62.0" class="t">denseCaptionsResult</text><text x="376" y="62" class="s l">최대 10개 영역의 문장과 상자</text><rect x="10" y="78" width="120" height="28" rx="4" class="b1"/><text x="70.0" y="96.0" class="t">tags</text><path d="M130 92 L170 92" class="ar"/><path d="M163.0 96.5 L170 92 L163.0 87.5" class="ar"/><rect x="170" y="78" width="190" height="28" rx="4" class="b0"/><text x="265.0" y="96.0" class="t">tagsResult</text><text x="376" y="96" class="s l">내용 단어 목록과 신뢰도</text><rect x="10" y="112" width="120" height="28" rx="4" class="b1"/><text x="70.0" y="130.0" class="t">objects</text><path d="M130 126 L170 126" class="ar"/><path d="M163.0 130.5 L170 126 L163.0 121.5" class="ar"/><rect x="170" y="112" width="190" height="28" rx="4" class="b0"/><text x="265.0" y="130.0" class="t">objectsResult</text><text x="376" y="130" class="s l">객체 이름과 상자</text><rect x="10" y="146" width="120" height="28" rx="4" class="b1"/><text x="70.0" y="164.0" class="t">read</text><path d="M130 160 L170 160" class="ar"/><path d="M163.0 164.5 L170 160 L163.0 155.5" class="ar"/><rect x="170" y="146" width="190" height="28" rx="4" class="b0"/><text x="265.0" y="164.0" class="t">readResult</text><text x="376" y="164" class="s l">글자와 위치</text><rect x="10" y="180" width="120" height="28" rx="4" class="b1"/><text x="70.0" y="198.0" class="t">smartCrops</text><path d="M130 194 L170 194" class="ar"/><path d="M163.0 198.5 L170 194 L163.0 189.5" class="ar"/><rect x="170" y="180" width="190" height="28" rx="4" class="b0"/><text x="265.0" y="198.0" class="t">smartCropsResult</text><text x="376" y="198" class="s l">비율별 추천 자르기 상자</text></svg>
+  <figcaption>features와 결과 항목</figcaption>
+</figure>
+<div class="tbl"><table class="wiki">
+  <tr><th>기능</th><th>결과의 모양</th><th>그릴 때 쓰는 값</th></tr>
+  <tr><td>objects</td><td>values 배열, 각 항목에 boundingBox와 tags(이름, 신뢰도)</td><td>boundingBox의 x, y, w, h와 첫 번째 tag</td></tr>
+  <tr><td>denseCaptions</td><td>values 배열, 각 항목에 text, confidence, boundingBox</td><td>text와 신뢰도, boundingBox</td></tr>
+  <tr><td>smartCrops</td><td>values 배열, 각 항목에 aspectRatio와 boundingBox</td><td>aspectRatio와 boundingBox</td></tr>
+  <tr><td>caption</td><td>단일 항목 text, confidence</td><td>이미지 전체에 붙이는 문장</td></tr>
+  <tr><td>tags</td><td>values 배열, 각 항목에 name, confidence</td><td>박스 없음, 개체가 아닌 개념(실내 등)도 포함</td></tr>
+</table></div>
+<div class="note">기능마다 JSON 구조가 달라 그리는 코드에서 분기가 필요하다. boundingBox는 왼쪽 위 모서리의 x, y와 너비 w, 높이 h라서 사각형은 (x, y)에서 (x + w, y + h)로 그린다.</div>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 190" class="dg" role="img" aria-label="왼쪽 위 모서리 x와 y, 너비 w, 높이 h로 사각형을 정의하는 boundingBox와 상자를 쓰는 세 기능"><rect x="20" y="10" width="260" height="170" rx="3" class="b2"/><rect x="60" y="50" width="120" height="100" class="bx"/><circle cx="60" cy="50" r="4" class="b1"/><text x="60" y="40" class="s">(x, y)</text><circle cx="180" cy="150" r="4" class="b1"/><text x="215" y="165" class="s">(x+w, y+h)</text><path d="M60 170 L180 170" class="ar"/><path d="M173.0 174.5 L180 170 L173.0 165.5" class="ar"/><text x="120" y="166" class="s">w</text><path d="M200 50 L200 150" class="ar"/><path d="M195.5 143.0 L200 150 L204.5 143.0" class="ar"/><text x="210" y="104" class="s">h</text><rect x="330" y="20" width="290" height="40" rx="4" class="b0"/><text x="475.0" y="36.5" class="t">objects</text><text x="475.0" y="51.5" class="s">검출한 객체마다 상자와 이름(신뢰도)</text><rect x="330" y="76" width="290" height="40" rx="4" class="b1"/><text x="475.0" y="92.5" class="t">denseCaptions</text><text x="475.0" y="107.5" class="s">영역마다 문장과 신뢰도</text><rect x="330" y="132" width="290" height="40" rx="4" class="b2"/><text x="475.0" y="148.5" class="t">smartCrops</text><text x="475.0" y="163.5" class="s">비율별 추천 자르기</text></svg>
+  <figcaption>boundingBox의 의미</figcaption>
+</figure>
+<h3 id="s7-4"><span class="n">7.4.</span>객체 검출, 캡션, 태그, 스마트 자르기<a class="edit" href="#s7-4">[편집]</a></h3>
+<p>객체 검출은 태그와 비슷하지만 찾은 객체마다 픽셀 단위 경계 상자를 돌려준다. 개, 고양이, 사람이 있는 이미지라면 세 객체의 위치가 각각 나오고, Foundry에서 임곗값을 올리면 그 확률 이상만 남는다. 캡션은 이미지 전체를 한 문장으로, 밀집 캡션은 최대 10개 영역에 한 문장씩 붙이고 영역 좌표도 준다. 태그는 객체뿐 아니라 풍경, 동작 같은 개념도 단어로 주고 임곗값 조절은 없다. 스마트 자르기는 중요한 영역을 보존하면서 원하는 비율로 자를 상자를 알려 주며, 비율은 너비를 높이로 나눈 값이고 0.75에서 1.8 사이를 요청할 수 있다. 캡션에서는 성별 중립 옵션을 켜면 woman, man이 person으로, boy, girl이 child로 바뀐다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 152" class="dg" role="img" aria-label="개념만 주는 기능과 위치까지 주는 기능을 나눈 이미지 분석 기능 지도"><rect x="10" y="20" width="150" height="40" rx="4" class="b0"/><text x="85.0" y="36.5" class="t">tags</text><text x="85.0" y="51.5" class="s">개념 단어(실내, 바다 등)</text><rect x="10" y="74" width="150" height="40" rx="4" class="b1"/><text x="85.0" y="90.5" class="t">objects</text><text x="85.0" y="105.5" class="s">객체 + 위치</text><rect x="240" y="20" width="180" height="40" rx="4" class="b0"/><text x="330.0" y="36.5" class="t">caption</text><text x="330.0" y="51.5" class="s">전체 한 문장</text><rect x="240" y="74" width="180" height="40" rx="4" class="b1"/><text x="330.0" y="90.5" class="t">denseCaptions</text><text x="330.0" y="105.5" class="s">영역마다 한 문장(최대 10)</text><rect x="480" y="20" width="150" height="40" rx="4" class="b2"/><text x="555.0" y="36.5" class="t">smartCrops</text><text x="555.0" y="51.5" class="s">비율 0.75 ~ 1.8</text><rect x="480" y="74" width="150" height="40" rx="4" class="b2"/><text x="555.0" y="90.5" class="t">people</text><text x="555.0" y="105.5" class="s">사람 위치</text><text x="320" y="140" class="s">위치가 필요하면 objects, denseCaptions, smartCrops, people</text></svg>
+  <figcaption>위치를 주는 기능과 주지 않는 기능</figcaption>
+</figure>
+<h3 id="s7-5"><span class="n">7.5.</span>OCR 선택<a class="edit" href="#s7-5">[편집]</a></h3>
+<p>글자를 읽는 방법이 여러 가지라 상황에 맞게 골라야 한다. Image Analysis 4.0의 read는 사진 속 간판이나 표지판 같은 일반 이미지를 한 번의 동기 호출로 읽는다. 문서(PDF, 여러 쪽, 표, 양식)는 Document Intelligence의 Read나 Layout이 맞고 이쪽은 비동기다. 수업에서 이 둘의 구분을 표로 정리했다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>Image Analysis 4.0 Read</th><th>Document Intelligence Read</th></tr>
+  <tr><td>입력</td><td>일반 이미지(간판, 라벨, 사진)</td><td>문서(PDF, 스캔, 여러 쪽)</td></tr>
+  <tr><td>호출</td><td>동기, 한 번에 결과</td><td>비동기, 202와 폴링</td></tr>
+  <tr><td>더 필요한 것</td><td>이미지 인사이트를 함께 한 번에</td><td>표, 구조, 필드까지</td></tr>
+  <tr><td>선택</td><td>사진에서 글자 몇 줄</td><td>업무 문서</td></tr>
+</table></div>
+<h3 id="s7-6"><span class="n">7.6.</span>언어 지원과 지역<a class="edit" href="#s7-6">[편집]</a></h3>
+<p>기능마다 지원 언어가 다르다. 영어는 모든 기능이 되지만 한국어는 제한적이다. 수업 때 정리한 대로 태그와 OCR은 한국어가 가능하고 캡션은 영어만 지원했다. 객체 검출도 영어만이다. 캡션과 밀집 캡션은 일부 Azure 지역에서만 되기 때문에 리소스 지역을 East US, West Europe, West US, West US 2 같은 지원 지역 중에서 골랐다. 지역을 잘못 고르면 캡션 호출이 오류로 끝난다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 176" class="dg" role="img" aria-label="태그와 OCR은 한국어가 되고 캡션, 밀집 캡션, 객체 검출은 영어만 되는 기능별 언어 지원"><rect x="10" y="8" width="150" height="26" rx="4" class="b1"/><text x="85.0" y="25.0" class="t">tags</text><rect x="170" y="8" width="220" height="26" rx="4" class="b0"/><text x="280.0" y="25.0" class="t">영어, 한국어 등</text><rect x="10" y="40" width="150" height="26" rx="4" class="b1"/><text x="85.0" y="57.0" class="t">read (OCR)</text><rect x="170" y="40" width="220" height="26" rx="4" class="b0"/><text x="280.0" y="57.0" class="t">한국어 가능</text><rect x="10" y="72" width="150" height="26" rx="4" class="b1"/><text x="85.0" y="89.0" class="t">caption</text><rect x="170" y="72" width="220" height="26" rx="4" class="bx"/><text x="280.0" y="89.0" class="t">영어만, 일부 지역</text><rect x="10" y="104" width="150" height="26" rx="4" class="b1"/><text x="85.0" y="121.0" class="t">denseCaptions</text><rect x="170" y="104" width="220" height="26" rx="4" class="bx"/><text x="280.0" y="121.0" class="t">영어만, 일부 지역</text><rect x="10" y="136" width="150" height="26" rx="4" class="b1"/><text x="85.0" y="153.0" class="t">objects</text><rect x="170" y="136" width="220" height="26" rx="4" class="bx"/><text x="280.0" y="153.0" class="t">영어만</text><text x="420" y="28" class="s l">막대의 색: 파랑 계열은 한국어 사용 가능</text><text x="420" y="50" class="s l">붉은 계열은 영어 제한</text></svg>
+  <figcaption>기능별 한국어 지원</figcaption>
+</figure>
+<h3 id="s7-7"><span class="n">7.7.</span>얼굴<a class="edit" href="#s7-7">[편집]</a></h3>
+<p>얼굴 감지는 이미지에서 얼굴 위치와 포즈, 마스크 착용 여부, 얼굴 랜드마크를 알려 준다. 감지 자체는 신청 없이 쓸 수 있다. 그러나 누구인지 맞히는 얼굴 식별(Identification)과 같은 사람인지 확인하는 검증(Verification)은 제한된 접근(Limited Access) 기능이라 등록과 승인이 필요하고 Microsoft가 관리하는 고객만 대상이다. 감정, 성별, 나이, 미소, 수염, 머리, 화장 같은 속성을 추정하는 기능은 이미 폐기되었다. Image Analysis 4.0에서 얼굴 대신 쓰는 것은 사람 감지(people)다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 100" class="dg" role="img" aria-label="신청 없이 쓰는 얼굴 감지, 승인이 필요한 식별과 검증, 폐기된 속성 추정"><rect x="10" y="20" width="170" height="40" rx="4" class="b0"/><text x="95.0" y="36.5" class="t">얼굴 감지</text><text x="95.0" y="51.5" class="s">위치, 포즈, 마스크, 랜드마크</text><rect x="250" y="20" width="170" height="40" rx="4" class="bx"/><text x="335.0" y="36.5" class="t">식별, 검증</text><text x="335.0" y="51.5" class="s">신청과 승인 필요</text><rect x="490" y="20" width="140" height="40" rx="4" class="bx"/><text x="560.0" y="36.5" class="t">속성 추정</text><text x="560.0" y="51.5" class="s">감정, 나이 등 폐기</text><text x="95" y="84" class="s">신청 없이 사용</text><text x="335" y="84" class="s">Limited Access</text><text x="560" y="84" class="s">사용 불가</text></svg>
+  <figcaption>얼굴 기능의 접근 조건</figcaption>
+</figure>
+<h3 id="s7-8"><span class="n">7.8.</span>종료 일정과 대체<a class="edit" href="#s7-8">[편집]</a></h3>
+<p>Learn에는 Image Analysis 4.0 서비스가 deprecated이고 2028년 9월 25일 이후 호출이 실패한다고 적혀 있다. 그전에 마이그레이션 안내에 나온 대체 수단(생성형 모델이나 Content Understanding 같은 다른 서비스)으로 옮기라는 뜻이다. 이 장의 REST 구조와 결과 읽는 법은 지금 쓰는 서비스를 이해하는 데는 유효하지만 새 프로젝트에 4.0을 쓰는 것은 권장되지 않는다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 112" class="dg" role="img" aria-label="Florence v1, v2와 4.0 GA를 거쳐 2028년 9월 25일 4.0이 종료되는 시간 축"><path d="M20 70 L620 70" class="ar"/><circle cx="60" cy="70" r="6" class="b2"/><text x="60" y="50" class="s">2021</text><text x="60" y="98" class="s">Florence v1</text><circle cx="200" cy="70" r="6" class="b0"/><text x="200" y="50" class="s">2023</text><text x="200" y="98" class="s">Florence v2, 4.0 GA</text><circle cx="400" cy="70" r="6" class="b1"/><text x="400" y="50" class="s">2026</text><text x="400" y="98" class="s">지금</text><circle cx="570" cy="70" r="6" class="bx"/><text x="570" y="50" class="s">2028-09-25</text><text x="570" y="98" class="s">4.0 종료</text></svg>
+  <figcaption>Image Analysis 4.0의 시간 축</figcaption>
+</figure>
+<h2 id="s8"><span class="n">8.</span>YOLO 객체 감지<a class="edit" href="#s8">[편집]</a></h2>
+<div class="key"><b>핵심</b>이미지를 한 번만 신경망에 통과시켜 객체의 위치와 종류를 동시에 예측한다</div>
+<p>YOLO(You Only Look Once)는 오픈소스로 널리 쓰는 실시간 객체 감지 알고리즘이다. Azure 서비스가 아니라서 모델 파일을 내려받아 내 컴퓨터에서 직접 돌렸다. 이름 그대로 이미지를 신경망에 한 번 통과시켜 위치와 클래스를 한꺼번에 구해서, 후보 영역을 먼저 뽑고 따로 분류하던 방식보다 빠르다.</p>
+<h3 id="s8-1"><span class="n">8.1.</span>원리<a class="edit" href="#s8-1">[편집]</a></h3>
+<p>입력 이미지를 S x S 격자로 나눈다. 객체의 중심이 들어간 칸이 그 객체를 책임지고, 각 칸은 B개의 경계 상자와 상자마다 신뢰도(confidence)를 예측한다. 경계 상자는 중심 좌표 (x, y), 너비와 높이 (w, h), 신뢰도 다섯 값으로 이루어진다. 각 칸은 C개의 클래스 확률도 예측하고, 최종 점수는 객체가 있을 확률과 클래스 확률의 곱이다. 이미지 전체를 한 번에 보기 때문에 객체와 주변의 관계도 반영한다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 204" class="dg" role="img" aria-label="S x S 격자 중 객체 중심이 있는 칸이 상자와 클래스 확률을 예측하는 YOLO"><rect x="20" y="10" width="240" height="180" rx="3" class="b2"/><path d="M80 10 L80 190" class="ar2"/><path d="M20 55 L260 55" class="ar2"/><path d="M140 10 L140 190" class="ar2"/><path d="M20 100 L260 100" class="ar2"/><path d="M200 10 L200 190" class="ar2"/><path d="M20 145 L260 145" class="ar2"/><rect x="100" y="60" width="100" height="90" class="bx"/><circle cx="150" cy="105" r="4" class="b1"/><text x="150" y="100" class="s">중심</text><rect x="140" y="100" width="60" height="45" class="b1" fill-opacity="0.35"/><rect x="310" y="20" width="150" height="34" rx="4" class="b0"/><text x="385.0" y="33.5" class="t">상자 B개</text><text x="385.0" y="48.5" class="s">(x, y, w, h, 신뢰도)</text><rect x="310" y="70" width="150" height="34" rx="4" class="b1"/><text x="385.0" y="83.5" class="t">클래스 확률 C개</text><text x="385.0" y="98.5" class="s">개, 고양이, 사람 ...</text><rect x="310" y="120" width="150" height="34" rx="4" class="b2"/><text x="385.0" y="133.5" class="t">최종 점수</text><text x="385.0" y="148.5" class="s">객체 확률 x 클래스 확률</text><rect x="490" y="60" width="140" height="52" rx="4" class="b0"/><text x="560.0" y="82.5" class="t">칸마다</text><text x="560.0" y="97.5" class="s">위 세 가지를 예측</text><path d="M460 37 L490 80" class="ar"/><path d="M482.3 76.8 L490 80 L489.7 71.7" class="ar"/><path d="M460 87 L490 86" class="ar"/><path d="M483.2 90.7 L490 86 L482.9 81.7" class="ar"/><path d="M460 137 L490 94" class="ar"/><path d="M489.7 102.3 L490 94 L482.3 97.2" class="ar"/></svg>
+  <figcaption>YOLO의 격자 예측</figcaption>
+</figure>
+<h3 id="s8-2"><span class="n">8.2.</span>특징과 버전<a class="edit" href="#s8-2">[편집]</a></h3>
+<p>특징은 세 가지로 기억했다. 신경망 한 번 통과라 실시간 처리가 가능하고, 이미지 전체를 한 번에 보는 전역 추론이며, 학습 데이터와 하이퍼파라미터를 잘 맞추면 정확도도 높다. 버전은 2016년 v1에서 시작해 v8까지 정리했다. 아래는 발표 시기다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 142" class="dg" role="img" aria-label="YOLO v1부터 v8까지 발표 시기를 시간 순서로 늘어놓은 모양"><path d="M20 70 L620 70" class="ar"/><circle cx="40" cy="70" r="6" class="b0"/><rect x="12" y="24" width="56" height="26" rx="4" class="b1"/><text x="40.0" y="41.0" class="t">v1</text><text x="40" y="100" class="s">2016</text><circle cx="120" cy="70" r="6" class="b0"/><rect x="92" y="24" width="56" height="26" rx="4" class="b1"/><text x="120.0" y="41.0" class="t">v2</text><text x="120" y="100" class="s">2017</text><circle cx="200" cy="70" r="6" class="b0"/><rect x="172" y="24" width="56" height="26" rx="4" class="b1"/><text x="200.0" y="41.0" class="t">v3</text><text x="200" y="100" class="s">2018</text><circle cx="280" cy="70" r="6" class="b0"/><rect x="252" y="24" width="56" height="26" rx="4" class="b1"/><text x="280.0" y="41.0" class="t">v4</text><text x="280" y="100" class="s">2020.4</text><circle cx="360" cy="70" r="6" class="b0"/><rect x="332" y="24" width="56" height="26" rx="4" class="b1"/><text x="360.0" y="41.0" class="t">v5</text><text x="360" y="100" class="s">2020.6</text><circle cx="440" cy="70" r="6" class="b0"/><rect x="412" y="24" width="56" height="26" rx="4" class="b1"/><text x="440.0" y="41.0" class="t">v7</text><text x="440" y="100" class="s">2022.7</text><circle cx="520" cy="70" r="6" class="b0"/><rect x="492" y="24" width="56" height="26" rx="4" class="b1"/><text x="520.0" y="41.0" class="t">v6</text><text x="520" y="100" class="s">2022.9</text><circle cx="600" cy="70" r="6" class="b0"/><rect x="572" y="24" width="56" height="26" rx="4" class="b1"/><text x="600.0" y="41.0" class="t">v8</text><text x="600" y="100" class="s">2023.1</text><text x="320" y="130" class="s">v7이 v6보다 먼저 발표되어 번호와 순서가 어긋난다</text></svg>
+  <figcaption>YOLO 버전의 발표 순서</figcaption>
+</figure>
+<h3 id="s8-3"><span class="n">8.3.</span>OpenCV로 YOLOv3 돌리기<a class="edit" href="#s8-3">[편집]</a></h3>
+<p>첫 실습은 OpenCV의 dnn 모듈로 YOLOv3를 읽었다. cv2.dnn.readNet에 가중치(weights), 설정(cfg) 파일을 주고 클래스 이름 파일(coco.names)을 읽는다. 이미지는 blobFromImage로 1/255 스케일, 416 x 416 크기, BGR에서 RGB로 바꿔(swapRB) 신경망 입력으로 만들고 출력층을 forward 한다. 출력의 각 행은 앞 네 값이 상자(중심 x, y, 너비, 높이를 이미지 크기에 대한 비율로)이고 5번째부터가 클래스별 점수다. 점수가 가장 큰 클래스와 그 점수가 0.5를 넘는 것만 후보로 모은다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 112" class="dg" role="img" aria-label="이미지를 blob으로 만들고 forward, 후보 걸러내기, NMS, 그리기로 이어지는 YOLOv3 추론"><rect x="4" y="24" width="96" height="50" rx="4" class="b0"/><text x="52.0" y="45.5" class="t">이미지</text><text x="52.0" y="60.5" class="s">BGR</text><path d="M100 49 L109 49" class="ar"/><path d="M102.0 53.5 L109 49 L102.0 44.5" class="ar"/><rect x="109" y="24" width="96" height="50" rx="4" class="b1"/><text x="157.0" y="45.5" class="t">blob 만들기</text><text x="157.0" y="60.5" class="s">1/255, 416</text><path d="M205 49 L214 49" class="ar"/><path d="M207.0 53.5 L214 49 L207.0 44.5" class="ar"/><rect x="214" y="24" width="96" height="50" rx="4" class="b0"/><text x="262.0" y="45.5" class="t">forward</text><text x="262.0" y="60.5" class="s">출력층 3개</text><path d="M310 49 L319 49" class="ar"/><path d="M312.0 53.5 L319 49 L312.0 44.5" class="ar"/><rect x="319" y="24" width="96" height="50" rx="4" class="b1"/><text x="367.0" y="45.5" class="t">후보 걸러내기</text><text x="367.0" y="60.5" class="s">점수 &gt; 0.5</text><path d="M415 49 L424 49" class="ar"/><path d="M417.0 53.5 L424 49 L417.0 44.5" class="ar"/><rect x="424" y="24" width="96" height="50" rx="4" class="b0"/><text x="472.0" y="45.5" class="t">NMS</text><text x="472.0" y="60.5" class="s">겹친 상자 제거</text><path d="M520 49 L529 49" class="ar"/><path d="M522.0 53.5 L529 49 L522.0 44.5" class="ar"/><rect x="529" y="24" width="96" height="50" rx="4" class="b1"/><text x="577.0" y="45.5" class="t">그리기</text><text x="577.0" y="60.5" class="s">상자 + 라벨</text><text x="320" y="100" class="s">중심 좌표 상자를 왼쪽 위 모서리 기준으로 바꿔 [x, y, w, h]로 저장</text></svg>
+  <figcaption>OpenCV YOLOv3 추론의 순서</figcaption>
+</figure>
+<pre><code>blob = cv2.dnn.blobFromImage(image, 1/255.0, (416, 416), swapRB=True, crop=False)
+net.setInput(blob)
+outs = net.forward(output_layers)
+
+for out in outs:
+    for det in out:
+        scores = det[5:]
+        cid = int(np.argmax(scores))
+        conf = float(scores[cid])
+        if conf &gt; 0.5:                       # 신뢰도 문턱
+            cx, cy, w, h = det[0:4] * [W, H, W, H]
+            boxes.append([int(cx - w / 2), int(cy - h / 2), int(w), int(h)])
+            confs.append(conf); ids.append(cid)
+
+keep = cv2.dnn.NMSBoxes(boxes, confs, 0.5, 0.4)   # 점수 문턱, 겹침 문턱</code></pre>
+<h3 id="s8-4"><span class="n">8.4.</span>NMS(비최대 억제)<a class="edit" href="#s8-4">[편집]</a></h3>
+<p>같은 객체를 여러 칸과 상자가 겹쳐서 잡으므로 상자가 몇 겹으로 남는다. NMS는 점수가 가장 높은 상자를 남기고, 그와 겹치는 정도(IoU)가 문턱을 넘는 나머지를 지운다. cv2.dnn.NMSBoxes의 두 번째 숫자가 점수 문턱(0.5), 세 번째가 겹침 문턱(0.4)이다. 문턱을 낮추면 겹친 상자를 더 많이 지우고, 높이면 같은 객체에 상자가 여러 개 남을 수 있다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 176" class="dg" role="img" aria-label="겹친 세 상자에서 점수가 가장 높은 상자만 남기는 NMS와 IoU"><text x="10" y="18" class="h l">NMS 전</text><text x="330" y="18" class="h l">NMS 후</text><rect x="30" y="40" width="110" height="90" class="b1" fill-opacity="0.25"/><rect x="45" y="50" width="110" height="90" class="b1" fill-opacity="0.25"/><rect x="20" y="55" width="115" height="90" class="b1" fill-opacity="0.25"/><text x="150" y="165" class="s">0.92  0.81  0.64</text><path d="M200 90 L320 90" class="ar"/><path d="M313.0 94.5 L320 90 L313.0 85.5" class="ar"/><text x="260" y="82" class="s">IoU &gt; 0.4 제거</text><rect x="350" y="40" width="110" height="90" class="bx"/><text x="405" y="165" class="s">0.92만 남음</text><rect x="490" y="56" width="140" height="50" rx="4" class="b2"/><text x="560.0" y="77.5" class="t">IoU</text><text x="560.0" y="92.5" class="s">교집합 / 합집합</text></svg>
+  <figcaption>NMS 전과 후</figcaption>
+</figure>
+<h3 id="s8-5"><span class="n">8.5.</span>ultralytics로 간단하게<a class="edit" href="#s8-5">[편집]</a></h3>
+<p>두 번째 실습은 ultralytics 패키지였다. YOLO("yolov8n.pt")처럼 모델 이름만 주면 가중치를 내려받아 로드하고, model(image)의 결과에서 boxes.xyxy(왼쪽 위와 오른쪽 아래 좌표), boxes.conf(신뢰도), boxes.cls(클래스 번호)를 읽는다. 좌표 규약이 YOLOv3 코드(중심 + 너비 높이)와 달라서 사각형을 그릴 때 (x1, y1), (x2, y2)를 그대로 쓴다. NMS는 내부에서 처리해 주므로 코드가 훨씬 짧아진다. n은 가장 작은 nano 모델이다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>OpenCV dnn + YOLOv3</th><th>ultralytics + YOLOv8</th></tr>
+  <tr><td>설치</td><td>opencv-python, 가중치와 cfg, 이름 파일</td><td>ultralytics, 모델 이름만</td></tr>
+  <tr><td>전처리</td><td>blobFromImage를 직접</td><td>내부에서 처리</td></tr>
+  <tr><td>후처리</td><td>문턱, 좌표 변환, NMS를 직접</td><td>results.boxes로 결과 읽기</td></tr>
+  <tr><td>좌표</td><td>중심 x, y, w, h(비율)</td><td>xyxy(픽셀)</td></tr>
+  <tr><td>코드 길이</td><td>길다</td><td>짧다</td></tr>
+</table></div>
+<h3 id="s8-6"><span class="n">8.6.</span>웹캠 실시간 탐지<a class="edit" href="#s8-6">[편집]</a></h3>
+<p>두 실습 모두 Gradio의 Image 컴포넌트에 sources="webcam", streaming=True를 주고, webcam_input.stream(fn, inputs, outputs)으로 프레임이 들어올 때마다 함수를 호출해 상자가 그려진 프레임을 출력 이미지로 돌려줬다. 반응 속도는 모델 크기와 컴퓨터 성능에 좌우되어, 가벼운 모델이 실시간에 더 가깝게 돌았다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 126" class="dg" role="img" aria-label="웹캠 프레임이 stream 이벤트로 YOLO 함수에 들어가 상자가 그려진 이미지로 나오는 흐름"><rect x="10" y="30" width="110" height="44" rx="4" class="b1"/><text x="65.0" y="48.5" class="t">웹캠</text><text x="65.0" y="63.5" class="s">streaming=True</text><path d="M120 52 L170 52" class="ar"/><path d="M163.0 56.5 L170 52 L163.0 47.5" class="ar"/><rect x="170" y="30" width="130" height="44" rx="4" class="b0"/><text x="235.0" y="48.5" class="t">stream 이벤트</text><text x="235.0" y="63.5" class="s">프레임마다 호출</text><path d="M300 52 L350 52" class="ar"/><path d="M343.0 56.5 L350 52 L343.0 47.5" class="ar"/><rect x="350" y="30" width="130" height="44" rx="4" class="b2"/><text x="415.0" y="48.5" class="t">detect_objects</text><text x="415.0" y="63.5" class="s">YOLO 추론</text><path d="M480 52 L520 52" class="ar"/><path d="M513.0 56.5 L520 52 L513.0 47.5" class="ar"/><rect x="520" y="30" width="110" height="44" rx="4" class="b1"/><text x="575.0" y="48.5" class="t">출력 이미지</text><text x="575.0" y="63.5" class="s">상자 + 라벨</text><path d="M65 74 L65 100 L575 100 L575 74" class="ar2"/><text x="320" y="116" class="s">매 프레임 반복</text></svg>
+  <figcaption>웹캠 실시간 탐지의 흐름</figcaption>
+</figure>
+<h3 id="s8-7"><span class="n">8.7.</span>Vision API와 YOLO<a class="edit" href="#s8-7">[편집]</a></h3>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>Azure AI Vision</th><th>YOLO</th></tr>
+  <tr><td>형태</td><td>클라우드 API, 키로 호출</td><td>모델을 내려받아 직접 실행</td></tr>
+  <tr><td>준비</td><td>리소스만 만들면 됨</td><td>가중치 파일, 라이브러리, GPU 여부</td></tr>
+  <tr><td>객체 종류</td><td>서비스가 아는 범위</td><td>내가 학습시키면 바꿀 수 있음</td></tr>
+  <tr><td>비용</td><td>호출량 과금</td><td>컴퓨팅 비용, 모델은 무료</td></tr>
+  <tr><td>지연</td><td>네트워크 왕복 포함</td><td>로컬에서 실시간 가능</td></tr>
+  <tr><td>운영</td><td>서비스가 관리, 종료 일정은 확인 필요</td><td>모델과 환경을 직접 관리</td></tr>
+</table></div>
+<h2 id="s9"><span class="n">9.</span>Gradio로 화면 붙이기<a class="edit" href="#s9">[편집]</a></h2>
+<div class="key"><b>핵심</b>서비스 호출 함수를 만들고 Gradio에 입력과 출력 컴포넌트만 이어 주면 웹 화면이 된다</div>
+<h3 id="s9-1"><span class="n">9.1.</span>웹 프레임워크와 Gradio<a class="edit" href="#s9-1">[편집]</a></h3>
+<p>명령줄로도 모델을 쓸 수 있지만 사용하기 편하도록 웹 화면을 붙이는 편이 확장성 면에서 낫다. Python의 대표 웹 프레임워크는 Django와 Flask다. Django는 도구가 많이 들어 있는 대규모용이고 배우기에 가파르며, Flask는 가벼워서 시작하기 쉽고 필요한 도구를 직접 더한다. 머신러닝 모델을 화면에 붙이는 일에는 이를 위해 만든 Gradio나 Streamlit이 더 빠르다. Gradio는 프론트엔드 지식 없이 모델용 웹 앱을 만들고 공유할 수 있는 오픈소스 Python 라이브러리다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>구분</th><th>Flask</th><th>Gradio</th><th>Streamlit</th></tr>
+  <tr><td>유형</td><td>경량 웹 프레임워크</td><td>머신러닝 인터페이스 생성 라이브러리</td><td>데이터 과학 웹 앱 생성 라이브러리</td></tr>
+  <tr><td>주 용도</td><td>일반 웹 앱</td><td>모델 데모</td><td>데이터 분석 앱</td></tr>
+  <tr><td>설정 시간</td><td>보통</td><td>빠름</td><td>빠름</td></tr>
+  <tr><td>내장 컴포넌트</td><td>최소(확장 필요)</td><td>모델 입출력용이 풍부</td><td>시각화와 상호작용이 풍부</td></tr>
+  <tr><td>유연성</td><td>높음</td><td>보통</td><td>보통</td></tr>
+  <tr><td>배포</td><td>수동 설정</td><td>쉬움</td><td>쉬움</td></tr>
+</table></div>
+<h3 id="s9-2"><span class="n">9.2.</span>Interface, ChatInterface, Blocks<a class="edit" href="#s9-2">[편집]</a></h3>
+<p>Gradio의 가장 단순한 틀은 Interface다. 함수(fn)와 입력 컴포넌트(inputs), 출력 컴포넌트(outputs) 세 가지를 주면 된다. 입력 개수는 함수 인수 개수와, 출력 개수는 반환값 개수와 맞아야 한다. 챗봇은 ChatInterface로 만들며 함수가 (message, history)를 받는다. 레이아웃과 데이터 흐름을 더 자유롭게 하려면 Blocks를 쓰고 with gr.Blocks() 안에서 Row, Column으로 배치하며 컴포넌트의 이벤트에 함수를 연결한다.</p>
+<pre><code>import gradio as gr
+
+def greet(name):
+    return "Hello " + name + "!"
+
+# 가장 단순한 틀
+gr.Interface(fn=greet, inputs="text", outputs="text").launch()
+
+# Blocks: 버튼 클릭이나 값 변경에 함수를 연결
+with gr.Blocks() as demo:
+    name = gr.Textbox(label="Name")
+    out = gr.Textbox(label="Output")
+    btn = gr.Button("Greet")
+    btn.click(fn=greet, inputs=name, outputs=out)
+    name.change(greet, name, out)      # 입력이 바뀔 때마다
+demo.launch()</code></pre>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 152" class="dg" role="img" aria-label="Interface, ChatInterface, Blocks 세 가지 틀과 launch"><rect x="10" y="24" width="196" height="46" rx="4" class="b0"/><text x="108.0" y="43.5" class="t">Interface</text><text x="108.0" y="58.5" class="s">fn, inputs, outputs</text><rect x="222" y="24" width="196" height="46" rx="4" class="b1"/><text x="320.0" y="43.5" class="t">ChatInterface</text><text x="320.0" y="58.5" class="s">fn(message, history)</text><rect x="434" y="24" width="196" height="46" rx="4" class="b0"/><text x="532.0" y="43.5" class="t">Blocks</text><text x="532.0" y="58.5" class="s">Row, Column + 이벤트</text><text x="10" y="96" class="s l">간단한 한 화면</text><text x="222" y="96" class="s l">대화 화면</text><text x="434" y="96" class="s l">자유 배치, 여러 이벤트</text><rect x="210" y="112" width="220" height="28" rx="4" class="b2"/><text x="320.0" y="130.0" class="t">demo.launch()로 서버 시작</text></svg>
+  <figcaption>Gradio의 세 가지 틀</figcaption>
+</figure>
+<h3 id="s9-3"><span class="n">9.3.</span>공유 링크와 실행 환경<a class="edit" href="#s9-3">[편집]</a></h3>
+<p>launch(share=True)를 주면 내 컴퓨터의 서버를 프록시로 이어 gradio.live 주소의 임시 공개 URL을 만들어 준다. 수업 때 쓴 4.x 버전에서는 이 링크가 72시간 유효하다고 안내됐다. Azure Machine Learning 노트북이나 Codespaces처럼 내 컴퓨터가 아닌 곳에서 돌릴 때는 localhost 주소를 그대로 열 수 없어서 공유 링크나 포트 포워딩이 필요하다.</p>
+<h3 id="s9-4"><span class="n">9.4.</span>Document Intelligence 화면<a class="edit" href="#s9-4">[편집]</a></h3>
+<p>Read 노트북은 이미지를 올리면 REST를 불러 단락 좌표를 받고, PIL로 원본 위에 단락 사각형을 그려 보여 주는 Blocks 화면이었다. 한글 글자를 그릴 때는 OS에 따라 글꼴 파일이 달라서, Windows는 malgun.ttf, macOS는 AppleGothic.ttf, 그 밖에는 기본 글꼴을 쓰도록 분기했다.</p>
+<h3 id="s9-5"><span class="n">9.5.</span>음성 챗봇<a class="edit" href="#s9-5">[편집]</a></h3>
+<p>Speech 실습은 세 단계를 연결했다. 마이크로 녹음이 끝나면(stop_recording 이벤트) STT REST로 글자를 얻어 프롬프트 입력란에 채우고, 전송 버튼이 눌리면 Azure OpenAI 채팅 호출을 하고, 답을 TTS REST로 음성으로 바꿔 Audio 컴포넌트에 연결해 재생한다. 대화를 이어 가려면 이전 메시지를 매번 함께 보내야 한다. 모델이 기억하는 것이 아니라 앱이 messages 배열에 쌓아 보내기 때문이다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 128" class="dg" role="img" aria-label="마이크, STT, Azure OpenAI, TTS, Audio로 이어지는 음성 챗봇과 이력 추가"><rect x="4" y="24" width="116" height="46" rx="4" class="b0"/><text x="62.0" y="43.5" class="t">마이크</text><text x="62.0" y="58.5" class="s">녹음</text><path d="M120 47 L130 47" class="ar"/><path d="M123.0 51.5 L130 47 L123.0 42.5" class="ar"/><rect x="130" y="24" width="116" height="46" rx="4" class="b1"/><text x="188.0" y="43.5" class="t">STT REST</text><text x="188.0" y="58.5" class="s">DisplayText</text><path d="M246 47 L256 47" class="ar"/><path d="M249.0 51.5 L256 47 L249.0 42.5" class="ar"/><rect x="256" y="24" width="116" height="46" rx="4" class="b0"/><text x="314.0" y="43.5" class="t">Azure OpenAI</text><text x="314.0" y="58.5" class="s">messages + 이력</text><path d="M372 47 L382 47" class="ar"/><path d="M375.0 51.5 L382 47 L375.0 42.5" class="ar"/><rect x="382" y="24" width="116" height="46" rx="4" class="b1"/><text x="440.0" y="43.5" class="t">TTS REST</text><text x="440.0" y="58.5" class="s">SSML</text><path d="M498 47 L508 47" class="ar"/><path d="M501.0 51.5 L508 47 L501.0 42.5" class="ar"/><rect x="508" y="24" width="116" height="46" rx="4" class="b0"/><text x="566.0" y="43.5" class="t">Audio</text><text x="566.0" y="58.5" class="s">재생</text><path d="M368 70 L368 100 L542 100 L542 70" class="ar2"/><text x="455" y="116" class="s">답을 이력에 추가</text></svg>
+  <figcaption>음성 챗봇의 데이터 흐름</figcaption>
+</figure>
+<h3 id="s9-6"><span class="n">9.6.</span>Vision 화면<a class="edit" href="#s9-6">[편집]</a></h3>
+<p>Vision 실습은 이미지 URL과 기능 체크박스를 받아 Analyze를 호출하고, 결과를 이미지와 JSON 두 곳에 보여 줬다. 흐름은 UI 입력, request_vision() 호출, 응답 JSON, draw_image()로 상자와 라벨 그리기, 출력 순서다. 기능마다 결과 구조가 달라 라벨 문자열을 만드는 분기를 따로 두었고(객체는 첫 태그, 밀집 캡션은 문장, 스마트 자르기는 비율), 캡션을 고르면 성별 중립 옵션이, 스마트 자르기를 고르면 비율 입력란이 보이도록 체크박스 변경 이벤트에 가시성 제어를 연결했다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 108" class="dg" role="img" aria-label="Gradio 입력, Vision 호출, 응답 JSON, 그리기, 이미지와 JSON 출력"><rect x="4" y="24" width="116" height="46" rx="4" class="b0"/><text x="62.0" y="43.5" class="t">Gradio UI</text><text x="62.0" y="58.5" class="s">URL, 기능 선택</text><path d="M120 47 L130 47" class="ar"/><path d="M123.0 51.5 L130 47 L123.0 42.5" class="ar"/><rect x="130" y="24" width="116" height="46" rx="4" class="b1"/><text x="188.0" y="43.5" class="t">request_vision</text><text x="188.0" y="58.5" class="s">REST 호출</text><path d="M246 47 L256 47" class="ar"/><path d="M249.0 51.5 L256 47 L249.0 42.5" class="ar"/><rect x="256" y="24" width="116" height="46" rx="4" class="b0"/><text x="314.0" y="43.5" class="t">응답 JSON</text><text x="314.0" y="58.5" class="s">기능별 구조</text><path d="M372 47 L382 47" class="ar"/><path d="M375.0 51.5 L382 47 L375.0 42.5" class="ar"/><rect x="382" y="24" width="116" height="46" rx="4" class="b1"/><text x="440.0" y="43.5" class="t">draw_image</text><text x="440.0" y="58.5" class="s">상자 + 라벨</text><path d="M498 47 L508 47" class="ar"/><path d="M501.0 51.5 L508 47 L501.0 42.5" class="ar"/><rect x="508" y="24" width="116" height="46" rx="4" class="b0"/><text x="566.0" y="43.5" class="t">출력</text><text x="566.0" y="58.5" class="s">이미지 + JSON</text><text x="320" y="96" class="s">features 체크박스 변경 이벤트가 옵션 입력란 표시를 바꿈</text></svg>
+  <figcaption>Vision 데모의 흐름</figcaption>
+</figure>
+<div class="note">수업 코드의 imports에는 PIL의 Image와 IPython.display의 Image가 함께 있었다. 이름이 같아 나중에 import한 것이 앞의 것을 덮어쓰므로 스크립트로 실행할 때는 IPython 쪽을 빼는 편이 안전하다.</div>
+<h2 id="s10"><span class="n">10.</span>C#으로 옮기면<a class="edit" href="#s10">[편집]</a></h2>
+<div class="key"><b>핵심</b>서비스마다 NuGet 패키지가 있고 클라이언트 만들기, 호출, 결과 읽기의 모양이 같다</div>
+<p>C#, Azure 개발자 입장에서는 수업의 Python REST 코드를 SDK로 옮기는 것이 자연스럽다. 서비스별 패키지는 Document Intelligence의 Azure.AI.DocumentIntelligence, Speech의 Microsoft.CognitiveServices.Speech, Image Analysis의 Azure.AI.Vision.ImageAnalysis다. 키와 엔드포인트는 환경 변수에서 읽고, 운영에서는 DefaultAzureCredential 같은 Entra ID 인증으로 키를 없애는 것이 권장된다.</p>
+<figure class="wfig dgfig">
+  <svg viewBox="0 0 640 160" class="dg" role="img" aria-label="세 서비스의 C# 클라이언트와 호출 메서드, 결과 형식"><rect x="6" y="20" width="236" height="36" rx="4" class="b0"/><text x="124.0" y="34.5" class="t">DocumentIntelligenceClient</text><text x="124.0" y="49.5" class="s">Azure.AI.DocumentIntelligence</text><rect x="6" y="66" width="236" height="36" rx="4" class="b1"/><text x="124.0" y="80.5" class="t">SpeechRecognizer</text><text x="124.0" y="95.5" class="s">Microsoft.CognitiveServices.Speech</text><rect x="6" y="112" width="236" height="36" rx="4" class="b0"/><text x="124.0" y="126.5" class="t">ImageAnalysisClient</text><text x="124.0" y="141.5" class="s">Azure.AI.Vision.ImageAnalysis</text><rect x="268" y="20" width="170" height="36" rx="4" class="b2"/><text x="353.0" y="42.0" class="t">AnalyzeDocumentAsync</text><path d="M242 38 L268 38" class="ar"/><path d="M261.0 42.5 L268 38 L261.0 33.5" class="ar"/><rect x="268" y="66" width="170" height="36" rx="4" class="b2"/><text x="353.0" y="88.0" class="t">RecognizeOnceAsync</text><path d="M242 84 L268 84" class="ar"/><path d="M261.0 88.5 L268 84 L261.0 79.5" class="ar"/><rect x="268" y="112" width="170" height="36" rx="4" class="b2"/><text x="353.0" y="134.0" class="t">AnalyzeAsync</text><path d="M242 130 L268 130" class="ar"/><path d="M261.0 134.5 L268 130 L261.0 125.5" class="ar"/><rect x="466" y="20" width="168" height="36" rx="4" class="b0"/><text x="550.0" y="34.5" class="t">AnalyzeResult</text><text x="550.0" y="49.5" class="s">Pages, Paragraphs</text><path d="M438 38 L466 38" class="ar"/><path d="M459.0 42.5 L466 38 L459.0 33.5" class="ar"/><rect x="466" y="66" width="168" height="36" rx="4" class="b0"/><text x="550.0" y="80.5" class="t">RecognitionResult</text><text x="550.0" y="95.5" class="s">Text</text><path d="M438 84 L466 84" class="ar"/><path d="M459.0 88.5 L466 84 L459.0 79.5" class="ar"/><rect x="466" y="112" width="168" height="36" rx="4" class="b0"/><text x="550.0" y="126.5" class="t">ImageAnalysisResult</text><text x="550.0" y="141.5" class="s">Caption</text><path d="M438 130 L466 130" class="ar"/><path d="M459.0 134.5 L466 130 L459.0 125.5" class="ar"/></svg>
+  <figcaption>C# 클라이언트, 메서드, 결과</figcaption>
+</figure>
+<h3 id="s10-1"><span class="n">10.1.</span>Document Intelligence<a class="edit" href="#s10-1">[편집]</a></h3>
+<pre><code>using Azure;
+using Azure.AI.DocumentIntelligence;
+
+var client = new DocumentIntelligenceClient(
+    new Uri(Environment.GetEnvironmentVariable("DI_ENDPOINT")!),
+    new AzureKeyCredential(Environment.GetEnvironmentVariable("DI_KEY")!));
+
+Uri doc = new("https://example.com/receipt.png");
+Operation&lt;AnalyzeResult&gt; op =
+    await client.AnalyzeDocumentAsync(WaitUntil.Completed, "prebuilt-read", doc);
+
+foreach (DocumentParagraph p in op.Value.Paragraphs)
+    Console.WriteLine(p.Content);</code></pre>
+<p>WaitUntil.Completed가 202 이후의 폴링을 대신 해 준다. 수업에서 직접 짠 while 루프가 이 한 줄이다. 곧바로 반환받고 싶으면 WaitUntil.Started를 주고 Operation 객체로 직접 기다린다.</p>
+<h3 id="s10-2"><span class="n">10.2.</span>Speech<a class="edit" href="#s10-2">[편집]</a></h3>
+<pre><code>using Microsoft.CognitiveServices.Speech;
+
+var cfg = SpeechConfig.FromSubscription(
+    Environment.GetEnvironmentVariable("SPEECH_KEY"),
+    Environment.GetEnvironmentVariable("SPEECH_REGION"));
+cfg.SpeechRecognitionLanguage = "ko-KR";
+
+using var recognizer = new SpeechRecognizer(cfg);      // 기본 마이크
+var result = await recognizer.RecognizeOnceAsync();    // 한 발화
+if (result.Reason == ResultReason.RecognizedSpeech)
+    Console.WriteLine(result.Text);
+
+using var synth = new SpeechSynthesizer(cfg);          // 기본 스피커
+await synth.SpeakTextAsync("안녕하세요");</code></pre>
+<p>RecognizeOnceAsync는 한 발화만 인식하므로 명령이나 질문 입력에 맞고, 긴 대화는 StartContinuousRecognitionAsync로 이어서 받는다.</p>
+<h3 id="s10-3"><span class="n">10.3.</span>Vision<a class="edit" href="#s10-3">[편집]</a></h3>
+<pre><code>using Azure;
+using Azure.AI.Vision.ImageAnalysis;
+
+var client = new ImageAnalysisClient(
+    new Uri(Environment.GetEnvironmentVariable("VISION_ENDPOINT")!),
+    new AzureKeyCredential(Environment.GetEnvironmentVariable("VISION_KEY")!));
+
+ImageAnalysisResult r = await client.AnalyzeAsync(
+    new Uri("https://example.com/photo.jpg"),
+    VisualFeatures.Caption | VisualFeatures.Objects | VisualFeatures.Tags,
+    new ImageAnalysisOptions { GenderNeutralCaption = true });
+
+Console.WriteLine(r.Caption.Text);
+foreach (DetectedObject o in r.Objects.Values)
+    Console.WriteLine($"{o.Tags[0].Name} {o.BoundingBox}");</code></pre>
+<p>VisualFeatures는 플래그 열거형이라 | 로 여러 기능을 한 번에 요청한다. SDK에서는 REST의 smartCrops를 CropSuggestions로, read를 Text로 부르니 이름이 다른 점에 주의한다. 이 SDK도 Image Analysis 4.0 종료 일정의 영향을 받는다(<a href="#s11">11</a>장).</p>
+<h2 id="s11"><span class="n">11.</span>공식 문서로 다시 확인한 것<a class="edit" href="#s11">[편집]</a></h2>
+<p>공부하다 설명이 서로 달랐거나 바뀔 수 있는 곳이다. 기준은 Microsoft Learn(2026-11-06 기준)이고 서비스 이름, 포털 화면, 버전, 한도는 자주 바뀐다.</p>
+<div class="tbl"><table class="wiki">
+  <tr><th>항목</th><th>확인한 내용</th><th>메모</th></tr>
+  <tr><td>서비스 이름</td><td>Azure AI Services는 Foundry Tools로, Azure AI Foundry는 Microsoft Foundry로 바뀌었다. 엔드포인트와 REST 구조는 그대로다</td><td>코드 변경 없음</td></tr>
+  <tr><td>Document Intelligence 입력 한도</td><td>쪽수 2,000, 파일 크기 S0 500MB와 F0 4MB, 이미지 50 x 50 ~ 10,000 x 10,000 픽셀, 글자 높이 1024 x 768에서 12픽셀, F0은 앞 2쪽만 처리한다. 학습 한도는 템플릿 500쪽과 50MB, 신경망 50,000쪽과 1GB, 분류기 10,000쪽과 1GB(v4.0 GA는 2GB)다</td><td>모두 일치</td></tr>
+  <tr><td>일반 문서 모델</td><td>prebuilt-document는 v4.0부터 사라지고 prebuilt-layout에 features=keyValuePairs를 붙인다. v3.1과 v3.0에는 남아 있다</td><td>v4.0 코드는 Layout으로</td></tr>
+  <tr><td>Document Intelligence 버전</td><td>v4.0(2024-11-30)이 GA 현재 버전이다. v3.0은 2029-03-30에, v2.1은 2027-09-15에 지원이 끝난다</td><td>신규 개발은 v4.0</td></tr>
+  <tr><td>Content Understanding</td><td>2025-11-01 API 버전으로 GA가 되었다. 생성형 기능은 내 Foundry 모델 배포를 연결하고, 분류는 별도 API가 아니라 분석기의 contentCategories로 통합되었다</td><td>Document Intelligence와 용도 구분</td></tr>
+  <tr><td>Language Studio</td><td>2027-03-20에 종료 예정이다. 기존 프로젝트, 데이터, 엔드포인트는 영향이 없고 기능은 Foundry로 옮긴다</td><td>화면만 이동</td></tr>
+  <tr><td>Language 기능의 지원 종료</td><td>2029-03-31에 핵심 구문 추출, 감정 분석과 의견 마이닝, 사용자 지정 텍스트 분류, CLU, 사용자 지정 질문 답변, 오케스트레이션, 요약, 엔터티 링크가 종료된다. 언어 감지, PII, 의료 텍스트 분석, 사전 빌드 NER, 사용자 지정 NER은 계속 지원된다</td><td>새 작업은 생성형 모델 검토</td></tr>
+  <tr><td>LUIS, 의도 인식</td><td>Speech의 의도 인식은 2025-09-30에 종료되었다. 음성을 글자로 바꾼 뒤 CLU나 Azure OpenAI로 의도를 분류한다</td><td>두 단계 구조</td></tr>
+  <tr><td>제한된 접근</td><td>Custom Neural Voice의 Pro, 화자 인식 전체, Face의 식별과 검증, 유명인 인식은 등록과 승인이 필요하고 Microsoft가 관리하는 고객만 대상이다</td><td>실습에서는 쓰지 않음</td></tr>
+  <tr><td>Whisper</td><td>Azure OpenAI 경로는 25MB까지이고 화자 구분이 없다. Speech 일괄 전사 경로는 1GB까지, 화자 구분과 단어 시각을 지원한다</td><td>일치</td></tr>
+  <tr><td>빠른 전사</td><td>파일은 5시간 미만이고 500MB 미만이어야 하며 한 요청에 파일 하나다. Korea Central도 지역 표에서 빠른 전사를 지원한다</td><td>지역은 표로 확인</td></tr>
+  <tr><td>Image Analysis 4.0</td><td>서비스가 deprecated이고 2028-09-25 이후 호출이 실패한다. 4.0 GA REST의 api-version은 2024-02-01이고 요청 본문 필드는 url이다</td><td>신규 개발에 부적합</td></tr>
+  <tr><td>Vision 언어</td><td>캡션과 객체 검출은 영어만 지원하고 캡션과 밀집 캡션은 일부 지역에서만 쓸 수 있다</td><td>지역 확인</td></tr>
+  <tr><td>Face 속성</td><td>감정, 성별, 나이, 미소, 수염, 머리, 화장 추정은 폐기되었다. 얼굴 감지는 등록 없이 가능하다</td><td>사람 감지는 people</td></tr>
+  <tr><td>Gradio 공유 링크</td><td>수업 때 쓴 4.40 패키지의 안내 문구는 72시간이었고, 지금 최신 패키지(6.x)의 안내 문구는 최대 1주일 best effort로 바뀌어 있다</td><td>버전마다 다름</td></tr>
+</table></div>
+<div class="note">가격과 지역별 단가는 자주 바뀌고 수업 자료의 표를 대조하지 않아 적지 않았다.</div>
+<h2 id="s12"><span class="n">12.</span>복습<a class="edit" href="#s12">[편집]</a></h2>
+<h3 id="s12-1"><span class="n">12.1.</span>기억할 것<a class="edit" href="#s12-1">[편집]</a></h3>
+<ul><li><b>Azure AI 서비스는 리소스를 만들고 엔드포인트와 키로 부른다.</b> 키는 두 개이고, 코드에는 쓰지 않는다.</li><li><b>동기 서비스는 한 번에, 비동기 서비스는 202와 Operation-Location을 폴링한다.</b> Document Intelligence가 비동기다.</li><li><b>글자만 필요하면 Read, 구조까지면 Layout.</b> 키-값 쌍은 v4.0부터 Layout의 features=keyValuePairs다.</li><li><b>정해진 양식은 사전 빌드, 우리 양식은 사용자 지정(템플릿, 신경망).</b> 종류가 섞이면 분류기를 앞에 둔다.</li><li><b>Content Understanding은 스키마로 필드를 정의하고 생성형 모델이 채운다.</b></li><li><b>NER과 PII는 정보 추출, 감정과 언어 감지는 분류.</b> PII는 자동 삭제만으로 쓰지 말고 사람이 확인한다.</li><li><b>STT는 실시간, 빠른 전사, 일괄, 사용자 지정.</b> Whisper는 25MB 경로와 1GB 경로가 다르다.</li><li><b>음성의 말투는 SSML로.</b> 정확도는 WER로 재고, 용어는 Custom Speech로 맞춘다.</li><li><b>Vision의 boundingBox는 x, y, w, h.</b> 기능마다 결과 구조가 달라 그리는 코드는 분기한다.</li><li><b>캡션과 객체 검출은 영어만, 4.0은 2028-09-25 종료 예정.</b></li><li><b>YOLO는 한 번의 통과로 격자마다 상자를 예측하고 NMS로 겹침을 지운다.</b></li><li><b>Gradio는 함수에 입력, 출력 컴포넌트를 이으면 화면이 된다.</b></li></ul>
+<h3 id="s12-2"><span class="n">12.2.</span>복습 문제<a class="edit" href="#s12-2">[편집]</a></h3>
+<p>질문을 누르면 답이 펼쳐진다.</p>
+<details class="fold qa"><summary>Q1. Document Intelligence 호출이 한 번에 결과를 주지 않는 이유와 앱이 해야 할 일은?</summary><div>문서 처리는 시간이 걸려서 비동기다. 요청하면 202와 Operation-Location 헤더가 오고, 앱은 그 주소를 GET으로 폴링해 status가 succeeded가 되면 analyzeResult를 읽는다. C# SDK에서는 WaitUntil.Completed가 이 폴링을 대신한다.</div></details>
+<details class="fold qa"><summary>Q2. Read와 Layout은 무엇이 다를까?</summary><div>Read는 글자(줄, 단어, 단락)와 언어, 필기 여부를 준다. Layout은 거기에 표, 선택 표시, 단락의 역할(제목, 섹션 머리글, 바닥글), 그림을 더하고 Markdown 출력도 지원한다.</div></details>
+<details class="fold qa"><summary>Q3. 키-값 쌍을 뽑는 방법이 v3.1과 v4.0에서 어떻게 다를까?</summary><div>v3.1은 prebuilt-document 모델을 쓴다. v4.0은 이 모델이 없어지고 prebuilt-layout에 features=keyValuePairs 추가 기능을 켠다.</div></details>
+<details class="fold qa"><summary>Q4. 템플릿 모델과 신경망 모델은 언제 고를까?</summary><div>배치가 고정된 양식은 템플릿, 같은 정보가 서로 다른 배치로 들어 있는 문서는 신경망이다. 신경망은 학습 상한이 크고(50,000쪽, 1GB) 서명 감지와 겹치는 필드도 지원한다.</div></details>
+<details class="fold qa"><summary>Q5. 무료(F0) 계층으로 20쪽 PDF를 넣었더니 2쪽만 나왔다. 왜일까?</summary><div>F0은 PDF와 TIFF의 앞 2쪽만 처리하고 파일 크기도 4MB까지다. S0는 2,000쪽, 500MB까지다.</div></details>
+<details class="fold qa"><summary>Q6. Document Intelligence와 Content Understanding의 선택 기준은?</summary><div>정해진 양식에서 정확히 뽑으면 Document Intelligence, 양식이 다양하거나 판단이 필요한 필드를 스키마로 정의하고 생성형 모델이 채우게 하려면 Content Understanding이다. 후자는 오디오와 비디오도 받고 연결한 모델의 토큰 비용이 든다.</div></details>
+<details class="fold qa"><summary>Q7. NER 결과의 위양성(FP)과 위음성(FN)은 어떻게 다르고 개인정보 가리기에서는 어느 쪽이 더 위험할까?</summary><div>FP는 아닌 것을 찾았다고 하는 것이고 FN은 찾아야 할 것을 놓친 것이다. 개인정보 가리기에서는 놓친 정보가 그대로 노출되므로 FN이 더 위험하고, 그래서 자동 삭제만으로 쓰지 말고 사람이 확인한다.</div></details>
+<details class="fold qa"><summary>Q8. 추출 요약과 추상 요약의 차이는?</summary><div>추출 요약은 원문 문장을 골라 이어 붙이고 문장 수를 정한다. 추상 요약은 뜻을 이해해 새 문장으로 쓰기 때문에 읽기 좋지만 원문에 없는 내용이 섞일 수 있다.</div></details>
+<details class="fold qa"><summary>Q9. STT의 네 가지 방식과 맞는 상황은?</summary><div>실시간은 마이크 입력과 챗봇, 빠른 전사는 파일 하나를 즉시, 일괄은 많은 파일을 맡겨 두고 나중에, 사용자 지정은 전문 용어나 소음 환경이다.</div></details>
+<details class="fold qa"><summary>Q10. 25MB가 넘는 녹음에 화자 구분까지 필요하면 어떤 경로를 쓸까?</summary><div>Azure OpenAI의 Whisper는 25MB까지이고 화자 구분이 없다. Speech의 일괄 전사로 Whisper를 쓰면 1GB까지 가능하고 화자 구분과 단어 시각을 쓸 수 있다.</div></details>
+<details class="fold qa"><summary>Q11. WER은 어떻게 계산하고 값이 작으면 무슨 뜻일까?</summary><div>(치환 + 삭제 + 삽입) 단어 수를 기준 문장의 단어 수로 나눈 값이다. 작을수록 인식이 정확하다.</div></details>
+<details class="fold qa"><summary>Q12. SSML에서 속도와 쉼, 숫자 읽기는 어떤 요소로 정할까?</summary><div>속도는 prosody, 쉼은 break, 숫자와 날짜 읽기는 say-as다. voice로 음성을 고르고 mstts:express-as로 말하기 스타일을 정한다.</div></details>
+<details class="fold qa"><summary>Q13. Image Analysis의 boundingBox로 사각형을 그리려면?</summary><div>(x, y)가 왼쪽 위 모서리이고 w, h가 너비와 높이라서 (x, y)에서 (x + w, y + h)까지 그린다. 기능마다 결과 구조가 달라 objects는 첫 태그, denseCaptions는 text, smartCrops는 aspectRatio를 라벨로 쓴다.</div></details>
+<details class="fold qa"><summary>Q14. 한국어 이미지에 캡션을 붙이고 싶은데 오류가 난다. 무엇을 확인할까?</summary><div>캡션과 밀집 캡션은 영어만 지원하고 일부 Azure 지역에서만 쓸 수 있다. 리소스 지역을 확인하고, 한국어 설명이 꼭 필요하면 다른 수단을 검토한다. 또 Image Analysis 4.0 자체가 2028-09-25 종료 예정이다.</div></details>
+<details class="fold qa"><summary>Q15. YOLO의 NMS는 왜 필요하고 두 문턱은 무엇일까?</summary><div>같은 객체를 여러 칸이 잡아 상자가 겹겹이 남기 때문이다. 점수가 가장 높은 상자만 남기고 IoU가 문턱을 넘는 나머지를 지운다. NMSBoxes의 두 번째 값은 점수 문턱, 세 번째 값은 겹침 문턱이다.</div></details>
+<details class="fold qa"><summary>Q16. 음성 챗봇에서 대화 맥락을 유지하는 방법은?</summary><div>모델이 기억하는 것이 아니라 앱이 이전 user와 assistant 메시지를 messages 배열에 쌓아 매 호출에 함께 보낸다. STT 결과를 프롬프트로 넣고 답을 TTS로 읽는 앞뒤 단계는 같다.</div></details>
+<h2 id="s13"><span class="n">13.</span>용어 정리<a class="edit" href="#s13">[편집]</a></h2>
+<div class="tbl"><table class="wiki">
+  <tr><th>용어</th><th>뜻</th></tr>
+  <tr><td>Foundry Tools</td><td>미리 학습된 AI API 묶음의 현재 이름(예전 Cognitive Services, Azure AI Services)</td></tr>
+  <tr><td>엔드포인트, 키</td><td>서비스 주소 / 호출 권한을 확인하는 값</td></tr>
+  <tr><td>동기, 비동기 호출</td><td>한 번에 결과를 받는 호출 / 202를 받고 폴링하는 호출</td></tr>
+  <tr><td>Operation-Location</td><td>비동기 작업의 상태를 조회하는 주소 헤더</td></tr>
+  <tr><td>Document Intelligence</td><td>문서에서 글자, 구조, 필드를 뽑는 서비스(예전 Form Recognizer)</td></tr>
+  <tr><td>Read, Layout</td><td>글자 추출 / 글자와 표, 구조 추출</td></tr>
+  <tr><td>사전 빌드, 사용자 지정 모델</td><td>정해진 양식용 / 내 양식으로 학습</td></tr>
+  <tr><td>템플릿, 신경망 모델</td><td>고정 배치용 / 다양한 배치용 사용자 지정 모델</td></tr>
+  <tr><td>분류기, 구성 모델</td><td>문서 종류 판별 / 여러 모델을 하나로 묶은 모델</td></tr>
+  <tr><td>키-값 쌍</td><td>"성명 : 홍길동"처럼 키와 값이 짝지어진 항목</td></tr>
+  <tr><td>추가 기능(add-on)</td><td>keyValuePairs, 고해상도 OCR 등 선택해서 켜는 기능</td></tr>
+  <tr><td>polygon, confidence, spans</td><td>요소의 꼭짓점 좌표 / 신뢰도 / 원문 위치</td></tr>
+  <tr><td>Content Understanding</td><td>스키마와 생성형 모델로 필드를 채우는 멀티모달 분석 서비스</td></tr>
+  <tr><td>분석기(analyzer)</td><td>Content Understanding에서 필드 스키마를 담은 처리 단위</td></tr>
+  <tr><td>NER, PII</td><td>명명된 엔티티 인식 / 개인 식별 정보</td></tr>
+  <tr><td>진양성, 위양성, 위음성, 진음성</td><td>TP, FP, FN, TN</td></tr>
+  <tr><td>정밀도, 재현율</td><td>찾은 것 중 맞은 비율 / 찾아야 할 것 중 찾은 비율</td></tr>
+  <tr><td>의견 마이닝</td><td>대상별로 감정을 나누는 측면 기반 감정 분석</td></tr>
+  <tr><td>추출 요약, 추상 요약</td><td>문장을 골라 연결 / 새 문장으로 재작성</td></tr>
+  <tr><td>Language Studio</td><td>Language 기능을 시험하던 포털(Foundry로 이동 예정)</td></tr>
+  <tr><td>투명성 노트</td><td>서비스의 능력과 한계, 권장과 금지 사용을 적은 문서</td></tr>
+  <tr><td>STT, TTS</td><td>음성을 글자로 / 글자를 음성으로</td></tr>
+  <tr><td>빠른 전사, 일괄 전사</td><td>파일 하나를 즉시 / 여러 파일을 맡겨 두고 나중에</td></tr>
+  <tr><td>Custom Speech, WER</td><td>내 용어에 맞춘 모델 / 단어 오류율</td></tr>
+  <tr><td>Whisper</td><td>OpenAI의 음성 인식 모델</td></tr>
+  <tr><td>SSML</td><td>음성 합성 마크업 언어</td></tr>
+  <tr><td>시각소(viseme)</td><td>발음에 대응하는 입 모양 정보</td></tr>
+  <tr><td>Speech CLI(spx)</td><td>Speech를 명령줄에서 시험하는 도구</td></tr>
+  <tr><td>제한된 접근(Limited Access)</td><td>등록과 승인이 필요한 서비스 기능</td></tr>
+  <tr><td>Florence</td><td>Microsoft의 비전 파운데이션 모델</td></tr>
+  <tr><td>Image Analysis 4.0, 3.2</td><td>캡션, 태그, 객체, OCR을 주는 버전 / 더 많은 기능을 가진 이전 버전</td></tr>
+  <tr><td>캡션, 밀집 캡션</td><td>전체 한 문장 / 최대 10개 영역 설명</td></tr>
+  <tr><td>boundingBox</td><td>왼쪽 위 x, y와 너비 w, 높이 h로 정의한 상자</td></tr>
+  <tr><td>스마트 자르기</td><td>중요 영역을 보존한 채 원하는 비율로 자를 상자 제안</td></tr>
+  <tr><td>YOLO</td><td>이미지를 한 번 통과시켜 객체를 찾는 감지 알고리즘</td></tr>
+  <tr><td>IoU, NMS</td><td>두 상자의 겹침 비율 / 겹친 상자 제거</td></tr>
+  <tr><td>OpenCV dnn, ultralytics</td><td>YOLO를 돌리는 두 가지 라이브러리</td></tr>
+  <tr><td>Gradio</td><td>Python 오픈소스 UI 라이브러리</td></tr>
+  <tr><td>Interface, ChatInterface, Blocks</td><td>Gradio의 단순형 / 챗봇형 / 자유 배치형 틀</td></tr>
+  <tr><td>공유 링크</td><td>share=True로 만드는 임시 공개 URL</td></tr>
+</table></div>
+
+<div class="navbox" id="nav">
+  <div class="t">Microsoft Data School 학습 기록 둘러보기</div>
+  <div class="r"><b>기초</b><div><a href="../cloud-basics/index.html">클라우드 기초</a> | <a href="../python-data-analysis/index.html">Python 데이터 분석</a> | <a href="../power-bi/index.html">Power BI</a> | <a href="../power-platform/index.html">Power Platform</a> | <a href="../sql-postgresql/index.html">SQL과 PostgreSQL</a> | <a href="../wordpress-stable-diffusion/index.html">WordPress와 Stable Diffusion</a></div></div>
+  <div class="r"><b>프로그래밍</b><div><a href="../csharp/index.html">C#</a></div></div>
+  <div class="r"><b>데이터베이스</b><div><a href="../azure-sql-database/index.html">Azure SQL Database</a> | <a href="../sql-server-vm/index.html">SQL Server on VM</a> | <a href="../json-graph-db/index.html">JSON과 그래프 DB</a></div></div>
+  <div class="r"><b>파이프라인과 ML</b><div><a href="../azure-ml-designer/index.html">Azure ML 디자이너</a> | <a href="../realtime-pipeline/index.html">실시간 데이터 파이프라인</a> | <a href="../azure-data-factory/index.html">Azure Data Factory</a></div></div>
+  <div class="r"><b>AI</b><div><a href="../azure-openai-rag/index.html">Azure OpenAI와 RAG</a> | <span class="cur">Azure AI 서비스</span></div></div>
+  <div class="r"><b>레이크하우스</b><div><a href="../azure-databricks/index.html">Azure Databricks</a> | <a href="../microsoft-fabric/index.html">Microsoft Fabric</a></div></div>
+  <div class="r"><b>보안</b><div><a href="../cloud-security/index.html">클라우드 보안</a></div></div>
+</div>
+
+</div>
+</body>
+</html>

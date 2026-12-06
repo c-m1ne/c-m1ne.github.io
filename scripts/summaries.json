@@ -1,0 +1,20 @@
+{
+  "azure-ai-services": "문서, 언어, 음성, 이미지를 분석하는 Azure의 사전 학습 AI 서비스",
+  "azure-data-factory": "데이터 이동과 변환을 화면에서 만드는 Azure의 데이터 통합 서비스",
+  "azure-databricks": "Spark 기반으로 데이터 처리와 머신러닝을 한 곳에서 하는 분석 플랫폼",
+  "azure-ml-designer": "코드 없이 끌어다 놓아 머신러닝 모델을 만드는 Azure Machine Learning 도구",
+  "azure-openai-rag": "Azure에서 GPT 모델을 호출하고 내 데이터를 검색해 답하게 하는 RAG 구성",
+  "azure-sql-database": "SQL Server 엔진을 그대로 쓰는 완전 관리형 클라우드 DB",
+  "cloud-basics": "서버, 네트워크, 저장소를 인터넷으로 빌려 쓰는 클라우드와 Azure 인프라의 기본",
+  "cloud-security": "클라우드 환경의 위협을 막는 보안 원리와 Microsoft 보안 제품",
+  "csharp": ".NET에서 쓰는 객체지향 프로그래밍 언어",
+  "json-graph-db": "JSON 데이터와 관계 중심의 그래프 데이터베이스",
+  "microsoft-fabric": "데이터 통합부터 분석까지 한곳에서 하는 Microsoft의 SaaS 분석 플랫폼",
+  "power-bi": "데이터를 연결해 보고서와 대시보드로 보여 주는 Microsoft의 BI 도구",
+  "power-platform": "코드를 거의 쓰지 않고 업무 앱과 자동화를 만드는 Microsoft의 로우코드 플랫폼",
+  "python-data-analysis": "Pandas로 데이터를 수집, 가공, 시각화하는 Python 분석 환경",
+  "realtime-pipeline": "쏟아지는 데이터를 바로 받아 처리하는 Azure 스트리밍 서비스 모음",
+  "sql-postgresql": "관계형 데이터를 다루는 SQL 언어와 오픈소스 DB PostgreSQL",
+  "sql-server-vm": "VM과 컨테이너에 SQL Server를 직접 설치하고 이중화로 구성하는 방식",
+  "wordpress-stable-diffusion": "WordPress 웹사이트와 이미지 생성 AI(Stable Diffusion)를 Azure에 올려 보는 실습"
+}

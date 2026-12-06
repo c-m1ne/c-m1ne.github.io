@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+*.tsbuildinfo
+
+# 개인용 파일은 공개 저장소에 올리지 않는다
+full.html
+_private/
+_source/
