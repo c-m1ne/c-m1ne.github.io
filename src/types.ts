@@ -59,4 +59,6 @@ export interface Rec {
   tech?: string[]
   /** 문서 대신 보여줄 파일 (public 기준 경로) */
   href?: string
+  /** 프로젝트 GitHub 주소 */
+  repo?: string
 }

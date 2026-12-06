@@ -430,6 +430,11 @@ export function Pipeline() {
                         {doc && (
                           <Link to={`/doc/${doc.id}${cur.anchor ? `?s=${cur.anchor}` : ''}`}>전체 문서 열기 ↗</Link>
                         )}
+                        {cur.repo && (
+                          <a href={cur.repo} target="_blank" rel="noreferrer">
+                            GitHub ↗
+                          </a>
+                        )}
                         {cur.href && (
                           <a href={`${import.meta.env.BASE_URL}${cur.href}`} target="_blank" rel="noreferrer">
                             새 탭에서 열기 ↗

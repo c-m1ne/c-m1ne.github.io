@@ -1,21 +1,18 @@
-import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Ico, P } from '../components/Icons'
 import { ACTIVITIES } from '../data/activities'
-import { PROFILE } from '../data/profile'
+import { PROFILE, PROJECTS } from '../data/profile'
 import { docs } from '../lib/content'
 
-type Tile = { title: string; desc: string; to?: string; contact?: boolean; bg: string; d: string }
+type Tile = { title: string; desc: string; to?: string; href?: string; bg: string; d: string }
 const TILES: Tile[] = [
   { title: '파이프라인', desc: '시기별 학습 기록', to: '/pipeline', bg: '#0078D4', d: P.play },
-  { title: '포트폴리오', desc: '프로젝트 발표 자료', to: '/pipeline?rec=portfolio-solar', bg: '#005A9E', d: P.chart },
+  { title: '포트폴리오', desc: '프로젝트 발표 자료', to: '/pipeline?rec=portfolio-3rd', bg: '#005A9E', d: P.chart },
   { title: '이력서', desc: '준비 중', bg: '#107C10', d: P.download },
-  { title: '연락처', desc: 'GitHub, 이메일, 전화', contact: true, bg: '#8F6F00', d: P.mail },
+  ...PROJECTS.map((p, i) => ({ title: `${p.no} 프로젝트`, desc: p.name, href: p.repo, bg: i ? '#0B6A6A' : '#8F6F00', d: P.flow })),
 ]
 
 export function Home() {
-  const contactRef = useRef<HTMLElement>(null)
-  const goContact = () => contactRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   const recent = [...docs].sort((a, b) => b.updated.localeCompare(a.updated) || b.added.localeCompare(a.added)).slice(0, 5)
 
   return (
@@ -39,23 +36,6 @@ export function Home() {
             {PROFILE.status && <span className="chip chip-g">{PROFILE.status}</span>}
           </div>
         </div>
-        <aside className="hero-contact" ref={contactRef} aria-label="연락처">
-          <h2>연락처</h2>
-          <a href={PROFILE.github} target="_blank" rel="noreferrer" className="cbtn">
-            <span>GitHub</span>
-            <b>github.com/c-m1ne</b>
-          </a>
-          {PROFILE.emails.map((m) => (
-            <a key={m} href={`mailto:${m}`} className="cbtn">
-              <span>이메일</span>
-              <b>{m}</b>
-            </a>
-          ))}
-          <a href={`tel:${PROFILE.phone.replace(/-/g, '')}`} className="cbtn">
-            <span>전화</span>
-            <b>{PROFILE.phone}</b>
-          </a>
-        </aside>
       </section>
 
       <div className="wrap">
@@ -78,11 +58,11 @@ export function Home() {
                 </Link>
               )
             }
-            if (t.contact) {
+            if (t.href) {
               return (
-                <button key={t.title} type="button" className="tile tile-btn" onClick={goContact}>
+                <a key={t.title} href={t.href} target="_blank" rel="noreferrer" className="tile" title="GitHub에서 열기">
                   {body}
-                </button>
+                </a>
               )
             }
             return (
@@ -91,6 +71,23 @@ export function Home() {
               </div>
             )
           })}
+        </div>
+
+        <div className="contact-row" aria-label="연락처">
+          <a href={PROFILE.github} target="_blank" rel="noreferrer" className="cbtn">
+            <span>GitHub</span>
+            <b>github.com/c-m1ne</b>
+          </a>
+          {PROFILE.emails.map((m) => (
+            <a key={m} href={`mailto:${m}`} className="cbtn">
+              <span>이메일</span>
+              <b>{m}</b>
+            </a>
+          ))}
+          <a href={`tel:${PROFILE.phone.replace(/-/g, '')}`} className="cbtn">
+            <span>전화</span>
+            <b>{PROFILE.phone}</b>
+          </a>
         </div>
 
         <div className="sec-head">

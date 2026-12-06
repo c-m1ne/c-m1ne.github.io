@@ -15,6 +15,20 @@ export const PROFILE = {
 }
 
 /** 아직 문서가 없는 공부 칸. 지금은 학습 문서만 보여 주므로 비워 둔다 */
+/** 프로젝트 이름은 쓴 기술이 드러나게 짓는다 (GitHub 소개와 홈 빠른 작업에도 같이 쓴다) */
+export const PROJECTS = [
+  {
+    no: '2차',
+    name: 'Azure Databricks와 Dataverse를 활용한 수요예측 기반 재발주 협업 앱',
+    repo: 'https://github.com/c-m1ne/Microsoft-DataSchool-2nd-Project',
+  },
+  {
+    no: '3차',
+    name: 'Microsoft Fabric과 Azure를 활용한 데이터 마이그레이션 웹사이트',
+    repo: 'https://github.com/c-m1ne/Microsoft-DataSchool-3rd-Project',
+  },
+]
+
 export const PLACEHOLDER_RECS: Rec[] = [
   {
     key: 'paper-smart-closet',
@@ -26,13 +40,24 @@ export const PLACEHOLDER_RECS: Rec[] = [
     href: 'extra/smart-closet.pdf',
   },
   {
-    key: 'portfolio-solar',
-    title: 'Solar Term 포트폴리오',
+    key: 'portfolio-2nd',
+    title: 'Solar Term, 2차 프로젝트',
     kind: 'project',
     activity: 'act_03',
-    summary: 'Microsoft Data School 2차 프로젝트 발표 자료, 29장, 시연 영상 5개',
-    tech: ['Azure Databricks', '.NET MAUI', 'Dataverse'],
+    summary: `${PROJECTS[0].name}, 발표 자료 29장, 시연 영상 5개`,
+    tech: ['Azure Databricks', 'Dataverse', '.NET MAUI'],
     href: 'portfolio/index.html',
+    repo: PROJECTS[0].repo,
+  },
+  {
+    key: 'portfolio-3rd',
+    title: 'MAPS, 3차 프로젝트',
+    kind: 'project',
+    activity: 'act_03',
+    summary: `${PROJECTS[1].name}, 발표 자료 31장, 시연 영상 5개`,
+    tech: ['Microsoft Fabric', 'ASP.NET Core', 'React'],
+    href: 'portfolio/maps/index.html',
+    repo: PROJECTS[1].repo,
   },
 ]
 

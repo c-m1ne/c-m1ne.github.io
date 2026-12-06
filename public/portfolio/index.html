@@ -1,32 +1,34 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Solar Term 포트폴리오</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:14px/1.5 "Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#323130;background:#fff;padding:12px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.top b{font-size:15px}.top span{color:#605E5C;font-size:12px;margin-left:8px}
-a.dl,.nav button{font:inherit;font-size:12px;padding:4px 12px;border:1px solid #8A8886;border-radius:2px;background:#fff;color:#323130;text-decoration:none;cursor:pointer}
-.nav button:disabled{opacity:.4;cursor:default}
-.stage{border:1px solid #E1DFDD;background:#fff}.stage img{display:block;width:100%;height:auto}
-.vid{margin-top:10px}.vid b{display:block;margin-bottom:4px;font-size:12px}.vid video{width:100%;max-height:60vh;background:#000}
-.nav{display:flex;justify-content:center;align-items:center;gap:14px;margin:10px 0}
-.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
-.th button{position:relative;padding:0;border:2px solid transparent;background:none;cursor:pointer}.th button.on{border-color:#0078D4}.th img{display:block;width:100%;height:auto}
-.th i{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:10px;background:#0078D4;color:#fff;padding:0 4px}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;font:13px/1.4 "Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#323130;background:#f3f2f1;overflow:hidden}
+.bar{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-bottom:1px solid #e1dfdd;flex-wrap:wrap}
+.ti{flex:1 1 200px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ti b{font-size:14px}.ti span{color:#605e5c;font-size:12px;margin-left:8px}
+.ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button,select,a.dl{font:inherit;font-size:12px;padding:3px 10px;height:26px;border:1px solid #8a8886;border-radius:2px;background:#fff;color:#323130;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+button:disabled{opacity:.4;cursor:default}button.on{background:#0078D4;border-color:#0078D4;color:#fff}
+#pos{min-width:48px;text-align:center;color:#605e5c}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+.stage img,.stage video{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#000;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.stage img{background:#fff}
 </style></head><body>
-<div class="top"><div><b>Solar Term 포트폴리오</b><span>Microsoft Data School 2차 프로젝트, 발표 자료 29장</span></div><a class="dl" href="portfolio.pptx" download>PPTX 내려받기</a></div>
-<div class="stage"><img id="img" src="s01.jpg" alt="슬라이드"></div>
-<div class="vid" id="vid" hidden><b>이 슬라이드의 영상</b><video id="v" controls preload="none" playsinline></video></div>
-<div class="nav"><button id="prev">이전</button><span id="pos">1 / 29</span><button id="next">다음</button></div>
-<div class="th" id="th"><button data-n="1" aria-label="슬라이드 1"><img loading="lazy" src="s01.jpg" alt=""></button><button data-n="2" aria-label="슬라이드 2"><img loading="lazy" src="s02.jpg" alt=""></button><button data-n="3" aria-label="슬라이드 3"><img loading="lazy" src="s03.jpg" alt=""></button><button data-n="4" aria-label="슬라이드 4"><img loading="lazy" src="s04.jpg" alt=""></button><button data-n="5" aria-label="슬라이드 5"><img loading="lazy" src="s05.jpg" alt=""><i>영상</i></button><button data-n="6" aria-label="슬라이드 6"><img loading="lazy" src="s06.jpg" alt=""><i>영상</i></button><button data-n="7" aria-label="슬라이드 7"><img loading="lazy" src="s07.jpg" alt=""></button><button data-n="8" aria-label="슬라이드 8"><img loading="lazy" src="s08.jpg" alt=""></button><button data-n="9" aria-label="슬라이드 9"><img loading="lazy" src="s09.jpg" alt=""></button><button data-n="10" aria-label="슬라이드 10"><img loading="lazy" src="s10.jpg" alt=""></button><button data-n="11" aria-label="슬라이드 11"><img loading="lazy" src="s11.jpg" alt=""></button><button data-n="12" aria-label="슬라이드 12"><img loading="lazy" src="s12.jpg" alt=""></button><button data-n="13" aria-label="슬라이드 13"><img loading="lazy" src="s13.jpg" alt=""></button><button data-n="14" aria-label="슬라이드 14"><img loading="lazy" src="s14.jpg" alt=""></button><button data-n="15" aria-label="슬라이드 15"><img loading="lazy" src="s15.jpg" alt=""></button><button data-n="16" aria-label="슬라이드 16"><img loading="lazy" src="s16.jpg" alt=""></button><button data-n="17" aria-label="슬라이드 17"><img loading="lazy" src="s17.jpg" alt=""></button><button data-n="18" aria-label="슬라이드 18"><img loading="lazy" src="s18.jpg" alt=""><i>영상</i></button><button data-n="19" aria-label="슬라이드 19"><img loading="lazy" src="s19.jpg" alt=""></button><button data-n="20" aria-label="슬라이드 20"><img loading="lazy" src="s20.jpg" alt=""></button><button data-n="21" aria-label="슬라이드 21"><img loading="lazy" src="s21.jpg" alt=""></button><button data-n="22" aria-label="슬라이드 22"><img loading="lazy" src="s22.jpg" alt=""></button><button data-n="23" aria-label="슬라이드 23"><img loading="lazy" src="s23.jpg" alt=""><i>영상</i></button><button data-n="24" aria-label="슬라이드 24"><img loading="lazy" src="s24.jpg" alt=""><i>영상</i></button><button data-n="25" aria-label="슬라이드 25"><img loading="lazy" src="s25.jpg" alt=""></button><button data-n="26" aria-label="슬라이드 26"><img loading="lazy" src="s26.jpg" alt=""></button><button data-n="27" aria-label="슬라이드 27"><img loading="lazy" src="s27.jpg" alt=""></button><button data-n="28" aria-label="슬라이드 28"><img loading="lazy" src="s28.jpg" alt=""></button><button data-n="29" aria-label="슬라이드 29"><img loading="lazy" src="s29.jpg" alt=""></button></div>
+<div class="bar"><div class="ti"><b>Solar Term 포트폴리오</b><span>Microsoft Data School 2차 프로젝트, 발표 자료 29장</span></div>
+<div class="ctl"><button id="vb" hidden>영상 보기</button><button id="prev">이전</button><span id="pos"></span><button id="next">다음</button><select id="sel" aria-label="슬라이드 선택"></select><a class="dl" href="portfolio.pptx" download>PPTX 내려받기</a></div></div>
+<div class="stage" id="st"><img id="img" alt="슬라이드"><video id="v" controls playsinline preload="none" hidden></video></div>
 <script>
-var V={5:"v1.mp4",6:"v2.mp4",18:"v3.mp4",23:"v4.mp4",24:"v5.mp4"},i=1,N=29;
+var V={"5": "v1.mp4", "6": "v2.mp4", "18": "v3.mp4", "23": "v4.mp4", "24": "v5.mp4"},N=29,i=1,showV=false;
+var img=document.getElementById("img"),vd=document.getElementById("v"),vb=document.getElementById("vb"),sel=document.getElementById("sel");
 function pad(n){return n<10?"0"+n:""+n}
-function go(n){i=Math.max(1,Math.min(N,n));
- document.getElementById("img").src="s"+pad(i)+".jpg";document.getElementById("pos").textContent=i+" / "+N;
- document.getElementById("prev").disabled=i==1;document.getElementById("next").disabled=i==N;
- var box=document.getElementById("vid"),v=document.getElementById("v");v.pause();
- if(V[i]){v.src=V[i];box.hidden=false}else{v.removeAttribute("src");v.load();box.hidden=true}
- [].forEach.call(document.querySelectorAll("#th button"),function(b){b.className=+b.dataset.n==i?"on":""})}
+for(var k=1;k<=N;k++){var o=document.createElement("option");o.value=k;o.textContent=k+"번"+(V[k]?" (영상)":"");sel.appendChild(o)}
+function render(){
+ document.getElementById("pos").textContent=i+" / "+N;document.getElementById("prev").disabled=i==1;document.getElementById("next").disabled=i==N;sel.value=i;
+ vd.pause();
+ if(V[i]){vb.hidden=false;vb.className=showV?"on":"";vb.textContent=showV?"슬라이드 보기":"영상 보기"}else{vb.hidden=true;showV=false}
+ if(showV&&V[i]){img.hidden=true;vd.hidden=false;if(vd.getAttribute("src")!=V[i])vd.src=V[i]}
+ else{vd.hidden=true;img.hidden=false;img.src="s"+pad(i)+".jpg"}}
+function go(n){i=Math.max(1,Math.min(N,n));showV=false;render()}
 document.getElementById("prev").onclick=function(){go(i-1)};document.getElementById("next").onclick=function(){go(i+1)};
-document.getElementById("th").onclick=function(e){var b=e.target.closest("button");if(b)go(+b.dataset.n)};
-document.onkeydown=function(e){if(e.key=="ArrowLeft")go(i-1);if(e.key=="ArrowRight")go(i+1)};go(1);
+sel.onchange=function(){go(+sel.value)};vb.onclick=function(){showV=!showV;render()};
+document.onkeydown=function(e){if(e.target==sel)return;if(e.key=="ArrowLeft")go(i-1);if(e.key=="ArrowRight")go(i+1)};
+render();
 </script></body></html>
