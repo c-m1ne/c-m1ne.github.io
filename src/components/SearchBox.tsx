@@ -32,7 +32,7 @@ export function SearchBox() {
       </svg>
       <input
         value={q}
-        placeholder="프로젝트, 공부, 문서 검색"
+        placeholder="학습 문서 검색"
         aria-label="검색"
         onChange={(e) => {
           setQ(e.target.value)
@@ -55,7 +55,7 @@ export function SearchBox() {
               <button type="button" className={i === cur ? 'on' : ''} onMouseEnter={() => setCur(i)} onClick={() => go(r.key)}>
                 <span className={`dot ${r.kind === 'project' ? 'dot-p' : 'dot-s'}`} />
                 <span className="search-t">{r.title}</span>
-                <span className="search-k">{r.kind === 'project' ? '프로젝트' : '공부'}</span>
+                <span className="search-k">학습</span>
               </button>
             </li>
           ))}

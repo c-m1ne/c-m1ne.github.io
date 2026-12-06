@@ -128,6 +128,13 @@ a.tr:hover { background: var(--line2); text-decoration: none; color: var(--text)
 .hero-t { flex: 1 1 300px; max-width: 900px; display: flex; flex-direction: column; gap: 14px; }
 .hero-t h1 { font-size: 38px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.3; color: var(--text-strong); word-break: keep-all; }
 .hero-t p.hello { font-size: 22px; font-weight: 600; color: var(--text-strong); line-height: 1.4; }
+.hero-contact { flex: none; width: 320px; max-width: 100%; margin-left: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border: 1px solid var(--line); border-top: 3px solid var(--blue); background: #fff; }
+.hero-contact h2 { font-size: 15px; font-weight: 600; color: var(--text-strong); margin-bottom: 2px; }
+.cbtn { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border: 1px solid #8a8886; border-radius: 2px; background: #fff; color: var(--text); min-width: 0; }
+.cbtn:hover { background: var(--line2); text-decoration: none; color: var(--text); }
+.cbtn span { font-size: 11px; color: var(--muted); }
+.cbtn b { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.tile-btn { font: inherit; text-align: left; cursor: pointer; }
 .hero-cta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 .btn-p, .btn-o { height: 34px; padding: 0 16px; border-radius: 2px; font-size: 13px; display: inline-flex; align-items: center; }
 .btn-p { background: var(--blue); color: #fff; border: 1px solid var(--blue); }
@@ -332,6 +339,7 @@ a.tile:hover { text-decoration: none; color: var(--text); box-shadow: 0 2px 8px 
   .page.pad { padding: 16px; }
   .hero { padding: 20px 16px; gap: 16px; }
   .hero-t h1 { font-size: 22px; }
+  .hero-contact { margin-left: 0; width: 100%; }
   .hero-t p.hello { font-size: 17px; }
   .photo { width: 108px; height: 144px; }
   .facts { display: none; }

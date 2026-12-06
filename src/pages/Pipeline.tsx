@@ -4,7 +4,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { DocFrame } from '../components/DocFrame'
 import { Check, Ico, P, Spinner } from '../components/Icons'
 import { ACTIVITIES, LAYER_COLOR } from '../data/activities'
-import { PROFILE } from '../data/profile'
 import { useRun } from '../hooks/useRun'
 import { activityPeriod, docById, recsOf } from '../lib/content'
 import { fmtPeriod } from '../lib/format'
@@ -16,8 +15,6 @@ const OR = '#CA5010'
 const GREY = '#C8C6C4'
 
 const ROW = 28
-/** 캔버스 맨 위에서 첫 레코드 줄까지의 높이 */
-const REC_OFFSET = 236
 const PANE_MIN = 44
 const SPLIT_MIN = 220
 const SPLIT_MAX = 520
@@ -73,7 +70,7 @@ export function Pipeline() {
   }, [byAct])
 
   const [mainRef, mainH] = useHeight<HTMLElement>()
-  const [canvasRef, canvasH] = useHeight<HTMLDivElement>()
+  const [canvasRef] = useHeight<HTMLDivElement>()
 
   const initial = where.get(sp.get('rec') ?? '') ?? where.get('azure-databricks') ?? [2, 0]
   const [side, setSide] = useState(() => window.innerWidth >= 900)
@@ -84,7 +81,7 @@ export function Pipeline() {
   const [bp, setBp] = useState(-1)
   const [paneH, setPaneH] = useState(() => defaultPane())
   const [recW, setRecW] = useState(() => (window.innerWidth < 1100 ? 260 : 320))
-  const [acc, setAcc] = useState({ proj: true, study: true, rt: false, link: false })
+  const [acc, setAcc] = useState({ study: true })
   const [q, setQ] = useState('')
 
   const run = useRun(ACTIVITIES.length)
@@ -127,9 +124,6 @@ export function Pipeline() {
   const cur: Rec = list[rr]
   const act = ACTIVITIES[sel]
 
-  const avail = Math.max(0, canvasH - REC_OFFSET)
-  const maxVisible = Math.max(3, Math.floor(avail / ROW))
-
   const debug = () => {
     const stop = bp >= 0 ? bp : ACTIVITIES.length - 1
     run.start(
@@ -156,16 +150,9 @@ export function Pipeline() {
             .filter((x) => x.rec.kind === kind && (!needle || x.rec.title.toLowerCase().includes(needle)))
         : [],
     )
-  const projItems = side_items('project')
   const studyItems = side_items('study')
 
-  const sections: { key: 'proj' | 'study' | 'rt' | 'link'; title: string; n: number }[] = [
-    { key: 'proj', title: '프로젝트', n: projItems.length },
-    { key: 'study', title: '공부', n: studyItems.length },
-    { key: 'rt', title: '기술 스택', n: 3 },
-    { key: 'link', title: '연락처', n: 3 },
-  ]
-  const allOpen = sections.every((s) => acc[s.key])
+  const sections: { key: 'study'; title: string; n: number }[] = [{ key: 'study', title: '학습', n: studyItems.length }]
 
   const renderItem = (x: { rec: Rec; i: number; j: number }) => {
     const on = x.i === sel && x.j === rr && tab === 'rec'
@@ -257,41 +244,12 @@ export function Pipeline() {
                   </button>
                   {open && (
                     <div className="acc-b">
-                      {s.key === 'proj' && projItems.map(renderItem)}
-                      {s.key === 'study' && studyItems.map(renderItem)}
-                      {s.key === 'rt' &&
-                        ['C# / .NET', 'React / TypeScript', 'SQL'].map((t) => (
-                          <Link key={t} to="/manage?s=rt" className="side-item">
-                            <Ico d={P.stack} size={13} width={1.4} color={BLUE} />
-                            <span className="ell">{t}</span>
-                          </Link>
-                        ))}
-                      {s.key === 'link' && (
-                        <>
-                          <a className="side-item" href={PROFILE.github} target="_blank" rel="noreferrer">
-                            <Ico d={P.link} size={13} width={1.4} />
-                            <span className="ell">GitHub</span>
-                          </a>
-                          <Link className="side-item" to="/manage?s=link">
-                            <Ico d={P.link} size={13} width={1.4} />
-                            <span className="ell">이메일</span>
-                          </Link>
-                          <Link className="side-item" to="/manage?s=link">
-                            <Ico d={P.link} size={13} width={1.4} />
-                            <span className="ell">전화번호</span>
-                          </Link>
-                        </>
-                      )}
+                      {studyItems.map(renderItem)}
                     </div>
                   )}
                 </div>
               )
             })}
-            <div className="side-foot">
-              <button type="button" className="linkbtn" onClick={() => setAcc({ proj: !allOpen, study: !allOpen, rt: !allOpen, link: !allOpen })}>
-                {allOpen ? '모두 접기' : '모두 펼치기'}
-              </button>
-            </div>
           </div>
         </aside>
       ) : (
@@ -340,10 +298,7 @@ export function Pipeline() {
                 const dim = filter >= 0 && filter !== i
                 const st = actStatus(i)
                 const items = byAct[i]
-                const over = items.length > maxVisible
-                const shown = over ? items.slice(0, maxVisible - 1) : items
                 const litN = ph === 'ok' ? 999 : ph === 'running' ? run.st.lit[i] : 0
-                const lastLit = Math.min(litN, shown.length)
                 return (
                   <Fragment key={a.id}>
                     {i > 0 && (
@@ -387,28 +342,16 @@ export function Pipeline() {
                       </div>
 
                       <div className="recs">
-                        <i className="feed" style={{ background: litN > 0 ? '#9BC5EB' : '#E1DFDD', height: (shown.length + (over ? 1 : 0)) * ROW + 2 }} />
-                        {shown.map((rec, j) => {
-                          const lit = j < lastLit
-                          const isP = rec.kind === 'project'
-                          const open = i === sel && j === rr && !running
-                          return (
-                            <button key={rec.key} type="button" className={`rec${open ? ' on' : ''}${rec.draft ? ' draft' : ''}`} onClick={() => pick(i, j)} aria-label={`${rec.title} 문서 열기`} title={rec.title}>
-                              <span
-                                className={`rd${isRun && lit ? ' litin' : ''}`}
-                                style={{ background: lit ? (isP ? BLUE : '#fff') : '#fff', borderColor: lit ? (isP ? BLUE : OR) : GREY }}
-                              />
-                              <span className="rt ell" style={{ color: dim ? GREY : lit ? (open ? BLUE : '#323130') : '#A19F9D', fontWeight: open ? 600 : 400 }}>
-                                {rec.title}
+                        {items.length > 0 && (
+                          <>
+                            <i className="feed" style={{ background: litN > 0 ? '#9BC5EB' : '#E1DFDD', height: ROW + 2 }} />
+                            <button type="button" className={`rec${i === sel && !running ? ' on' : ''}`} onClick={() => pick(i, 0)} aria-label={`${a.name} 학습 문서 보기`}>
+                              <span className={`rd${isRun && litN > 0 ? ' litin' : ''}`} style={{ background: '#fff', borderColor: litN > 0 ? OR : GREY }} />
+                              <span className="rt ell" style={{ color: dim ? GREY : litN > 0 ? (i === sel && !running ? BLUE : '#323130') : '#A19F9D', fontWeight: i === sel && !running ? 600 : 400 }}>
+                                학습 {items.length}개
                               </span>
                             </button>
-                          )
-                        })}
-                        {over && (
-                          <button type="button" className="rec more" onClick={() => pick(i, 0)} aria-label={`${a.name} 전체 레코드 보기`}>
-                            <span className="rd" style={{ borderColor: GREY }} />
-                            <span className="rt ell">+{items.length - maxVisible + 1}개 더</span>
-                          </button>
+                          </>
                         )}
                       </div>
                     </div>
@@ -417,18 +360,6 @@ export function Pipeline() {
               })}
             </div>
           </div>
-          {paneH < 420 && (
-            <div className="legend" aria-hidden="true">
-              <span>
-                <i className="dot dot-p" />
-                프로젝트
-              </span>
-              <span>
-                <i className="dot dot-s" />
-                공부
-              </span>
-            </div>
-          )}
         </div>
 
         <div className="pane" style={{ height: paneH }}>
@@ -475,7 +406,7 @@ export function Pipeline() {
                         {list.map((rec, j) => (
                           <button key={rec.key} type="button" className={`mini-r${j === rr ? ' on' : ''}${rec.draft ? ' draft' : ''}`} onClick={() => setR(j)}>
                             <span className="ell link">{rec.title}</span>
-                            <span style={{ color: rec.kind === 'project' ? BLUE : '#8E562E' }}>{rec.kind === 'project' ? '프로젝트' : '공부'}</span>
+                            <span style={{ color: '#8E562E' }}>학습</span>
                           </button>
                         ))}
                       </div>
@@ -564,7 +495,6 @@ export function Pipeline() {
                 <div className="out">
                   <div className="out-head">
                     <b>{run.st.note}</b>
-                    <Link to="/monitor">전체 기록</Link>
                   </div>
                   <div className="out-scroll">
                     <div className="out-table">

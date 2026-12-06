@@ -5,15 +5,11 @@ import { SearchBox } from './SearchBox'
 const HUBS = [
   { to: '/', label: '홈', d: P.home, end: true },
   { to: '/pipeline', label: '파이프라인', d: P.pipeline },
-  { to: '/monitor', label: '모니터', d: P.monitor },
-  { to: '/manage', label: '관리', d: P.manage },
 ]
 
 const TITLES: Record<string, string> = {
   '/': '홈',
   '/pipeline': '파이프라인',
-  '/monitor': '모니터',
-  '/manage': '관리',
 }
 
 export function Shell() {
@@ -30,9 +26,9 @@ export function Shell() {
         </div>
         <SearchBox />
         <div className="top-r">
-          <NavLink to="/manage" className="avatar" aria-label="관리" title="관리">
+          <span className="avatar" aria-hidden="true">
             M
-          </NavLink>
+          </span>
         </div>
       </header>
       <nav className="rail" aria-label="허브">

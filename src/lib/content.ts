@@ -2,7 +2,7 @@ import raw from '../data/records.generated.json'
 import { ACTIVITIES, ACTIVITY_OVERRIDE, DEFAULT_ACTIVITY } from '../data/activities'
 import { PLACEHOLDER_RECS } from '../data/profile'
 import type { ActivityId, DocRecord, GeneratedFile, Rec } from '../types'
-import { firstDate, lastDate, sectionAnchor, fmtPeriod, dates } from './format'
+import { firstDate, lastDate, fmtPeriod, dates } from './format'
 
 const file = raw as GeneratedFile
 const ids = new Set<string>(ACTIVITIES.map((a) => a.id))
@@ -22,20 +22,6 @@ function buildRecs(): Rec[] {
     out.push(...PLACEHOLDER_RECS.filter((r) => r.activity === a.id))
     for (const d of docs.filter((x) => x.activityId === a.id)) {
       out.push({ key: d.id, title: d.title, kind: 'study', activity: a.id, docId: d.id, summary: d.summary, tech: d.tech })
-      for (const p of d.projects) {
-        if (!p.slug) continue // 이름만 있는 실습은 문서 정보 상자의 목록으로만 보여준다
-        out.push({
-          key: `${d.id}/${p.slug}`,
-          title: p.title,
-          kind: 'project',
-          activity: a.id,
-          docId: d.id,
-          anchor: p.section ? sectionAnchor(p.section) : undefined,
-          parentId: d.id,
-          summary: d.summary,
-          tech: d.tech,
-        })
-      }
     }
   }
   return out

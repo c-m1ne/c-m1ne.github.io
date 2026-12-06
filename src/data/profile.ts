@@ -4,7 +4,7 @@ export const PROFILE = {
   name: '최민',
   intro: '소프트웨어 QA로 현업을 경험했고, Microsoft Data School에서 Azure와 데이터 엔지니어링을 공부했습니다.',
   roles: '개발자, 데이터 엔지니어, 클라우드 엔지니어',
-  chips: ['C# / .NET', 'Azure', 'Databricks', 'Python', 'SQL'],
+  chips: ['C# / .NET', 'Azure', 'Databricks', 'Microsoft Fabric', 'Dataverse'],
   mainTech: 'C#, Azure',
   github: 'https://github.com/c-m1ne',
   emails: ['proc0122@naver.com', 'choimin0122@gmail.com'],
