@@ -361,3 +361,10 @@ a.tile:hover { text-decoration: none; color: var(--text); box-shadow: 0 2px 8px 
 .nw { white-space: nowrap; }
 @media (max-width: 1000px) { .hero-t h1 { font-size: 30px; } }
 @media (max-width: 520px) { .hero-t h1 .nw { display: block; } }
+
+/* 이력서 */
+.rs { max-width: 860px; margin: 0 auto; padding: 16px; }
+.rs-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.rs-head h1 { margin: 0; font-size: 22px; }
+.rs-pages { display: flex; flex-direction: column; gap: 12px; }
+.rs-pages img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: #fff; }

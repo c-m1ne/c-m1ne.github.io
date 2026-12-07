@@ -22,7 +22,7 @@ export const PROJECTS = [
     id: 'portfolio-1st',
     code: 'ZERO',
     name: 'Azure를 활용한 실시간 데이터 기반 재고 예측 관리 서비스',
-    repo: '',
+    repo: 'https://github.com/c-m1ne/Microsoft-DataSchool-1st-Project',
     slides: 29,
     videos: 1,
     path: 'portfolio/p1/index.html',
@@ -52,7 +52,35 @@ export const PROJECTS = [
   },
 ]
 
+const WORK = '와이즈스톤티, 소프트웨어 QA, 2024.03 ~ 2024.09'
 export const PLACEHOLDER_RECS: Rec[] = [
+  {
+    key: 'work-genesis',
+    title: 'E-Pit 제네시스 충전 시스템 QA',
+    kind: 'work',
+    activity: 'act_02',
+    summary: WORK,
+    tech: ['소프트웨어 QA'],
+    dot: 'E-Pit 제네시스 QA',
+  },
+  {
+    key: 'work-epit-pass',
+    title: 'E-Pit pass QA 전담',
+    kind: 'work',
+    activity: 'act_02',
+    summary: `다른 회원사도 E-Pit 충전 서비스를 이용할 수 있게 하는 E-Pit pass QA 전담, ${WORK}`,
+    tech: ['소프트웨어 QA'],
+    dot: 'E-Pit pass QA',
+  },
+  {
+    key: 'work-v2x',
+    title: 'V2X 충전 시스템 QA',
+    kind: 'work',
+    activity: 'act_02',
+    summary: WORK,
+    tech: ['소프트웨어 QA'],
+    dot: 'V2X 충전 QA',
+  },
   {
     key: 'paper-smart-closet',
     title: '라즈베리파이와 아두이노를 활용한 스마트옷장 구현',

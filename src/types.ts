@@ -47,7 +47,7 @@ export interface DocRecord extends GeneratedDoc {
 export interface Rec {
   key: string
   title: string
-  kind: 'project' | 'study'
+  kind: 'project' | 'study' | 'work'
   activity: ActivityId
   docId?: string
   /** 문서 안 절 id, 예: s8-4 */

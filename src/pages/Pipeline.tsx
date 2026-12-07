@@ -81,7 +81,7 @@ export function Pipeline() {
   const [bp, setBp] = useState(-1)
   const [paneH, setPaneH] = useState(() => defaultPane())
   const [recW, setRecW] = useState(() => (window.innerWidth < 1100 ? 260 : 320))
-  const [acc, setAcc] = useState({ study: true, project: true })
+  const [acc, setAcc] = useState({ study: true, project: true, work: true })
   const [q, setQ] = useState('')
 
   const run = useRun(ACTIVITIES.length)
@@ -142,7 +142,7 @@ export function Pipeline() {
   // ---- 왼쪽 리소스 목록 ------------------------------------------------------
   const inFilter = (i: number) => filter < 0 || filter === i
   const needle = q.trim().toLowerCase()
-  const side_items = (kind: 'project' | 'study') =>
+  const side_items = (kind: 'project' | 'study' | 'work') =>
     byAct.flatMap((l, i) =>
       inFilter(i)
         ? l
@@ -152,11 +152,16 @@ export function Pipeline() {
     )
   const studyItems = side_items('study')
   const projectItems = side_items('project')
+  const workItems = side_items('work')
 
-  const sections: { key: 'study' | 'project'; title: string; n: number }[] = [
-    { key: 'study', title: '학습', n: studyItems.length },
-    { key: 'project', title: '프로젝트', n: projectItems.length },
-  ].filter((x) => x.n > 0) as { key: 'study' | 'project'; title: string; n: number }[]
+  type SecKey = 'study' | 'project' | 'work'
+  const sections = (
+    [
+      { key: 'study', title: '학습', n: studyItems.length },
+      { key: 'project', title: '프로젝트', n: projectItems.length },
+      { key: 'work', title: '경력', n: workItems.length },
+    ] as { key: SecKey; title: string; n: number }[]
+  ).filter((x) => x.n > 0)
 
   const renderItem = (x: { rec: Rec; i: number; j: number }) => {
     const on = x.i === sel && x.j === rr && tab === 'rec'
@@ -248,7 +253,7 @@ export function Pipeline() {
                   </button>
                   {open && (
                     <div className="acc-b">
-                      {(s.key === 'study' ? studyItems : projectItems).map(renderItem)}
+                      {(s.key === 'study' ? studyItems : s.key === 'project' ? projectItems : workItems).map(renderItem)}
                     </div>
                   )}
                 </div>
@@ -306,7 +311,7 @@ export function Pipeline() {
                 const studyN = items.filter((x) => x.kind === 'study').length
                 const dots: { key: string; j: number; label: string; study: boolean }[] = [
                   ...(studyN ? [{ key: 'study', j: studyIdx, label: `학습 ${studyN}개`, study: true }] : []),
-                  ...items.flatMap((x, j) => (x.kind === 'project' ? [{ key: x.key, j, label: x.dot ?? x.title, study: false }] : [])),
+                  ...items.flatMap((x, j) => (x.kind !== 'study' ? [{ key: x.key, j, label: x.dot ?? x.title, study: false }] : [])),
                 ]
                 const litN = ph === 'ok' ? 999 : ph === 'running' ? run.st.lit[i] : 0
                 return (
@@ -421,7 +426,7 @@ export function Pipeline() {
                         {list.map((rec, j) => (
                           <button key={rec.key} type="button" className={`mini-r${j === rr ? ' on' : ''}${rec.draft ? ' draft' : ''}`} onClick={() => setR(j)}>
                             <span className="ell link">{rec.title}</span>
-                            <span style={{ color: rec.kind === 'project' ? '#0078D4' : '#8E562E' }}>{rec.kind === 'project' ? '프로젝트' : '학습'}</span>
+                            <span style={{ color: rec.kind === 'project' ? '#0078D4' : rec.kind === 'work' ? '#605E5C' : '#8E562E' }}>{rec.kind === 'project' ? '프로젝트' : rec.kind === 'work' ? '경력' : '학습'}</span>
                           </button>
                         ))}
                       </div>
@@ -505,7 +510,7 @@ export function Pipeline() {
                           </>
                         ) : (
                           <>
-                            <b>문서 준비 중</b>
+                            <b>{cur.kind === 'work' ? '업무 기록' : '문서 준비 중'}</b>
                             <p>{cur.summary}</p>
                             <div className="tags">
                               {(cur.tech ?? []).map((t) => (
