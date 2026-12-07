@@ -55,6 +55,16 @@ export const PROJECTS = [
 const WORK = '와이즈스톤티, 소프트웨어 QA, 2024.03 ~ 2024.09'
 export const PLACEHOLDER_RECS: Rec[] = [
   {
+    key: 'plan-dm-bridge',
+    title: 'DM Bridge Studio 개발 계획',
+    kind: 'project',
+    activity: 'act_04',
+    summary: '로컬 기반 AI 이기종 DB 마이그레이션 IDE 개발 계획, 2026.12.06, 8쪽',
+    tech: ['DB 마이그레이션', '로컬 LLM', 'IDE'],
+    href: 'extra/dm-bridge-studio.pdf',
+    dot: 'DM Bridge Studio',
+  },
+  {
     key: 'work-genesis',
     title: 'E-Pit 제네시스 충전 시스템 QA',
     kind: 'work',

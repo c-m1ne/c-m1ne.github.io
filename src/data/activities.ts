@@ -10,7 +10,7 @@ const ICON = {
 export const ACTIVITIES: Activity[] = [
   { id: 'act_01', type: '데이터 복사', layer: 'BRONZE', name: '대학 시절', period: null, runtime: null, icon: ICON.copy },
   { id: 'act_02', type: '데이터 흐름', layer: 'SILVER', name: '회사', period: '2024.03 ~ 2024.09', runtime: 'C# / .NET', icon: ICON.flow },
-  { id: 'act_03', type: 'Notebook', layer: 'GOLD', name: 'MS 데이터 스쿨', period: null, runtime: 'Azure, Databricks, Python, SQL', icon: ICON.nb },
+  { id: 'act_03', type: 'Notebook', layer: 'GOLD', name: 'MS 데이터 스쿨', period: '2026.06.10 ~ 2026.12.02', runtime: 'Azure, Databricks, Python, SQL', icon: ICON.nb },
   { id: 'act_04', type: '웹 게시', layer: 'SERVE', name: '지금의 나', period: '진행 중', runtime: 'C#, React, TypeScript, .NET', icon: ICON.serve },
 ]
 
