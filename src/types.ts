@@ -61,4 +61,6 @@ export interface Rec {
   href?: string
   /** 프로젝트 GitHub 주소 */
   repo?: string
+  /** 파이프라인 점에 붙는 짧은 이름 */
+  dot?: string
 }

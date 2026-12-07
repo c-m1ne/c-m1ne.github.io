@@ -7,9 +7,8 @@ import { docs } from '../lib/content'
 type Tile = { title: string; desc: string; to?: string; href?: string; bg: string; d: string }
 const TILES: Tile[] = [
   { title: '파이프라인', desc: '시기별 학습 기록', to: '/pipeline', bg: '#0078D4', d: P.play },
-  { title: '포트폴리오', desc: '프로젝트 발표 자료', to: '/pipeline?rec=portfolio-3rd', bg: '#005A9E', d: P.chart },
   { title: '이력서', desc: '준비 중', bg: '#107C10', d: P.download },
-  ...PROJECTS.map((p, i) => ({ title: `${p.no} 프로젝트`, desc: p.name, href: p.repo, bg: i ? '#0B6A6A' : '#8F6F00', d: P.flow })),
+  ...PROJECTS.map((p, i) => ({ title: `Microsoft Data School ${p.no} 프로젝트`, desc: p.name, href: p.repo || undefined, to: p.repo ? undefined : `/pipeline?rec=${p.id}`, bg: ['#8F6F00', '#0B6A6A', '#5C2E91'][i], d: P.flow })),
 ]
 
 export function Home() {
@@ -36,6 +35,23 @@ export function Home() {
             {PROFILE.status && <span className="chip chip-g">{PROFILE.status}</span>}
           </div>
         </div>
+        <aside className="hero-contact" aria-label="연락처">
+          <h2>연락처</h2>
+          <a href={PROFILE.github} target="_blank" rel="noreferrer" className="cbtn">
+            <span>GitHub</span>
+            <b>github.com/c-m1ne</b>
+          </a>
+          {PROFILE.emails.map((m) => (
+            <a key={m} href={`mailto:${m}`} className="cbtn">
+              <span>이메일</span>
+              <b>{m}</b>
+            </a>
+          ))}
+          <a href={`tel:${PROFILE.phone.replace(/-/g, '')}`} className="cbtn">
+            <span>전화</span>
+            <b>{PROFILE.phone}</b>
+          </a>
+        </aside>
       </section>
 
       <div className="wrap">
@@ -71,23 +87,6 @@ export function Home() {
               </div>
             )
           })}
-        </div>
-
-        <div className="contact-row" aria-label="연락처">
-          <a href={PROFILE.github} target="_blank" rel="noreferrer" className="cbtn">
-            <span>GitHub</span>
-            <b>github.com/c-m1ne</b>
-          </a>
-          {PROFILE.emails.map((m) => (
-            <a key={m} href={`mailto:${m}`} className="cbtn">
-              <span>이메일</span>
-              <b>{m}</b>
-            </a>
-          ))}
-          <a href={`tel:${PROFILE.phone.replace(/-/g, '')}`} className="cbtn">
-            <span>전화</span>
-            <b>{PROFILE.phone}</b>
-          </a>
         </div>
 
         <div className="sec-head">

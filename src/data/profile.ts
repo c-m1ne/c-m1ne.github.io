@@ -15,17 +15,40 @@ export const PROFILE = {
 }
 
 /** 아직 문서가 없는 공부 칸. 지금은 학습 문서만 보여 주므로 비워 둔다 */
-/** 프로젝트 이름은 쓴 기술이 드러나게 짓는다 (GitHub 소개와 홈 빠른 작업에도 같이 쓴다) */
+/** 프로젝트 이름은 쓴 기술이 드러나게 짓는다 (홈 빠른 작업과 파이프라인에 같이 쓴다) */
 export const PROJECTS = [
   {
+    no: '1차',
+    id: 'portfolio-1st',
+    code: 'ZERO',
+    name: 'Azure를 활용한 실시간 데이터 기반 재고 예측 관리 서비스',
+    repo: '',
+    slides: 29,
+    videos: 1,
+    path: 'portfolio/p1/index.html',
+    tech: ['Azure AI Search', 'Azure OpenAI', 'FastAPI'],
+  },
+  {
     no: '2차',
+    id: 'portfolio-2nd',
+    code: 'Solar Term',
     name: 'Azure Databricks와 Dataverse를 활용한 수요예측 기반 재발주 협업 앱',
     repo: 'https://github.com/c-m1ne/Microsoft-DataSchool-2nd-Project',
+    slides: 29,
+    videos: 5,
+    path: 'portfolio/p2/index.html',
+    tech: ['Azure Databricks', 'Dataverse', '.NET MAUI'],
   },
   {
     no: '3차',
+    id: 'portfolio-3rd',
+    code: 'MAPS',
     name: 'Microsoft Fabric과 Azure를 활용한 데이터 마이그레이션 웹사이트',
     repo: 'https://github.com/c-m1ne/Microsoft-DataSchool-3rd-Project',
+    slides: 31,
+    videos: 5,
+    path: 'portfolio/p3/index.html',
+    tech: ['Microsoft Fabric', 'ASP.NET Core', 'React'],
   },
 ]
 
@@ -39,25 +62,18 @@ export const PLACEHOLDER_RECS: Rec[] = [
     tech: ['Raspberry Pi', 'Arduino', 'IoT'],
     href: 'extra/smart-closet.pdf',
   },
-  {
-    key: 'portfolio-2nd',
-    title: 'Solar Term, 2차 프로젝트',
-    kind: 'project',
-    activity: 'act_03',
-    summary: `${PROJECTS[0].name}, 발표 자료 29장, 시연 영상 5개`,
-    tech: ['Azure Databricks', 'Dataverse', '.NET MAUI'],
-    href: 'portfolio/index.html',
-    repo: PROJECTS[0].repo,
-  },
-  {
-    key: 'portfolio-3rd',
-    title: 'MAPS, 3차 프로젝트',
-    kind: 'project',
-    activity: 'act_03',
-    summary: `${PROJECTS[1].name}, 발표 자료 31장, 시연 영상 5개`,
-    tech: ['Microsoft Fabric', 'ASP.NET Core', 'React'],
-    href: 'portfolio/maps/index.html',
-    repo: PROJECTS[1].repo,
-  },
+  ...PROJECTS.map(
+    (p): Rec => ({
+      key: p.id,
+      title: `${p.code}, ${p.no} 프로젝트`,
+      kind: 'project',
+      activity: 'act_03',
+      summary: `${p.name}, 발표 자료 ${p.slides}장, 시연 영상 ${p.videos}개`,
+      tech: p.tech,
+      href: p.path,
+      repo: p.repo || undefined,
+      dot: `${p.no} 프로젝트`,
+    }),
+  ),
 ]
 

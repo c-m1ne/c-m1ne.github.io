@@ -88,7 +88,7 @@ export function Pipeline() {
   const running = run.st.running
 
   const paneMid = defaultPane()
-  const paneMax = Math.max(PANE_MIN + 120, mainH - 36 - 40)
+  const paneMax = Math.max(PANE_MIN + 120, mainH - 36)
   const setPane = (v: number) => setPaneH(clamp(Math.round(v), PANE_MIN, paneMax))
   const openPane = () => setPaneH((h) => (h <= PANE_MIN + 4 ? paneMid : h))
 
@@ -302,6 +302,12 @@ export function Pipeline() {
                 const dim = filter >= 0 && filter !== i
                 const st = actStatus(i)
                 const items = byAct[i]
+                const studyIdx = items.findIndex((x) => x.kind === 'study')
+                const studyN = items.filter((x) => x.kind === 'study').length
+                const dots: { key: string; j: number; label: string; study: boolean }[] = [
+                  ...(studyN ? [{ key: 'study', j: studyIdx, label: `학습 ${studyN}개`, study: true }] : []),
+                  ...items.flatMap((x, j) => (x.kind === 'project' ? [{ key: x.key, j, label: x.dot ?? x.title, study: false }] : [])),
+                ]
                 const litN = ph === 'ok' ? 999 : ph === 'running' ? run.st.lit[i] : 0
                 return (
                   <Fragment key={a.id}>
@@ -346,15 +352,20 @@ export function Pipeline() {
                       </div>
 
                       <div className="recs">
-                        {items.length > 0 && (
+                        {dots.length > 0 && (
                           <>
-                            <i className="feed" style={{ background: litN > 0 ? '#9BC5EB' : '#E1DFDD', height: ROW + 2 }} />
-                            <button type="button" className={`rec${i === sel && !running ? ' on' : ''}`} onClick={() => pick(i, 0)} aria-label={`${a.name} 학습 문서 보기`}>
-                              <span className={`rd${isRun && litN > 0 ? ' litin' : ''}`} style={{ background: '#fff', borderColor: litN > 0 ? OR : GREY }} />
-                              <span className="rt ell" style={{ color: dim ? GREY : litN > 0 ? (i === sel && !running ? BLUE : '#323130') : '#A19F9D', fontWeight: i === sel && !running ? 600 : 400 }}>
-                                {[items.some((x) => x.kind === 'study') && `학습 ${items.filter((x) => x.kind === 'study').length}개`, items.some((x) => x.kind === 'project') && `프로젝트 ${items.filter((x) => x.kind === 'project').length}개`].filter(Boolean).join(', ')}
-                              </span>
-                            </button>
+                            <i className="feed" style={{ background: litN > 0 ? '#9BC5EB' : '#E1DFDD', height: ROW * dots.length + 2 }} />
+                            {dots.map((d) => {
+                              const dOn = i === sel && !running && (d.j === r || (d.study && list[r]?.kind === 'study'))
+                              return (
+                                <button key={d.key} type="button" className={`rec${dOn ? ' on' : ''}`} onClick={() => pick(i, d.j)} aria-label={`${a.name} ${d.label} 보기`}>
+                                  <span className={`rd${isRun && litN > 0 ? ' litin' : ''}`} style={{ background: '#fff', borderColor: litN > 0 ? OR : GREY }} />
+                                  <span className="rt ell" style={{ color: dim ? GREY : litN > 0 ? (dOn ? BLUE : '#323130') : '#A19F9D', fontWeight: dOn ? 600 : 400 }}>
+                                    {d.label}
+                                  </span>
+                                </button>
+                              )
+                            })}
                           </>
                         )}
                       </div>
