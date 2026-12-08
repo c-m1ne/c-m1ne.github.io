@@ -7,7 +7,7 @@ export const PROFILE = {
   chips: ['C# / .NET', 'Azure', 'Databricks', 'Microsoft Fabric', 'Dataverse'],
   mainTech: 'C#, Azure',
   github: 'https://github.com/c-m1ne',
-  emails: ['proc0122@naver.com', 'choimin0122@gmail.com'],
+  emails: ['choimin0122@gmail.com'],
   phone: '010-5410-7361',
   /** null이면 프로필 표에서 그 줄을 숨긴다 */
   region: null as string | null,
