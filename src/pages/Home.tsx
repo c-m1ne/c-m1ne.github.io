@@ -7,7 +7,6 @@ import { docs } from '../lib/content'
 type Tile = { title: string; desc: string; to?: string; href?: string; bg: string; d: string }
 const TILES: Tile[] = [
   { title: '파이프라인', desc: '시기별 학습 기록', to: '/pipeline', bg: '#0078D4', d: P.play },
-  { title: '이력서', desc: '보기, PDF 내려받기', to: '/resume', bg: '#107C10', d: P.download },
   ...PROJECTS.map((p, i) => ({ title: `Microsoft Data School ${p.no} 프로젝트`, desc: p.name, href: p.repo || undefined, to: p.repo ? undefined : `/pipeline?rec=${p.id}`, bg: ['#8F6F00', '#0B6A6A', '#5C2E91'][i], d: P.flow })),
 ]
 
